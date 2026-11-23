@@ -20,7 +20,21 @@ def main() -> None:
     target.add_argument("--series", nargs="+")
     for flag in ("start", "end", "as-of"):
         publications.add_argument(f"--{flag}", required=True)
+    technical = commands.add_parser("technical-events", help="Build the daily reversal-event table")
+    technical.add_argument("--ticker", default="ASELS.IS")
+    technical.add_argument("--start", default="2024-01-01")
+    technical.add_argument("--as-of", default="2026-09-10")
+    technical.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.command == "technical-events":
+        from .analytics.audit import run
+        output = args.output or Path("data/technical") / f"{args.ticker}_{args.start}_{args.as_of}"
+        try:
+            report = run(args.ticker, args.start, args.as_of, output)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"{report['events']} events; {output / 'summary.json'}")
+        return
     if args.command == "data-pilot":
         from .data.pilot import run_pilot
         raise SystemExit(0 if run_pilot(args.config, args.output, refresh=args.refresh) else 1)

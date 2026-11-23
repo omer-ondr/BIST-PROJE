@@ -1,0 +1,1 @@
+"""Daily technical research tools."""

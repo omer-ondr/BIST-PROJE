@@ -76,6 +76,9 @@ uyumlu değerler taşır; finansal tablo sözleşmeleri ilgili görevlerde daral
 
 ## Tarihli veri sorgusu
 
+Teknik olay pilotu için `.\.venv\Scripts\python.exe -m bist_harness.cli technical-events` çalıştırın.
+ASELS sonuçları, gösterge tanımları ve tarih seçenekleri [teknik olay raporunda](reports/technical_events.md) açıklanır.
+
 Görev 3 yayın pilotunu çalıştırmak için:
 
 ```powershell

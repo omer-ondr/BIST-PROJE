@@ -335,11 +335,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `calculate_indicators(series: pd.DataFrame, config: dict) -> ToolResult`; `detect_reversal_events(series: pd.DataFrame, config: dict) -> ToolResult`; `find_support_resistance(series: pd.DataFrame, tolerance: float) -> ToolResult`.
 
-- [ ] SMA/EMA/RSI/MACD/Bollinger/ATR/KAMA/Supertrend/Ichimoku hesap sözleşmelerini belirle: pencere, seed, ddof, eksik/ısınma değerleri.
-- [ ] `test_known_indicator_values`, `test_prefix_invariance`, `test_pivot_known_only_after_confirmation`, `test_ichimoku_no_future_read` testlerini oluştur ve başarısız çalıştır.
-- [ ] Bütün göstergeleri ve PDF olay ailelerini uygula; olay tarihi ve olayın fark edilebildiği tarihi ayrı sakla.
-- [ ] `python -m pytest tests/unit/test_indicators.py tests/unit/test_reversals.py -q`: gelecek satır eklenince geçmiş sinyaller değişmemeli.
-- [ ] RSI dip/tepe ve destek/direnç doğrulama gecikmesini raporla; `feat: implement causal technical events` commit'i.
+- [x] SMA/EMA/RSI/MACD/Bollinger/ATR/KAMA/Supertrend/Ichimoku hesap sözleşmelerini belirle: pencere, seed, ddof, eksik/ısınma değerleri.
+- [x] `test_known_indicator_values`, `test_prefix_invariance`, `test_pivot_known_only_after_confirmation`, `test_ichimoku_no_future_read` testlerini oluştur ve başarısız çalıştır.
+- [x] Bütün göstergeleri ve PDF olay ailelerini uygula; olay tarihi ve olayın fark edilebildiği tarihi ayrı sakla.
+- [x] `python -m pytest tests/unit/test_indicators.py tests/unit/test_reversals.py -q`: gelecek satır eklenince geçmiş sinyaller değişmemeli.
+- [x] RSI dip/tepe ve destek/direnç doğrulama gecikmesini raporla; `feat: implement causal technical events` commit'i.
 
 ### Görev 5 — Dört araştırma senaryosu
 
