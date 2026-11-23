@@ -74,6 +74,17 @@ izin verilmeyen analitik eylemler reddedilir. Bu doğrulama, ilerideki veri
 sızıntısı/kalite kontrollerinin yerine geçmez. Sayısal araç payload'ları JSON
 uyumlu değerler taşır; finansal tablo sözleşmeleri ilgili görevlerde daraltılır.
 
+## Tarihli veri sorgusu
+
+Görev 3 yayın pilotunu çalıştırmak için:
+
+```powershell
+.\.venv\Scripts\python.exe -m bist_harness.cli publications --ticker TUPRS --start 2025-07-01 --end 2025-07-31 --as-of 2025-07-29T18:34:00+03:00
+.\.venv\Scripts\python.exe -m bist_harness.cli publications --series USD_TRY_BUY CBRT_POLICY_RATE --start 2025-07-01 --end 2025-07-31 --as-of 2025-07-29
+```
+
+Tarihlerin anlamı, kaynaklar ve veri kapsamı [veri sözlüğündedir](docs/data_dictionary.md).
+
 ## Eğitim ve donanım
 
 Yerel donanım: i5-9300H, GTX 1650 4 GB VRAM, 24 GB RAM. Eğitim Colab'da,

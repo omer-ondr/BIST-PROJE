@@ -1,0 +1,11 @@
+entity,metric,period,value_reported,scale,unit,basis,scope,published_at,source_url
+TUPRS,total_assets,2025-06-30,545630257,1000,TRY,TMS29-2025-06,consolidated,2025-07-29T18:33:39+03:00,https://www.kap.org.tr/tr/Bildirim/1467923
+TUPRS,total_assets,2024-12-31,529848729,1000,TRY,TMS29-2025-06,consolidated,2025-07-29T18:33:39+03:00,https://www.kap.org.tr/tr/Bildirim/1467923
+AKBNK,total_assets,2025-06-30,2984029975,1000,TRY,BDDK,consolidated,2025-07-29T18:15:09+03:00,https://www.kap.org.tr/tr/Bildirim/1467846
+AKBNK,total_assets,2024-12-31,2653105361,1000,TRY,BDDK,consolidated,2025-07-29T18:15:09+03:00,https://www.kap.org.tr/tr/Bildirim/1467846
+MACRO,USD_TRY_BUY,2025-07-29,40.4930,1,TRY/USD,indicative_buy,official,2025-07-29T15:30:00+03:00,https://www.tcmb.gov.tr/kurlar/202507/29072025.xml
+MACRO,EUR_TRY_BUY,2025-07-29,46.8015,1,TRY/EUR,indicative_buy,official,2025-07-29T15:30:00+03:00,https://www.tcmb.gov.tr/kurlar/202507/29072025.xml
+MACRO,CBRT_POLICY_RATE,2025-07-24,43,1,percent,one_week_repo,official,2025-07-24,https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-41
+MACRO,TR_CPI_YOY,2025-06-30,35.05,1,percent,CPI_2003_100,official,2025-07-03T10:00:00+03:00,https://veriportali.tuik.gov.tr/Bulten/Index?p=54181
+MACRO,FED_TARGET_LOWER,2025-07-30,4.25,1,percent,target_range,official,2025-07-30T14:00:00-04:00,https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm
+MACRO,FED_TARGET_UPPER,2025-07-30,4.5,1,percent,target_range,official,2025-07-30T14:00:00-04:00,https://www.federalreserve.gov/newsevents/pressreleases/monetary20250730a.htm

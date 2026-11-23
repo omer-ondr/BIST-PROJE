@@ -23,6 +23,9 @@ bist-harness = "bist_harness.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"bist_harness.data" = ["publications.csv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["gpu: requires GPU and model artifacts", "network: requires external services"]

@@ -323,11 +323,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `get_fundamental_metrics(ticker, start, end, as_of)`, `calculate_fundamental_change(records, periods)` ve `get_macro_context(series_ids, start, end, as_of)` birer `ToolResult` döndürür. `select_available(records, as_of)` yalnız o anda erişilebilir sürümleri seçer.
 
-- [ ] Fintables/KAP ve TCMB/TÜİK/Fed erişim yöntemlerini belgele; erişilemeyen özellikleri ayır.
-- [ ] `test_future_disclosure_excluded`, `test_revision_not_backfilled`, `test_after_close_next_session`, `test_incompatible_accounting_flagged` testlerini yaz; ilk koşuda başarısızlığı doğrula.
-- [ ] Açıklanma/revizyon tarihleri, TMS 29 metadata'sı, birim dönüşümleri ve yayın zamanı bazlı birleştirmeyi uygula.
-- [ ] `python -m pytest tests/unit/test_alignment.py -q`: dört kritik kontrol geçmeli.
-- [ ] En az bir banka ve bir sanayi şirketi için kaynakla elle karşılaştırma yap; `feat: align financial and macro publications` commit'i.
+- [x] Fintables/KAP ve TCMB/TÜİK/Fed erişim yöntemlerini belgele; erişilemeyen özellikleri ayır.
+- [x] `test_future_disclosure_excluded`, `test_revision_not_backfilled`, `test_after_close_next_session`, `test_incompatible_accounting_flagged` testlerini yaz; ilk koşuda başarısızlığı doğrula.
+- [x] Açıklanma/revizyon tarihleri, TMS 29 metadata'sı, birim dönüşümleri ve yayın zamanı bazlı birleştirmeyi uygula.
+- [x] `python -m pytest tests/unit/test_alignment.py -q`: dört kritik kontrol geçmeli.
+- [x] En az bir banka ve bir sanayi şirketi için kaynakla elle karşılaştırma yap; `feat: align financial and macro publications` commit'i.
 
 ### Görev 4 — Teknik araçlar ve olay veri tabanı
 
