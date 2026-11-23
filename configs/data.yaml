@@ -1,0 +1,14 @@
+# Inclusive research dates; the provider receives an exclusive upper bound.
+provider: yahoo_via_yfinance
+start: '2024-01-01'
+through: '2026-09-10'
+as_of: '2026-09-10'
+calendar: XIST
+timezone: Europe/Istanbul
+pilot_stocks: [BIMAS.IS, MGROS.IS, MAVI.IS]
+benchmark: XU100.IS
+auto_adjust: false
+repair: false
+missing_policy: warn_no_fill
+cache_root: data/market
+# Yahoo historical data may be revised; snapshot is not a point-in-time archive.

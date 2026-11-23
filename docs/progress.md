@@ -28,3 +28,24 @@
 ## Sonraki adım
 
 Görev 2: fiyat kaynağı erişimi, üç hisselik pilot, seans takvimi ve veri manifesti.
+
+## Görev 2: tamamlandı (24 Kasım 2026)
+
+Sınav örnekleri üzerine pilot perakende grubuna taşındı. 1 Ocak 2024–10 Eylül
+2026 aralığında BIMAS 673, MGROS 672, MAVI 673 ve XU100 671 fiyat satırı
+kaydedildi. MGROS 9 Nisan 2024, XU100 ise 25 Aralık 2024 ve 25 Aralık 2025
+seanslarında eksik. Ağ testi dahil 31 test geçti. Beş model sorusunun
+uçtan uca değerlendirmesi Görev 10–13 kapsamındadır.
+
+İlk uygulama kararları (12 Kasım):
+
+- Scope: next requested milestone only; daily market adapter and audit pilot.
+- Baseline: 11 tests passed before edits. Existing feature branch retained.
+- RED: market module missing before implementation; CLI pilot help test failed before adding command.
+- Ruling: FROTO/TOASO/DOAS automotive pilot; DOAS is an extra peer, not a change to the assignment universe.
+- Ruling: universe membership dates remain unknown/unverified rather than inventing historical validity.
+- Ruling: XIST daily labels only; intraday close phases require separate official verification in Task 3.
+- Interface: ToolResult payload references a hash-checked Parquet snapshot rather than sending entire history through the LLM.
+- Dependency install is isolated to .venv; no GPU/models or Colab credits used.
+- Adjustment: retain provider prices; Adj Close / Close factor applied once to derived OHLC; no second split adjustment.
+- Fixed .gitignore root anchors so src/bist_harness/data is tracked, while downloaded /data remains ignored.

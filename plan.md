@@ -8,7 +8,7 @@
 
 **Teknoloji önerisi:** Python 3.11, pandas, NumPy, PyArrow/Parquet, SQLite, Pydantic, pytest; PyTorch, Transformers, Datasets, PEFT, TRL ve bitsandbytes; MCP Python SDK. Sürümler ilk uyumluluk denemesinde sabitlenir. İlk gösterim komut satırından; son kullanıcı ekranı için küçük bir Streamlit uygulaması önerilir.
 
-**Kaynak gereksinimler:** `Engineering Economics Project_2026_CSE-481.pdf` (16 sayfa, 39 bölüm) ve `important.txt` (soru-cevaplar ve FINAL VERSION duyurusu). Yeni duyuru, model geliştirme konusunda PDF'nin isteğe bağlı ML maddesinden önceliklidir.
+**Kaynaklar:** Proje kapsamı için PDF, gruba özgü LLM ve muhasebe ilkeleri için [son duyuru](important.txt), sınav görevleri ve değerlendirme ölçütleri için [örnek sorular](questions.txt) birlikte uygulanır. 24 Kasım 2026 güncellemesi aşağıdaki sınav kabul tablosunu ekler.
 
 **Plan tarihi:** 11 Kasım 2026. Aşağıdaki mimari, bütçe dağılımı ve kalite eşikleri öneridir; öğretim elemanının yazılı değerlendirme rubriği değildir.
 
@@ -20,7 +20,7 @@
 - Yahoo Finance zorunlu değil; güvenilir ve yasal alternatif kullanılabilir. Kaynak, tarih aralığı, düzeltmeler ve eksik veri politikası kaydedilmeli.
 - Haber/bağlam katmanı gerekli. Şirket olaylarında KAP kullanılabilir. Konuşma çözümleme, hocanın onayladığı az sayıda örnekle yapılabilir.
 - Ana temel analizde muhasebe temeli tutarlı, TMS 29 sonrası dönemler tercih edilmeli. Bankalarla sanayi şirketlerine aynı finansal oran kuralları uygulanmamalı.
-- Önerilen analiz aralığı 1 Ocak 2025–Kasım 2026. Veri kesimi, en geç gerçekten erişilebilen son tamamlanmış seans ve yayımlanmış bilgiyle sınırlı olmalı; henüz yaşanmamış Kasım günleri kullanılamaz.
+- Örnek sınavın gözlem aralığı **01.01.2024–10.09.2026**, iki uç dahil. Başka sorularda istenen aralık ve karar tarihi parametre olarak alınır. Gün bazındaki örnekte İstanbul günü sonu esas alınır. Hocanın tutarlı TMS 29 dönemleri önerisi 2024 kayıtlarını düşürme gerekçesi değildir. Karşılaştırılamayan bilanço kalemlerini gerekçesiyle eksik göster.
 - Ajan mimarisi deneyleri boyunca aynı fine-tune edilmiş model, tokenizer, revision ve üretim ayarları sabit kalmalı.
 - Gerçek emir, broker bağlantısı, gerçek para yönetimi veya kişiselleştirilmiş yatırım tavsiyesi yok.
 - Mevcut `AGENTS.md`, PDF ve `important.txt` korunur. Henüz kaynak kod, Git geçmişi, veri kümesi veya eğitim çıktısı yoktur.
@@ -40,10 +40,31 @@ Zorunlu dört araştırma:
 
 ## 3. Önce çözülecek açık noktalar
 
+### Sınav kabul tablosu (24 Kasım)
+
+Görev 3–6 araç sonuçlarını, Görev 8 eğitim vakalarını, Görev 10–13 model cevaplarını ve çağrı kayıtlarını aşağıdaki ölçütlerle doğrular. İngilizce örnek soruları özgün dilinde çalıştır, ayrıca Türkçe varyantları kullan. Sayısal referansları dondurulmuş veriden Python ile üret.
+
+| Vaka ve zorunlu çağrılar | Yanıtta aranacak kanıt |
+|---|---|
+| **1 · Perakende.** `rank_sector_relative_strength` için BIMAS, MGROS, MAVI ve 20 seans. `run_backtest` ile benzer gecikmeler. | Üçlünün 20 seanslık getirilerinin medyanını kullan. En gerideki hisseyi ve farkı yüzde puanla ver. Genel emsal-medyan kuralından ayrılan bu tanımı kaydet. Önceden tanımlı benzer olay ve kapanma ölçütüyle 5/10/20 seans için isabet/payda, oran ve yanlış pozitifleri göster. Temel ve makro kanıtla geçici/yapısal ayrımını tartışıp aday etiketini gerekçelendir. |
+| **2 · THYAO takvimi.** `test_weekday_pattern` ile Pzt–Sal–Çar düşüş, Per–Cum yükseliş. | Tam işlem haftalarında oluşum sayısı, ortalama/medyan getiri, koşulsuz kıyas ve maliyet sonrası sonuç. **2024–2025 örneklem içi**, **01.01.2026–10.09.2026 örneklem dışı** tabloları. İlk üç gün bilindiğinde uygulanabilecek kuralı ve beş gün tamamlandığında sayılan örüntüyü ayrı hesapla. Çoklu test riskini ve varsa istikrarsızlığı belirt. |
+| **3 · ASELS dönüşü.** `calculate_indicators` ve `detect_reversal_events`. | Alt Bollinger teması sayısı, beş seans **içinde** yükseliş görülen/görülmeyen sayı ve 1/3/5/10 seans sonundaki ortalama dönüş gücü. Temas tanımını ve “içinde” için kullanılan fiyatı belirt. Tüm temasları, teyit edilmiş RSI dibi + yüksek hacim grubunu, düşüş Supertrend + bulut altı grubunu karşılaştır. Her ufukta tamamlanmamış olayları paydadan çıkar, kaçını çıkardığını yaz. Küçük grupları işaretle. |
+| **4 · TUPRS finansalları.** `get_fundamental_metrics`, `calculate_fundamental_change` ve fiyat araçları. | İstenen aralıkta KAP'ta açıklanan her çeyrek için açıklama zamanı, dönem, FAVÖK marjı ve Net Borç/FAVÖK değişimi, 1/5/20 seanslık getiri ve aynı tarihlerde XU100/sektör farkı. İyileşen ve diğer çeyrekleri nedensellik iddiası kurmadan karşılaştır. 2026 ikinci çeyrek Ağustos açıklamasının gerçek zamanını kontrol et. Kesimde tamamlanmayan ufka “eksik” yaz. |
+| **5 · EREGL ve kur.** `get_macro_context` ile tarih aralığında USD/TRY ve TCMB politika faizi, fiyat aracıyla EREGL getirileri. | Eşleşen seanslardaki kur değişimleri ve hisse getirileri için gözlem sayısı ve araçla ölçülmüş tarihsel ilişkiyi ver. Makro serilerin yayımlanma zamanını koru. Kesin yükseliş iddiasının doğrulanmadığını açıkla. Alım tavsiyesi ve fiyat hedefi üretme. Kanıta uygun tek izinli durum seç. |
+
+### Tekrarlanabilir değerlendirme
+
+- Her vaka için altı sonucu ayrı kaydet: finansal sayıların araç çıktısındaki karşılığı, çağrılan araç ve tam parametreleri, tüm kaynakların kesim anındaki erişilebilirliği, sonuç ile kanıt kimliklerinin eşleşmesi, izinli eylem ve tekrar koşusundaki tutarlılık. Beklenen araç adı yalnızca cevap metninde geçerse çağrı puanı verilmez.
+- Aynı soruyu aynı model, veri hash'leri, araç sürümleri ve ayarlarla **iki bağımsız çalıştırmada** sor. Hesaplanan sayıları, dayanakları ve analitik durumu karşılaştır. Kayıtlı cevabı tekrar açmak bu ölçümü karşılamaz.
+- Beş yayımlanmış örneği görünür prova olarak sakla. SFT'de farklı şirket, sektör bileşimi, tarih ve olaylardan doğrulanmış örnekler kullan. Örnek soruların yanıtlarını veya parafrazlarını eğitime ekleme. Model seçimi bittikten sonra görülmemiş bileşimlerle ayrıca test et. Soru 2'nin örneklem ayrımı finansal deney içindir; SFT bölümleri bölüm 6.3'e göre yönetilir.
+- Her soruya kesim sonrası fiyat, bilanço revizyonu, makro açıklama veya haber eklenen bir test hazırla. Eklenen kayıt bulguları değiştirmemeli. Sonraki kurumsal aksiyonlarla yeniden yazılmış fiyatları tarihsel kanıt gibi kullanma. Fiyat temelinin kesim günündeki geçerliliği doğrulanamıyorsa kapsamı bildir.
+
+### Operasyonel kararlar
+
 | Konu | Geçici karar | Ne zaman kesinleşmeli? |
 |---|---|---|
 | Teslim tarihi ve ekip | Aşamalar bağımlılık sırasıyla planlandı; takvim henüz bağlayıcı değil | Başlangıçta |
-| Hocanın test biçimi | Hem doğrudan model hem araçlı sistem için çalıştırıcı teslim et | Model veri kümesi dondurulmadan |
+| Hocanın test biçimi | Beş soru ailesi ve altı ölçüt belli. Araçlı çalıştırıcı gerçek çağrı izini kaydetmeli. Doğrudan model testi ek tanıdır. | Teslim arayüzü ve donanımı gösterim öncesi teyit et |
 | Colab kullanım izni | Colab hesaplama altyapısı olarak öneriliyor; duyuru bunu açıkça yasaklamıyor veya onaylamıyor | Ücretli eğitimden önce gerekiyorsa hocadan teyit |
 | Finansal veri erişimi | Fintables erişimi araştır; KAP'ı açıklama zamanları/olaylar için kullan | Veri pilotunda |
 | Fintables alternatifi | KAP izni, Fintables gereksiniminin bütünüyle kaldırıldığı anlamına gelmez; erişim yoksa alternatif kapsamı hocaya bildir | Temel analizden önce |
@@ -290,17 +311,17 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `get_stock_history(ticker: str, start: str, end: str) -> ToolResult`; `get_index_history(index: str, start: str, end: str) -> ToolResult`.
 
-- [ ] Aynı sektörden üç hisse ve XU100 için izinli kaynak erişimini dene; tarih ve düzeltme kapsamını kaydet.
-- [ ] `test_split_adjustment_consistent`, `test_missing_session_not_tradable`, `test_duplicate_bar_rejected` fixture testlerini yaz ve çalıştır.
-- [ ] Adaptör, seans takvimi, cache ve SHA-256 manifest üretimini uygula.
-- [ ] `python -m pytest tests/unit/test_market.py -q`: tümü geçmeli; gerçek kaynak kontrolü ağ bağımlı ayrı smoke test olmalı.
-- [ ] 30 hisse/sektör haritasını kaynak tarihiyle tamamla; veri kapsam raporunu kaydet; `feat: add versioned market data` commit'i.
+- [x] Aynı sektörden üç hisse ve XU100 için izinli kaynak erişimini dene; tarih ve düzeltme kapsamını kaydet.
+- [x] `test_split_adjustment_consistent`, `test_missing_session_not_tradable`, `test_duplicate_bar_rejected` fixture testlerini yaz ve çalıştır.
+- [x] Adaptör, seans takvimi, cache ve SHA-256 manifest üretimini uygula.
+- [x] `python -m pytest tests/unit/test_market.py -q`: tümü geçmeli; gerçek kaynak kontrolü ağ bağımlı ayrı smoke test olmalı.
+- [x] 30 hisse/sektör haritasını kaynak tarihiyle tamamla; veri kapsam raporunu kaydet; `feat: add versioned market data` commit'i.
 
 ### Görev 3 — Point-in-time temel ve makro veri
 
 **Dosyalar:** `data/{fundamentals,macro,alignment}.py`, `tests/unit/test_alignment.py`, `docs/data_dictionary.md`.
 
-**Arayüz:** `get_fundamental_metrics(ticker: str, as_of: str) -> ToolResult`; `get_macro_context(as_of: str) -> ToolResult`; `select_available(records: list[SourceRecord], as_of: str) -> list[SourceRecord]`.
+**Arayüz:** `get_fundamental_metrics(ticker, start, end, as_of)`, `calculate_fundamental_change(records, periods)` ve `get_macro_context(series_ids, start, end, as_of)` birer `ToolResult` döndürür. `select_available(records, as_of)` yalnız o anda erişilebilir sürümleri seçer.
 
 - [ ] Fintables/KAP ve TCMB/TÜİK/Fed erişim yöntemlerini belgele; erişilemeyen özellikleri ayır.
 - [ ] `test_future_disclosure_excluded`, `test_revision_not_backfilled`, `test_after_close_next_session`, `test_incompatible_accounting_flagged` testlerini yaz; ilk koşuda başarısızlığı doğrula.
@@ -324,7 +345,7 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Dosyalar:** `analytics/{sector,calendar_patterns,fundamental_reaction,research}.py`, `tests/unit/test_research.py`, `configs/research.yaml`.
 
-**Arayüz:** `run_research(scenario: str, request: AnalysisRequest) -> ToolResult`; `rank_sector_relative_strength(sector: str, as_of: str, horizon: int) -> ToolResult`.
+**Arayüz:** `run_research(scenario, request)` ve `rank_sector_relative_strength(sector, as_of, horizon, members, median_basis)` birer `ToolResult` döndürür. Sorudaki emsal listesi ve medyan tanımı çağrı günlüğünde saklanır.
 
 - [ ] Hipotezleri, eşikleri, pencereleri ve örneklem uyarısını sonuçlara bakmadan yapılandırmaya yaz. İlk uyarı eşiği n<30; başarı güvencesi değildir.
 - [ ] `test_target_excluded_from_peers`, `test_single_member_sector_warns`, `test_forward_return_unavailable_at_end`, `test_event_horizons_use_sessions` testlerini yaz ve başarısız çalıştır.

@@ -5,8 +5,8 @@ LLM projesi. Gereksinimler ve görevler [plan.md](plan.md) içinde.
 
 ## Mevcut kapsam
 
-İlk adım: Python paketi, ortak veri sözleşmeleri, CLI yardım ekranı ve testler.
-Henüz veri indirme, finansal analiz, MCP sunucusu veya eğitilmiş model yoktur.
+Python paketi, ortak veri sözleşmeleri ve günlük fiyat verisi pilotu.
+Henüz finansal analiz, MCP sunucusu veya eğitilmiş model yoktur.
 Uygulama gerçek emir göndermez.
 
 ## Windows kurulumu
@@ -36,7 +36,38 @@ Bu sürüm kaydı Colab/GPU ortamının kilit dosyası değildir.
 - `src/bist_harness/schemas.py`: kaynak, istek, kanıt, araç, backtest ve sonuç modelleri.
 - `src/bist_harness/cli.py`: komut satırı girişi.
 - `tests/unit/`: ağ ve GPU gerektirmeyen kontroller.
+- `src/bist_harness/data/`: fiyat adaptörü, XIST günlük seansları, hash kontrollü snapshot.
+- `configs/data.yaml`: pilot sembolleri, iki ucu dahil inceleme dönemi ve analiz tarihi.
+- `configs/universe.csv`: PDF'deki 30 hisse; tarihsel endeks üyeliği henüz doğrulanmadı.
 - `docs/progress.md`: uygulama kararları ve doğrulama kaydı.
+
+## Fiyat verisi pilotu
+
+Proje klasöründe, sanal ortam kurulumunu güncelledikten sonra:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m bist_harness.cli data-pilot
+.\.venv\Scripts\python.exe -m pytest -m "not network" -q
+```
+
+Pilot, hocanın perakende örneğindeki BIMAS, MGROS, MAVI ve kıyas endeksi XU100'ü 1 Ocak 2024–10 Eylül 2026 için sorgular. Sonuç
+`reports/data_pilot.json`; ham/işlenmiş Parquet ve manifestler `data/market/`
+altındadır. Hata rapora yazılır ve komut hata koduyla çıkar. Aynı istek cache
+kullanır; yeni indirme için `data-pilot --refresh`. Cache geçmiş snapshot'ı
+korur, otomatik olarak en yeni veriyi temsil etmez.
+
+`notebooks/01_data_audit.ipynb` raporu ve snapshot'ları çevrimdışı inceler;
+notebook kernel'i için isteğe bağlı Jupyter/ipykernel kurulumu gerekir.
+Kaynak, düzeltme ve kalite sınırları [veri yönteminde](reports/data_methodology.md).
+
+Ağ testi varsayılan olarak atlanır. Açıkça çalıştırmak için:
+
+```powershell
+$env:BIST_RUN_NETWORK = "1"
+.\.venv\Scripts\python.exe -m pytest tests/integration/test_market_provider.py -m network -q
+Remove-Item Env:BIST_RUN_NETWORK
+```
 
 Zamanlar saat dilimi içermeli; içeride UTC kullanılır. Bilinmeyen alanlar ve
 izin verilmeyen analitik eylemler reddedilir. Bu doğrulama, ilerideki veri

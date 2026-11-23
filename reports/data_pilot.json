@@ -1,0 +1,120 @@
+{
+  "run_at": "2026-11-23T21:29:17.021464+00:00",
+  "config": {
+    "provider": "yahoo_via_yfinance",
+    "start": "2024-01-01",
+    "through": "2026-09-10",
+    "as_of": "2026-09-10",
+    "calendar": "XIST",
+    "timezone": "Europe/Istanbul",
+    "pilot_stocks": [
+      "BIMAS.IS",
+      "MGROS.IS",
+      "MAVI.IS"
+    ],
+    "benchmark": "XU100.IS",
+    "auto_adjust": false,
+    "repair": false,
+    "missing_policy": "warn_no_fill",
+    "cache_root": "data/market"
+  },
+  "results": [
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "BIMAS.IS",
+        "start": "2024-01-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\58c3d41fc22544de84ac1fb21f465e02\\manifest.json",
+        "sha256": "2fdc611d40f1dce4b3ff8fbf203d55911248b49600db9dbd7a95daa97a444089",
+        "rows": 673,
+        "first_session": "2024-01-02",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "2fdc611d40f1dce4b3ff8fbf203d55911248b49600db9dbd7a95daa97a444089"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "MGROS.IS",
+        "start": "2024-01-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\d585259543c44ce6a4b0c7cb2d05d650\\manifest.json",
+        "sha256": "51be7674a3da9fee6fcf4b37dc6e78bf68652d0e66d2956cd3025470b7fb8299",
+        "rows": 672,
+        "first_session": "2024-01-02",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "51be7674a3da9fee6fcf4b37dc6e78bf68652d0e66d2956cd3025470b7fb8299"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "MAVI.IS",
+        "start": "2024-01-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\d22ed80bd8734715b887b34999b8ed6d\\manifest.json",
+        "sha256": "5b543f5a51e37819e95b783336307c184e3e185544e881ea3981cc065ca811b8",
+        "rows": 673,
+        "first_session": "2024-01-02",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "5b543f5a51e37819e95b783336307c184e3e185544e881ea3981cc065ca811b8"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_index_history",
+      "arguments": {
+        "ticker": "XU100.IS",
+        "start": "2024-01-01",
+        "end": "2026-09-11",
+        "is_index": true
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\6eec6566b8b247f8983e43484fc954f8\\manifest.json",
+        "sha256": "6259f6c6afcd6a1c3778020daa722f27a3076664cf6b414424b97473fa438f52",
+        "rows": 671,
+        "first_session": "2024-01-02",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "6259f6c6afcd6a1c3778020daa722f27a3076664cf6b414424b97473fa438f52"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-12-25",
+        "MISSING_SESSION:2025-12-25",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    }
+  ]
+}

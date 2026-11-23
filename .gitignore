@@ -8,8 +8,8 @@ dist/
 .env
 .env.*
 !.env.example
-data/
-artifacts/
+/data/
+/artifacts/
 .superpowers/
 .worktrees/
 .ipynb_checkpoints/

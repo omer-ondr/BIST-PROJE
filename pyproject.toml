@@ -8,7 +8,11 @@ version = "0.1.0"
 description = "Educational BIST research and evidence-controlled LLM harness"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.10,<3"]
+dependencies = [
+    "pydantic>=2.10,<3", "pandas>=2.2,<4", "numpy>=2,<3",
+    "yfinance>=1.8,<2", "exchange-calendars>=4.13,<5",
+    "pyarrow>=21,<24", "PyYAML>=6,<7",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
