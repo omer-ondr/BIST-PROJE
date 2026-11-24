@@ -1,0 +1,64 @@
+{
+  "tool_name": "run_research",
+  "arguments": {
+    "scenario": "calendar",
+    "ticker": "THYAO.IS",
+    "split": "2026-01-01",
+    "cost_bps_per_leg": 10,
+    "start": "2024-01-01",
+    "as_of": "2026-09-10",
+    "config_sha256": "61d78953d9d0227f32278e6bcf8c4667d399142d0a031620284959afddf2280b"
+  },
+  "payload": {
+    "in_sample": {
+      "weeks": 86,
+      "signals": 18,
+      "occurrences": 5,
+      "failure_count": 13,
+      "failure_examples": [
+        "2024-03-01",
+        "2024-03-29",
+        "2024-05-31"
+      ],
+      "small_sample": true,
+      "mean_gross": 0.006230583763196179,
+      "median_gross": 0.0025348905485818585,
+      "mean_net": 0.004220133046386718,
+      "median_net": 0.0005318238341992521,
+      "unconditional_mean_net": -0.00010204390442082245,
+      "unconditional_median_net": -0.004865602514638245
+    },
+    "out_of_sample": {
+      "weeks": 29,
+      "signals": 3,
+      "occurrences": 0,
+      "failure_count": 3,
+      "failure_examples": [
+        "2026-02-27",
+        "2026-05-15",
+        "2026-09-04"
+      ],
+      "small_sample": true,
+      "mean_gross": -0.0020151843060047803,
+      "median_gross": -0.0008123476848090894,
+      "mean_net": -0.00400915996173697,
+      "median_net": -0.0028087266105136788,
+      "unconditional_mean_net": 0.0024252146377842193,
+      "unconditional_median_net": 0.00574511695201374
+    },
+    "warnings": [
+      "SINGLE_PRESPECIFIED_PATTERN",
+      "MULTIPLE_TESTING_IF_EXTENDED"
+    ]
+  },
+  "source_ids": [
+    "a87c3e5326af60def683b2e58ae6266e744a9962d9d5b1867bff29f7d91271e9"
+  ],
+  "warnings": [
+    "THYAO.IS:MISSING_SESSION:2024-04-09",
+    "THYAO.IS:CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+    "SINGLE_PRESPECIFIED_PATTERN",
+    "MULTIPLE_TESTING_IF_EXTENDED"
+  ],
+  "status": "SUCCESS"
+}

@@ -1,0 +1,115 @@
+{
+  "tool_name": "run_research",
+  "arguments": {
+    "scenario": "technical",
+    "ticker": "ASELS.IS",
+    "start": "2024-01-01",
+    "as_of": "2026-09-10",
+    "config_sha256": "61d78953d9d0227f32278e6bcf8c4667d399142d0a031620284959afddf2280b"
+  },
+  "payload": {
+    "events": 2064,
+    "summary": {
+      "all": {
+        "touches": 35,
+        "successes": 29,
+        "failures": 4,
+        "excluded_5": 2,
+        "small_sample": false,
+        "horizons": {
+          "1": {
+            "n": 35,
+            "excluded": 0,
+            "mean_return": 0.013607173774488501
+          },
+          "3": {
+            "n": 35,
+            "excluded": 0,
+            "mean_return": 0.026590043499639365
+          },
+          "5": {
+            "n": 33,
+            "excluded": 2,
+            "mean_return": 0.024604492051558367
+          },
+          "10": {
+            "n": 31,
+            "excluded": 4,
+            "mean_return": 0.023859354240288243
+          }
+        }
+      },
+      "confirmed_rsi_trough_high_volume": {
+        "touches": 0,
+        "successes": 0,
+        "failures": 0,
+        "excluded_5": 0,
+        "small_sample": true,
+        "horizons": {
+          "1": {
+            "n": 0,
+            "excluded": 0,
+            "mean_return": null
+          },
+          "3": {
+            "n": 0,
+            "excluded": 0,
+            "mean_return": null
+          },
+          "5": {
+            "n": 0,
+            "excluded": 0,
+            "mean_return": null
+          },
+          "10": {
+            "n": 0,
+            "excluded": 0,
+            "mean_return": null
+          }
+        }
+      },
+      "bearish_below_cloud": {
+        "touches": 11,
+        "successes": 8,
+        "failures": 1,
+        "excluded_5": 2,
+        "small_sample": true,
+        "horizons": {
+          "1": {
+            "n": 11,
+            "excluded": 0,
+            "mean_return": 0.020555290053256445
+          },
+          "3": {
+            "n": 11,
+            "excluded": 0,
+            "mean_return": 0.0432007561872148
+          },
+          "5": {
+            "n": 9,
+            "excluded": 2,
+            "mean_return": 0.026415364308639444
+          },
+          "10": {
+            "n": 9,
+            "excluded": 2,
+            "mean_return": 0.029231001567346322
+          }
+        }
+      }
+    },
+    "failure_examples": [
+      "2024-08-02",
+      "2025-11-05",
+      "2025-11-06"
+    ]
+  },
+  "source_ids": [
+    "9ef36d433f61c47b0f3e06fe4e960195670d59f1a08b839684b4073806acc3e9"
+  ],
+  "warnings": [
+    "MISSING_SESSION:2024-04-09",
+    "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+  ],
+  "status": "SUCCESS"
+}

@@ -1,0 +1,128 @@
+{
+  "tool_name": "run_research",
+  "arguments": {
+    "scenario": "fundamental",
+    "ticker": "TUPRS.IS",
+    "benchmark": "XU100.IS",
+    "sector_benchmark": "XKMYA.IS",
+    "forward_sessions": [
+      1,
+      5,
+      20
+    ],
+    "start": "2024-01-01",
+    "as_of": "2026-09-10",
+    "config_sha256": "61d78953d9d0227f32278e6bcf8c4667d399142d0a031620284959afddf2280b"
+  },
+  "payload": {
+    "disclosures": 1,
+    "events": [
+      {
+        "published_at": "2025-07-29T18:33:39+03:00",
+        "source": "https://www.kap.org.tr/tr/Bildirim/1467923",
+        "first_open": "2025-07-30",
+        "improved": null,
+        "changes": {
+          "total_assets": {
+            "change": 15781528000,
+            "unit": "TRY",
+            "metric": "total_assets"
+          }
+        },
+        "horizons": {
+          "1": {
+            "returns": {
+              "TUPRS.IS": 0.0012135736925888985,
+              "XU100.IS": 0.012017612355080143,
+              "XKMYA.IS": null
+            },
+            "abnormal": {
+              "XU100.IS": -0.010804038662491244,
+              "XKMYA.IS": null
+            }
+          },
+          "5": {
+            "returns": {
+              "TUPRS.IS": 0.0054611279115190925,
+              "XU100.IS": 0.03403249779194084,
+              "XKMYA.IS": null
+            },
+            "abnormal": {
+              "XU100.IS": -0.02857136988042175,
+              "XKMYA.IS": null
+            }
+          },
+          "20": {
+            "returns": {
+              "TUPRS.IS": 0.041262153676187685,
+              "XU100.IS": 0.09881914203521158,
+              "XKMYA.IS": null
+            },
+            "abnormal": {
+              "XU100.IS": -0.0575569883590239,
+              "XKMYA.IS": null
+            }
+          }
+        }
+      }
+    ],
+    "small_sample": true,
+    "comparison": {
+      "improving": {
+        "1": {
+          "n": 0,
+          "mean_excess": null,
+          "nonpositive": 0
+        },
+        "5": {
+          "n": 0,
+          "mean_excess": null,
+          "nonpositive": 0
+        },
+        "20": {
+          "n": 0,
+          "mean_excess": null,
+          "nonpositive": 0
+        }
+      },
+      "other": {
+        "1": {
+          "n": 0,
+          "mean_excess": null,
+          "nonpositive": 0
+        },
+        "5": {
+          "n": 0,
+          "mean_excess": null,
+          "nonpositive": 0
+        },
+        "20": {
+          "n": 0,
+          "mean_excess": null,
+          "nonpositive": 0
+        }
+      }
+    },
+    "warnings": [
+      "PILOT_DISCLOSURES_ONLY",
+      "IMPROVEMENT_COMPARISON_UNAVAILABLE"
+    ]
+  },
+  "source_ids": [
+    "https://www.kap.org.tr/tr/Bildirim/1467923",
+    "6bc266f1a9cbbc0c52363da947cccef6656f87d153a6bed4d1c0add8d90b5ab8",
+    "328901ea519137925ab76bae9eee94844ac71f5b05a9890dd0ea57625224da39"
+  ],
+  "warnings": [
+    "TUPRS.IS:MISSING_SESSION:2024-04-09",
+    "TUPRS.IS:CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+    "XU100.IS:MISSING_SESSION:2023-12-25",
+    "XU100.IS:MISSING_SESSION:2024-12-25",
+    "XU100.IS:MISSING_SESSION:2025-12-25",
+    "XU100.IS:CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+    "XKMYA.IS: $XKMYA.IS: possibly delisted; no price data found  (1d 2023-11-02 -> 2026-09-11)",
+    "PILOT_DISCLOSURES_ONLY",
+    "IMPROVEMENT_COMPARISON_UNAVAILABLE"
+  ],
+  "status": "SUCCESS"
+}

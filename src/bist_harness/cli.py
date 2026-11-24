@@ -25,7 +25,33 @@ def main() -> None:
     technical.add_argument("--start", default="2024-01-01")
     technical.add_argument("--as-of", default="2026-09-10")
     technical.add_argument("--output", type=Path)
+    research = commands.add_parser("research", help="Run a dated research scenario")
+    research.add_argument("scenario", choices=["sector","calendar","technical","fundamental"])
+    research.add_argument("--start")
+    research.add_argument("--as-of")
+    research.add_argument("--params", type=Path, help="JSON object overriding scenario parameters")
+    research.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.command == "research":
+        from .analytics.research import run_research
+        import json
+        request = {}
+        if args.params:
+            try:
+                request = json.loads(args.params.read_text(encoding="utf-8"))
+                if not isinstance(request, dict):
+                    raise ValueError("expected a JSON object")
+            except (ValueError, OSError) as exc:
+                parser.error(str(exc))
+        request.update({k:v for k,v in {"start":args.start,"as_of":args.as_of}.items() if v})
+        result = run_research(args.scenario, request)
+        output = result.model_dump_json(indent=2)
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(output, encoding="utf-8")
+        else:
+            print(output)
+        raise SystemExit(int(result.status == "ERROR"))
     if args.command == "technical-events":
         from .analytics.audit import run
         output = args.output or Path("data/technical") / f"{args.ticker}_{args.start}_{args.as_of}"

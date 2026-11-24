@@ -1,0 +1,153 @@
+{
+  "tool_name": "run_research",
+  "arguments": {
+    "scenario": "sector",
+    "sector": "retail",
+    "members": [
+      "BIMAS.IS",
+      "MGROS.IS",
+      "MAVI.IS"
+    ],
+    "median_basis": "inclusive",
+    "horizon": 20,
+    "min_sector_return": 0,
+    "min_gap_pp": 5,
+    "forward_sessions": [
+      5,
+      10,
+      20
+    ],
+    "start": "2024-01-01",
+    "as_of": "2026-09-10",
+    "config_sha256": "61d78953d9d0227f32278e6bcf8c4667d399142d0a031620284959afddf2280b"
+  },
+  "payload": {
+    "ranking": [
+      {
+        "ticker": "MAVI.IS",
+        "gap_pp": -3.2451631999617425,
+        "return_pct": -5.05675740286029,
+        "reference_pct": -1.8115942028985477
+      },
+      {
+        "ticker": "MGROS.IS",
+        "gap_pp": 0.0,
+        "return_pct": -1.8115942028985477,
+        "reference_pct": -1.8115942028985477
+      },
+      {
+        "ticker": "BIMAS.IS",
+        "gap_pp": 16.02142156013627,
+        "return_pct": 14.209827357237724,
+        "reference_pct": -1.8115942028985472
+      }
+    ],
+    "history": {
+      "5": {
+        "events": 162,
+        "completed": 160,
+        "excluded": 2,
+        "hits": 2,
+        "hit_rate": 0.0125,
+        "small_sample": false,
+        "false_positive_count": 158,
+        "failure_examples": [
+          {
+            "date": "2024-01-16",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -6.775300171526566,
+            "forward_excess_pp": 0.0
+          },
+          {
+            "date": "2024-02-05",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -5.694787654610511,
+            "forward_excess_pp": 1.3053000529514414
+          },
+          {
+            "date": "2024-02-06",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -8.000026866012488,
+            "forward_excess_pp": 1.866889424197682
+          }
+        ]
+      },
+      "10": {
+        "events": 162,
+        "completed": 160,
+        "excluded": 2,
+        "hits": 3,
+        "hit_rate": 0.01875,
+        "small_sample": false,
+        "false_positive_count": 157,
+        "failure_examples": [
+          {
+            "date": "2024-01-16",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -6.775300171526566,
+            "forward_excess_pp": 0.0
+          },
+          {
+            "date": "2024-02-05",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -5.694787654610511,
+            "forward_excess_pp": 0.11567226444575418
+          },
+          {
+            "date": "2024-02-06",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -8.000026866012488,
+            "forward_excess_pp": 0.0
+          }
+        ]
+      },
+      "20": {
+        "events": 162,
+        "completed": 158,
+        "excluded": 4,
+        "hits": 20,
+        "hit_rate": 0.12658227848101267,
+        "small_sample": false,
+        "false_positive_count": 138,
+        "failure_examples": [
+          {
+            "date": "2024-01-16",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -6.775300171526566,
+            "forward_excess_pp": -0.18921382615788573
+          },
+          {
+            "date": "2024-02-05",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -5.694787654610511,
+            "forward_excess_pp": 0.0
+          },
+          {
+            "date": "2024-02-06",
+            "ticker": "BIMAS.IS",
+            "gap_pp": -8.000026866012488,
+            "forward_excess_pp": 0.0
+          }
+        ]
+      }
+    },
+    "latest_qualifies": false,
+    "warnings": [],
+    "state": "INVESTIGATE",
+    "assessment": "Structural and temporary lag require independent fundamental and macro evidence."
+  },
+  "source_ids": [
+    "baa5d29555858dcddb800753113b0e43c523e3bb5c798c224db056831edeb4f9",
+    "f4bc36ff598907093ca3be3f7d37e06b3c34ce08b125074eebf1c104fdd13981",
+    "a0c29fb0f0be9992d40850ae7632dd0c1d149b668967cece16a4ad57bbaff7a6"
+  ],
+  "warnings": [
+    "BIMAS.IS:ZERO_VOLUME_NOT_TRADABLE",
+    "BIMAS.IS:CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+    "MGROS.IS:MISSING_SESSION:2024-04-09",
+    "MGROS.IS:CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+    "MAVI.IS:ZERO_VOLUME_NOT_TRADABLE",
+    "MAVI.IS:CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+  ],
+  "status": "SUCCESS"
+}

@@ -347,11 +347,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `run_research(scenario, request)` ve `rank_sector_relative_strength(sector, as_of, horizon, members, median_basis)` birer `ToolResult` döndürür. Sorudaki emsal listesi ve medyan tanımı çağrı günlüğünde saklanır.
 
-- [ ] Hipotezleri, eşikleri, pencereleri ve örneklem uyarısını sonuçlara bakmadan yapılandırmaya yaz. İlk uyarı eşiği n<30; başarı güvencesi değildir.
-- [ ] `test_target_excluded_from_peers`, `test_single_member_sector_warns`, `test_forward_return_unavailable_at_end`, `test_event_horizons_use_sessions` testlerini yaz ve başarısız çalıştır.
-- [ ] Sektör, takvim, Görev 4 dönüşleri ve açıklama tepkisi analizlerini birleştir.
-- [ ] `python -m pytest tests/unit/test_research.py -q`: beklenen küçük örnek sonuçları elle hesapla ve doğrula.
-- [ ] Her senaryo için örnek sayısı, başarısız örnekler ve sınırlılıklar içeren rapor üret; `feat: add four research scenarios` commit'i.
+- [x] Hipotezleri, eşikleri, pencereleri ve örneklem uyarısını sonuçlara bakmadan yapılandırmaya yaz. İlk uyarı eşiği n<30; başarı güvencesi değildir.
+- [x] `test_target_excluded_from_peers`, `test_single_member_sector_warns`, `test_forward_return_unavailable_at_end`, `test_event_horizons_use_sessions` testlerini yaz ve başarısız çalıştır.
+- [x] Sektör, takvim, Görev 4 dönüşleri ve açıklama tepkisi analizlerini birleştir.
+- [x] `python -m pytest tests/unit/test_research.py -q`: beklenen küçük örnek sonuçları elle hesapla ve doğrula.
+- [x] Her senaryo için örnek sayısı, başarısız örnekler ve sınırlılıklar içeren rapor üret; `feat: add four research scenarios` commit'i.
 
 ### Görev 6 — Backtest ve strateji varyantları
 

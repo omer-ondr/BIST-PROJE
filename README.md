@@ -76,6 +76,8 @@ uyumlu değerler taşır; finansal tablo sözleşmeleri ilgili görevlerde daral
 
 ## Tarihli veri sorgusu
 
+Dört senaryoyu çalıştırmak için örneğin `.\.venv\Scripts\python.exe -m bist_harness.cli research sector` kullanın. Diğer seçenekler `calendar`, `technical` ve `fundamental`. Ölçüm kuralları ve sonuçlar [araştırma raporunda](reports/research/README.md).
+
 Teknik olay pilotu için `.\.venv\Scripts\python.exe -m bist_harness.cli technical-events` çalıştırın.
 ASELS sonuçları, gösterge tanımları ve tarih seçenekleri [teknik olay raporunda](reports/technical_events.md) açıklanır.
 
