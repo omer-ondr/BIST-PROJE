@@ -1,0 +1,11 @@
+universe: [BIMAS.IS, MGROS.IS, MAVI.IS]
+start: '2024-01-01'
+end: '2026-09-10'
+initial_cash: 100000
+cost_bps: 10
+sensitivity_bps: [0, 10, 25, 50]
+variants: [S-A, S-B, S-C, S-D, S-E]
+benchmark: XU100.IS
+sector_index: XTCRT.IS
+# Fixed before evaluation. Growing historical window, no fitted parameters.
+evaluation_starts: ['2025-01-01', '2025-07-01', '2026-01-01', '2026-07-01']

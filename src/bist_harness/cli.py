@@ -31,7 +31,15 @@ def main() -> None:
     research.add_argument("--as-of")
     research.add_argument("--params", type=Path, help="JSON object overriding scenario parameters")
     research.add_argument("--output", type=Path)
+    backtest = commands.add_parser("backtest", help="Run strategy, cost and forward-period comparisons")
+    backtest.add_argument("--config", type=Path, default=Path("configs/backtest.yaml"))
+    backtest.add_argument("--output", type=Path, default=Path("data/backtest"))
     args = parser.parse_args()
+    if args.command == "backtest":
+        from .backtest.runner import run_suite
+        run_suite(args.config, args.output)
+        print(args.output / "summary.json")
+        return
     if args.command == "research":
         from .analytics.research import run_research
         import json

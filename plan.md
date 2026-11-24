@@ -359,11 +359,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `run_backtest(strategy_spec: dict, universe: list[str], start: str, end: str) -> BacktestResult`.
 
-- [ ] `test_signal_executes_next_session`, `test_costs_both_sides`, `test_capital_not_reused`, `test_drawdown_known_curve` testlerini yaz ve başarısız çalıştır.
-- [ ] Bölüm 8 yürütme/sermaye kurallarını, benchmark'ları ve S-A...S-E varyantlarını uygula.
-- [ ] `python -m pytest tests/unit/test_backtest.py -q`: sentetik işlem defteri ve özkaynak eğrisi elle hesaplananla eşleşmeli.
-- [ ] Walk-forward ve maliyet duyarlılık sonuçlarını üret; test dönemini strateji seçimine katma.
-- [ ] `reports/backtest.md` içinde risk/getiri ve olay istatistiklerini ayır; `feat: verify strategies with causal backtests` commit'i.
+- [x] `test_signal_executes_next_session`, `test_costs_both_sides`, `test_capital_not_reused`, `test_drawdown_known_curve` testlerini yaz ve başarısız çalıştır.
+- [x] Bölüm 8 yürütme/sermaye kurallarını, benchmark'ları ve S-A...S-E varyantlarını uygula.
+- [x] `python -m pytest tests/unit/test_backtest.py -q`: sentetik işlem defteri ve özkaynak eğrisi elle hesaplananla eşleşmeli.
+- [x] Walk-forward ve maliyet duyarlılık sonuçlarını üret; test dönemini strateji seçimine katma.
+- [x] `reports/backtest.md` içinde risk/getiri ve olay istatistiklerini ayır; `feat: verify strategies with causal backtests` commit'i.
 
 ### Görev 7 — KAP/haber ve küçük STT katmanı
 

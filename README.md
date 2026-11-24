@@ -76,6 +76,8 @@ uyumlu değerler taşır; finansal tablo sözleşmeleri ilgili görevlerde daral
 
 ## Tarihli veri sorgusu
 
+Portföy backtestini çalıştırmak için `.\.venv\Scripts\python.exe -m bist_harness.cli backtest` komutunu kullanın. Varsayılan ayarlar `configs/backtest.yaml` içinde. İşlem defterleri, seans sonu portföy değerleri ve dönem karşılaştırmaları `data/backtest/` altına yazılır. [Yöntem ve sonuçlar](reports/backtest.md).
+
 Dört senaryoyu çalıştırmak için örneğin `.\.venv\Scripts\python.exe -m bist_harness.cli research sector` kullanın. Diğer seçenekler `calendar`, `technical` ve `fundamental`. Ölçüm kuralları ve sonuçlar [araştırma raporunda](reports/research/README.md).
 
 Teknik olay pilotu için `.\.venv\Scripts\python.exe -m bist_harness.cli technical-events` çalıştırın.
