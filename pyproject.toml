@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+speech = ["faster-whisper==1.2.1", "av==16.1.0"]
 
 [project.scripts]
 bist-harness = "bist_harness.cli:main"

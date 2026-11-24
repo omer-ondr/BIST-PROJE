@@ -1,0 +1,6 @@
+# KAP financial statement metadata already audited in publications.csv.
+kap_disclosures:
+  - https://www.kap.org.tr/tr/Bildirim/1467846
+  - https://www.kap.org.tr/tr/Bildirim/1467923
+# Add individual public clips only after instructor approval and rights review.
+approved_speech: []

@@ -10,6 +10,16 @@ def main() -> None:
         description="BIST educational financial research harness (initial setup).",
     )
     commands = parser.add_subparsers(dest="command")
+    context = commands.add_parser("context", help="Query dated KAP events or approved speech")
+    context.add_argument("kind", choices=["news", "speech"])
+    context.add_argument("key", help="Ticker/topic or approved speech source ID")
+    context.add_argument("--as-of", required=True)
+    context.add_argument("--registry", type=Path, default=Path("configs/approved_sources.yaml"))
+    stt = commands.add_parser("transcribe", help="Transcribe a local clip to segment JSON on CPU")
+    stt.add_argument("clip", type=Path)
+    stt.add_argument("output", type=Path)
+    stt.add_argument("--language", default="tr")
+    stt.add_argument("--offset", type=float, default=0)
     pilot = commands.add_parser("data-pilot", help="Audit three stocks and XU100 history")
     pilot.add_argument("--config", type=Path, default=Path("configs/data.yaml"))
     pilot.add_argument("--output", type=Path, default=Path("reports/data_pilot.json"))
@@ -35,6 +45,25 @@ def main() -> None:
     backtest.add_argument("--config", type=Path, default=Path("configs/backtest.yaml"))
     backtest.add_argument("--output", type=Path, default=Path("data/backtest"))
     args = parser.parse_args()
+    if args.command == "context":
+        from .context.news import get_news_events
+        from .context.speech import get_speech_features
+        query = get_news_events if args.kind == "news" else get_speech_features
+        try:
+            print(query(args.key, args.as_of, registry=args.registry).model_dump_json(indent=2))
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        return
+    if args.command == "transcribe":
+        import json
+        from .context.speech import transcribe_clip
+        try:
+            segments = transcribe_clip(args.clip, args.offset, args.language)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(json.dumps(segments, ensure_ascii=False, indent=2), encoding="utf-8")
+        except (ImportError, ValueError, OSError) as exc:
+            parser.error(str(exc))
+        return
     if args.command == "backtest":
         from .backtest.runner import run_suite
         run_suite(args.config, args.output)

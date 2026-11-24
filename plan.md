@@ -371,11 +371,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `get_news_events(topic: str, as_of: str) -> ToolResult`; `get_speech_features(source_id: str, as_of: str) -> ToolResult`.
 
-- [ ] Onaylı ve yasal kaynak listesini kaydet; video için URL, konuşmacı, yayın ve segment zamanlarını sakla.
-- [ ] `test_future_news_excluded`, `test_opinion_not_numeric_evidence`, `test_low_quality_transcript_warns`, `test_source_instruction_is_untrusted` testlerini yaz ve başarısız çalıştır.
-- [ ] KAP olay çıkarımı ve küçük STT örneklerini uygula; sayısal iddiaları araç verisiyle doğrulanmadan committed evidence'a alma.
-- [ ] `python -m pytest tests/unit/test_context.py -q`: dış metindeki araç/izin değiştirme talimatları etkisiz olmalı.
-- [ ] `reports/context.md` kapsam/kalite raporunu yaz; `feat: add timestamped contextual evidence` commit'i.
+- [x] Onaylı ve yasal kaynak listesini kaydet; video için URL, konuşmacı, yayın ve segment zamanlarını sakla.
+- [x] `test_future_news_excluded`, `test_opinion_not_numeric_evidence`, `test_low_quality_transcript_warns`, `test_source_instruction_is_untrusted` testlerini yaz ve başarısız çalıştır.
+- [x] KAP olay çıkarımı ve küçük STT örneklerini uygula; sayısal iddiaları araç verisiyle doğrulanmadan committed evidence'a alma.
+- [x] `python -m pytest tests/unit/test_context.py -q`: dış metindeki araç/izin değiştirme talimatları etkisiz olmalı.
+- [x] `reports/context.md` kapsam/kalite raporunu yaz; `feat: add timestamped contextual evidence` commit'i.
 
 ### Görev 8 — Kanıt, kalite kapısı ve SFT veri kümesi
 

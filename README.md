@@ -109,3 +109,7 @@ Gizli anahtarları kaynak dosyalarına koymayın. `.env`, `data/`, `artifacts/` 
 `.venv/` Git dışında tutulur; örnek ayarlar `.env.example` içinde. İlk adım
 hiçbir API anahtarı gerektirmez. Ödev PDF'si, `important.txt` ve `AGENTS.md`
 özgün haliyle korunur.
+
+## Haber ve konuşma bağlamı
+
+KAP sorgusu için `python -m bist_harness.cli context news AKBNK --as-of 2025-07-29` komutunu kullanın. CPU üzerinde ses çözümleme, kaynak kaydı ve pilot kapsamı [bağlam raporunda](reports/context.md) açıklanmıştır.
