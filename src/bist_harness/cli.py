@@ -10,6 +10,8 @@ def main() -> None:
         description="BIST educational financial research harness (initial setup).",
     )
     commands = parser.add_subparsers(dest="command")
+    dataset = commands.add_parser("sft-pilot", help="Build the time-split SFT review pilot")
+    dataset.add_argument("--output", type=Path, default=Path("data/sft/pilot-v1"))
     context = commands.add_parser("context", help="Query dated KAP events or approved speech")
     context.add_argument("kind", choices=["news", "speech"])
     context.add_argument("key", help="Ticker/topic or approved speech source ID")
@@ -45,6 +47,13 @@ def main() -> None:
     backtest.add_argument("--config", type=Path, default=Path("configs/backtest.yaml"))
     backtest.add_argument("--output", type=Path, default=Path("data/backtest"))
     args = parser.parse_args()
+    if args.command == "sft-pilot":
+        from .llm.pilot import build_pilot
+        from .llm.review import review_sheet
+        for split, path in build_pilot(args.output).items():
+            print(f"{split}: {path}")
+        print(review_sheet(args.output))
+        return
     if args.command == "context":
         from .context.news import get_news_events
         from .context.speech import get_speech_features

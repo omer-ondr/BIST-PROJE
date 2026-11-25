@@ -113,3 +113,7 @@ hiçbir API anahtarı gerektirmez. Ödev PDF'si, `important.txt` ve `AGENTS.md`
 ## Haber ve konuşma bağlamı
 
 KAP sorgusu için `python -m bist_harness.cli context news AKBNK --as-of 2025-07-29` komutunu kullanın. CPU üzerinde ses çözümleme, kaynak kaydı ve pilot kapsamı [bağlam raporunda](reports/context.md) açıklanmıştır.
+
+## SFT inceleme pilotu
+
+Veri kümesini üretmek için `python -m bist_harness.cli sft-pilot` çalıştırın. Kaynaklar, tarih ayrımı ve inceleme adımları [veri kümesi raporunda](reports/dataset_audit.md) yer alır.

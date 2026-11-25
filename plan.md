@@ -383,11 +383,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `build_evidence_bundle(results: list[ToolResult], request: AnalysisRequest) -> EvidenceBundle`; `check_data_quality(bundle: EvidenceBundle) -> GateResult`; `build_sft_dataset(bundles: list[EvidenceBundle], config: dict) -> dict[str, str]` (split adı → JSONL yolu).
 
-- [ ] `test_committed_subset_observed`, `test_future_data_hard_block`, `test_missing_evidence_id_rejected`, `test_case_family_disjoint`, `test_label_window_purged` testlerini yaz ve başarısız çalıştır.
-- [ ] PASS/PASS_WITH_WARNINGS/INVESTIGATE/ANALYSIS_UNSAFE/HARD_BLOCK çıktıları ve veri bölme kurallarını uygula.
-- [ ] `python -m pytest tests/unit/test_evidence.py tests/unit/test_dataset.py -q`: kaynak ve split ihlalleri engellenmeli.
+- [x] `test_committed_subset_observed`, `test_future_data_hard_block`, `test_missing_evidence_id_rejected`, `test_case_family_disjoint`, `test_label_window_purged` testlerini yaz ve başarısız çalıştır.
+- [x] PASS/PASS_WITH_WARNINGS/INVESTIGATE/ANALYSIS_UNSAFE/HARD_BLOCK çıktıları ve veri bölme kurallarını uygula.
+- [x] `python -m pytest tests/unit/test_evidence.py tests/unit/test_dataset.py -q`: kaynak ve split ihlalleri engellenmeli.
 - [ ] 200–300 örneklik pilotu elle denetle; veri ölçekleme ve kilitli test manifestini oluştur.
-- [ ] `reports/dataset_audit.md` ve provenance kayıtlarını kaydet; `feat: prepare audited financial SFT data` commit'i.
+- [x] `reports/dataset_audit.md` ve provenance kayıtlarını kaydet; `feat: prepare audited financial SFT data` commit'i.
 
 ### Görev 9 — Eğitim ve modelin yeniden yüklenmesi
 

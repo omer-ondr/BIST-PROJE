@@ -58,6 +58,7 @@ class EvidenceItem(Contract):
 
 class EvidenceBundle(Contract):
     analysis_id: str
+    as_of: UTCTimestamp | None = None
     observed: list[EvidenceItem]
     committed_ids: list[str]
     data_version: str

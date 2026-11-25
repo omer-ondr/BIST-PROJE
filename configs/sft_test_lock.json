@@ -1,0 +1,21 @@
+{
+  "test_sha256": "dedadbc668f86227a1617207e5a66a901e28ace5836a564c1266defb588bff7f",
+  "test_cases": [
+    "tcmb-2026-07-03",
+    "tcmb-2026-07-10",
+    "tcmb-2026-07-17",
+    "tcmb-2026-07-24",
+    "tcmb-2026-07-31",
+    "tcmb-2026-08-07",
+    "tcmb-2026-08-14",
+    "tcmb-2026-08-21",
+    "tcmb-2026-08-28",
+    "tcmb-2026-09-04"
+  ],
+  "counts": {
+    "train": 159,
+    "validation": 69,
+    "test": 30
+  },
+  "purged": 0
+}
