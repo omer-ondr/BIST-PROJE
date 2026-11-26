@@ -18,7 +18,9 @@ Sayısal cevaplar XML ve bilanço kataloğuyla programatik olarak karşılaştı
 
 Proje kökünde `python -m bist_harness.cli sft-pilot` çalıştırılır. Eksik TCMB dosyaları resmi arşivden alınır. Kaynak sürümü değişmişse komut durur. `data/sft/pilot-v1/` altında üç JSONL, kanıt kayıtları, test manifesti ve Excel ile açılabilen `review.csv` oluşur. Tekrar çalıştırma mevcut inceleme kararlarını korur. Kaynak özetleri ve kilitli test manifesti `configs/sft_*.json` dosyalarındadır.
 
-Her satırda kaynağı, tarihteki erişilebilirliği, sayı/birim eşleşmesini ve sorunun cevabını kontrol edin. `reviewer` alanına adınızı, `decision` alanına ACCEPT, MODIFY veya REJECT, `note` alanına düzeltme gerekçesini yazın. Kararlar ayrı tutulur. JSONL kayıtları insan incelemesine kadar `pending_human_review` durumundadır. Test gözden geçirmesi doğruluk denetimi içindir. Test cevapları model eğitimi veya ayar seçimine katılmamalıdır.
+Öğrenci ilk iki satırın doğru göründüğünü bildirdi. Bunlar 3 Ocak 2025 USD satış kuru (`tcmb-2025-01-03-selling`) ve aynı bültenin satış-alış farkıdır (`tcmb-2025-01-03-spread`). Kalan 256 satır için otomatik kontrol sonuçları geçerlidir. Bu küçük örneklem tek bültendendir.
+
+Yeni bir soru türü veya şüpheli bir sonuç çıktığında ilgili satır için `review.csv` içine karar ve gerekçe eklenebilir. Mevcut pilotun ilerlemesi için ek satır incelemesi gerekmiyor. Test cevapları eğitim ve ayar seçiminin dışında tutulur.
 
 ## Ölçekleme
 

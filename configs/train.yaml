@@ -1,0 +1,15 @@
+model: Qwen/Qwen3-4B-Instruct-2507
+revision: cdbee75f17c01a7cc42f958dc650907174af0554
+data_dir: data/sft/pilot-v1
+output: artifacts/qwen-pilot
+hashes:
+  train: 8a0d85e27133bc8f44ca43aa68a40f7ee32b233658cc3858d2385c416e31ee05
+  validation: 7157773f2001dec4074c8453b5c7ec8bc02d8968ec181786f5900226e0eba3ba
+max_length: 2048
+steps: 20
+accumulation: 8
+rank: 16
+alpha: 32
+dropout: 0.05
+learning_rate: 0.0001
+seed: 42

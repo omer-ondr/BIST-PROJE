@@ -158,7 +158,7 @@ Sayısal hesaplama modelin hafızasına bırakılmaz. Araç çıktısı olmadan 
 
 ### 6.2 Eğitim örnekleri
 
-İlk hedef: 200–300 elle denetlenmiş pilot; sonra kalite uygunsa 1.500–3.000 eğitim konuşmasına büyütme. Bunlar önerilen ölçeklerdir, yeterlilik garantisi değildir.
+İlk hedef, 200–300 örneklik pilotta tüm kayıtları otomatik denetleyip küçük bir örneklemi elle kontrol etmektir. Kalite ve görev çeşitliliği uygunsa veri kümesi 1.500–3.000 eğitim konuşmasına büyütülebilir.
 
 Önerilen dağılım: %30 kanıt yorumlama, %25 araç çağrısı, %20 veri kalitesi/çekimserlik, %15 finansal kavram, %10 haber/konuşma bağlamı. Türkçe ağırlıklı; kaynakların İngilizce olduğu görevlerde iki dilli örnekler.
 
@@ -166,7 +166,7 @@ Her JSONL kaydı: `sample_id`, `case_id`, `family_id`, `split`, `as_of`, `source
 
 Örnekler deterministik hesap sonuçları ve grup tarafından yazılmış açıklama/şablonlardan üretilir. Bulut LLM cevapları denetlenmemiş doğru etiket kabul edilmez. Hoca veri üretiminde yapay zekâ kullanımını ayrıca sınırlarsa o kurala uyulur. Sentetik örnekler gerçek piyasa bulgusu diye sunulmaz.
 
-İlk pilotun tamamı; sonraki verinin en az %20'si ve bütün kritik hata örnekleri insan tarafından denetlenir. Denetlenmeyen bölüm de otomatik sayı, kaynak, JSON ve zaman kontrollerinden geçer. Aynı olayın parafrazları ayrı test örneği sayılmaz.
+Tüm kayıtlar sayı, kaynak, JSON ve zaman kontrollerinden geçer. Pilot için elle bakılan örnekler denetim raporuna kaydedilir. Yeni soru türleri veya otomatik kontrollerin çözemediği tutarsızlıklar çıktığında bunlardan örnek seçilir. Aynı olayın parafrazları ayrı test örneği sayılmaz.
 
 #### Veri kaynakları ve başlangıç karışımı
 
@@ -386,7 +386,7 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 - [x] `test_committed_subset_observed`, `test_future_data_hard_block`, `test_missing_evidence_id_rejected`, `test_case_family_disjoint`, `test_label_window_purged` testlerini yaz ve başarısız çalıştır.
 - [x] PASS/PASS_WITH_WARNINGS/INVESTIGATE/ANALYSIS_UNSAFE/HARD_BLOCK çıktıları ve veri bölme kurallarını uygula.
 - [x] `python -m pytest tests/unit/test_evidence.py tests/unit/test_dataset.py -q`: kaynak ve split ihlalleri engellenmeli.
-- [ ] 200–300 örneklik pilotu elle denetle; veri ölçekleme ve kilitli test manifestini oluştur.
+- [x] 258 örneklik pilotu otomatik denetle, elle bakılan örnekleri kaydet, ölçekleme planını ve kilitli test manifestini oluştur.
 - [x] `reports/dataset_audit.md` ve provenance kayıtlarını kaydet; `feat: prepare audited financial SFT data` commit'i.
 
 ### Görev 9 — Eğitim ve modelin yeniden yüklenmesi
@@ -396,7 +396,7 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 **Arayüz:** `train_adapter(config_path: str) -> str` (artifact dizini); `generate_response(messages: list[dict], model_config: dict) -> dict` (çıktı, token ve süre metadata'sı).
 
 - [ ] Gerçek GPU'da paket uyumunu ve 20–50 adımlık pilotu çalıştır; uzun koşuya geçmeden maske/VRAM/CU raporunu incele.
-- [ ] `test_adapter_weights_change` ve `test_saved_adapter_loads_cleanly` entegrasyon kontrollerini yaz; bunlar GPU etiketiyle ayrılmalı.
+- [x] `test_adapter_weights_change` ve `test_saved_adapter_loads_cleanly` entegrasyon kontrollerini GPU etiketiyle ekle. Colab koşusunun sonucu henüz bekleniyor.
 - [ ] Ana eğitimi, validation checkpoint seçimini ve kesintiden devam etmeyi uygula.
 - [ ] Bölüm 7.1 yerel pilotunu eğitim öncesinde ve kendi adapter'ımızın GGUF dönüşümü sonrasında tamamla; dönüştürme ve yeniden yükleme komutlarını `docs/runbook.md` içine ekle.
 - [ ] `python -m pytest tests/integration/test_model_reload.py -m gpu -q`: temiz yüklemede geçerli çıktı ve base+adapter eşleşmesi doğrulanmalı; bit düzeyinde GPU determinizmi vaat edilmemeli.

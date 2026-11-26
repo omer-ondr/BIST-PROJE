@@ -117,3 +117,5 @@ KAP sorgusu için `python -m bist_harness.cli context news AKBNK --as-of 2025-07
 ## SFT inceleme pilotu
 
 Veri kümesini üretmek için `python -m bist_harness.cli sft-pilot` çalıştırın. Kaynaklar, tarih ayrımı ve inceleme adımları [veri kümesi raporunda](reports/dataset_audit.md) yer alır.
+
+20 adımlık QLoRA denemesi için [eğitim notebook'unu](notebooks/02_colab_train.ipynb) Colab'a yükleyin. Dosya seçimi, GPU kurulumu ve Drive'daki çıktılar [çalıştırma kılavuzunda](docs/runbook.md) açıklanmıştır.
