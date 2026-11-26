@@ -46,7 +46,57 @@ def main() -> None:
     backtest = commands.add_parser("backtest", help="Run strategy, cost and forward-period comparisons")
     backtest.add_argument("--config", type=Path, default=Path("configs/backtest.yaml"))
     backtest.add_argument("--output", type=Path, default=Path("data/backtest"))
+    sft_v2 = commands.add_parser("sft-v2", help="Build multi-scenario BIST SFT dataset")
+    sft_v2.add_argument("--output", type=Path, default=Path("data/sft/bist-v2"))
+    exam_demo = commands.add_parser("exam-demo", help="Run the 5 sample exam questions with MCP tools")
+    exam_demo.add_argument("--output", type=Path, default=Path("reports/exam_evaluation.json"))
+    analyze = commands.add_parser("analyze", help="Run the 17-state agentic financial harness")
+    analyze.add_argument("--id", required=True, dest="analysis_id")
+    analyze.add_argument("--tickers", nargs="+", required=True)
+    analyze.add_argument("--as-of", required=True)
+    analyze.add_argument("--scenario", default="sector_laggard")
+    analyze.add_argument("--start", default="2024-01-01")
+    review_cmd = commands.add_parser("review", help="Record human review decision on a logged analysis")
+    review_cmd.add_argument("analysis_id")
+    review_cmd.add_argument("decision", choices=["ACCEPT", "MODIFY", "REJECT"])
+    review_cmd.add_argument("--reason", required=True)
+    replay_cmd = commands.add_parser("replay", help="Replay an analysis from episodic memory")
+    replay_cmd.add_argument("analysis_id")
+    replay_cmd.add_argument("--mode", choices=["recorded", "recompute"], default="recorded")
+    exp_cmd = commands.add_parser("experiments", help="Run H-A..H-E and S-A..S-E experiment suite")
+    exp_cmd.add_argument("--config", type=Path, default=Path("configs/experiments.yaml"))
     args = parser.parse_args()
+    if args.command == "sft-v2":
+        from .llm.sft_builder import build_bist_v2_dataset
+        for split, path in build_bist_v2_dataset(args.output).items():
+            print(f"{split}: {path}")
+        return
+    if args.command == "exam-demo":
+        from .llm.sft_builder import run_exam_questions
+        rep = run_exam_questions(args.output)
+        print(f"all_passed={rep['all_passed']} -> {args.output}")
+        raise SystemExit(0 if rep["all_passed"] else 1)
+    if args.command == "analyze":
+        from .data.alignment import instant
+        from .harness import run_analysis
+        from .schemas import AnalysisRequest
+        req = AnalysisRequest(analysis_id=args.analysis_id, tickers=args.tickers, as_of=instant(args.as_of),
+                              scenario=args.scenario, config_hash="cli-v1")
+        print(run_analysis(req, start_date=args.start).model_dump_json(indent=2))
+        return
+    if args.command == "review":
+        import json
+        from .harness import record_review
+        print(json.dumps(record_review(args.analysis_id, args.decision, args.reason), ensure_ascii=False, indent=2))
+        return
+    if args.command == "replay":
+        from .harness import replay_analysis
+        print(replay_analysis(args.analysis_id, mode=args.mode).model_dump_json(indent=2))
+        return
+    if args.command == "experiments":
+        from .harness.experiments import run_experiment_suite
+        print(run_experiment_suite(args.config))
+        return
     if args.command == "sft-pilot":
         from .llm.pilot import build_pilot
         from .llm.review import review_sheet

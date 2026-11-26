@@ -1,11 +1,34 @@
-# Colab eğitim pilotu
+# Çalıştırma ve Colab Eğitim Kılavuzu
 
-1. [Colab](https://colab.research.google.com/) içinde Dosya → Not defteri yükle ile `notebooks/02_colab_train.ipynb` dosyasını açın. Çalışma zamanı türünden GPU seçin. Başlangıçtaki hesaplama birimi bakiyenizi not edin.
-2. Hücreleri yukarıdan aşağıya çalıştırın. İlk hücrede Google Drive bağlantısına izin verin. Dosya seçici açıldığında `data/sft/pilot-v1/train.jsonl` ve `validation.jsonl` dosyalarını birlikte seçin. İçerikleri sabit SHA-256 özetleriyle doğrulanır.
-3. Kurulum PyTorch ve CUDA paketlerini, eğitim hücresi sabit model sürümünü indirir. Pilot 20 optimizasyon adımıyla sınırlıdır. Her 10 adımda doğrulama kümesi değerlendirilir. Daha düşük doğrulama kaybına sahip kontrol noktasının adaptörü kaydedilir.
-4. Yeniden yükleme hücresi ikinci bir Python işleminde iki kontrol çalıştırır. Başarılı sonuçta `2 passed` görünür. Üretilen cevabı gösterilen referansla karşılaştırın. Bu kontrolün geçmesi metnin finansal doğruluğunu ölçmez.
-5. Drive içindeki `BIST-Proje/qwen-pilot-v1/` klasöründe `adapter/`, `training.json` ve `reload.json` dosyalarını kontrol edin. Son hücreye bakiyeleri girerseniz fark `compute_units.json` dosyasına yazılır. Ardından çalışma zamanının bağlantısını kesin ve silin.
+## 1. Yerel Kurulum ve Doğrulama
 
-Bu sınırlı koşuda gradient accumulation 8, mikro batch 1'dir. Böylece 20 adım yaklaşık bir eğitim turuna karşılık gelir. Sistemin tamamını değerlendirmek için kilitli test ve hocanın araştırma senaryoları ayrı tutulur.
+```powershell
+.\.venv\Scripts\python.exe -m pytest -m "not gpu and not network" -q
+.\.venv\Scripts\python.exe -m bist_harness.cli exam-demo
+.\.venv\Scripts\python.exe -m bist_harness.cli experiments
+```
 
-Bir hücre hata verirse hatanın son satırlarını kaydedin. Kesintiden sonra aynı notebook ve Drive hesabıyla aynı dosyaları yükleyin. Eğitim hücresi tamamlanmış kontrol noktasından devam eder. Koşu özeti zaten varsa doğrudan yeniden yükleme kontrolüne geçer. Ana eğitim, yerel GGUF ölçümü ve teslim için model kartı pilot sonuçlarının ardından gelir.
+## 2. Veri Kümesi ve Sınav Provası
+
+- 30 hisse + XU100 geçmişini güncellemek için: `.\.venv\Scripts\python.exe -c "from bist_harness.data.pilot import sync_universe_history; sync_universe_history()"`
+- Çoklu senaryo SFT eğitim/doğrulama/test kümesini (`data/sft/bist-v2`) üretmek için: `.\.venv\Scripts\python.exe -m bist_harness.cli sft-v2`
+- 17 durumlu Stateful Harness çalıştırma:
+  ```powershell
+  .\.venv\Scripts\python.exe -m bist_harness.cli analyze --id case-01 --tickers BIMAS.IS MGROS.IS MAVI.IS --as-of 2026-09-10 --scenario sector_laggard
+  .\.venv\Scripts\python.exe -m bist_harness.cli review case-01 ACCEPT --reason "Doğrulandı"
+  .\.venv\Scripts\python.exe -m bist_harness.cli replay case-01 --mode recorded
+  ```
+
+## 3. Google Colab QLoRA Eğitimi (`notebooks/02_colab_train.ipynb`)
+
+1. [Colab](https://colab.research.google.com/) içinde `notebooks/02_colab_train.ipynb` defterini yükleyin ve **Çalışma zamanı türünü GPU** (T4/L4/A100) seçin.
+2. Hücreleri sırayla çalıştırın. Google Drive bağlantısına izin verin.
+3. Dosya seçici açıldığında `data/sft/bist-v2/train.jsonl` ve `data/sft/bist-v2/validation.jsonl` dosyalarını birlikte yükleyin. İçerikleri SHA-256 ile doğrulanır.
+4. Kurulum ve eğitim hücreleri `Qwen/Qwen3-4B-Instruct-2507` üzerinde 4-bit NF4 QLoRA eğitimini çalıştırır, validation kaybına göre en iyi checkpoint'i seçer ve Drive'daki `BIST-Proje/qwen-bist-v2/` klasörüne (`adapter/`, `training.json`, `reload.json`) kaydeder.
+5. Kesinti olursa aynı notebook ve Drive hesabıyla yeniden çalıştırıldığında en son tam checkpoint'ten devam eder.
+
+## 4. Base vs Fine-Tuned Model Değerlendirmesi (`notebooks/03_model_eval.ipynb`)
+
+1. Eğitim tamamlandıktan sonra `notebooks/03_model_eval.ipynb` defterini Colab'da açın.
+2. `data/sft/bist-v2/test.jsonl` dosyasını yükleyin.
+3. Notebook, Drive'daki `adapter/` ağırlıklarını base modelle aynı kilitli test kümesinde karşılaştırıp `eval_comparison.json` sonucunu üretir.

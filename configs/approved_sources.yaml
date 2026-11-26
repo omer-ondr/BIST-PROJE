@@ -1,6 +1,45 @@
-# KAP financial statement metadata already audited in publications.csv.
 kap_disclosures:
-  - https://www.kap.org.tr/tr/Bildirim/1467846
-  - https://www.kap.org.tr/tr/Bildirim/1467923
-# Add individual public clips only after instructor approval and rights review.
+- https://www.kap.org.tr/tr/Bildirim/1467846
+- https://www.kap.org.tr/tr/Bildirim/1467923
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1076-tupras-turkiye-petrol-rafinerileri-a-s#2025Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1076-tupras-turkiye-petrol-rafinerileri-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1076-tupras-turkiye-petrol-rafinerileri-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1076-tupras-turkiye-petrol-rafinerileri-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1076-tupras-turkiye-petrol-rafinerileri-a-s#2026Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2025Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2026Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2025Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2026Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/929-eregli-demir-ve-celik-fabrikalari-t-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/929-eregli-demir-ve-celik-fabrikalari-t-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/929-eregli-demir-ve-celik-fabrikalari-t-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/929-eregli-demir-ve-celik-fabrikalari-t-a-s#2026Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/866-aselsan-elektronik-sanayi-ve-ticaret-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/866-aselsan-elektronik-sanayi-ve-ticaret-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/866-aselsan-elektronik-sanayi-ve-ticaret-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/866-aselsan-elektronik-sanayi-ve-ticaret-a-s#2026Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/940-ford-otomotiv-sanayi-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/940-ford-otomotiv-sanayi-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/940-ford-otomotiv-sanayi-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/940-ford-otomotiv-sanayi-a-s#2026Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1068-turk-hava-yollari-a-o#2025Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1068-turk-hava-yollari-a-o#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1068-turk-hava-yollari-a-o#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1068-turk-hava-yollari-a-o#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/1068-turk-hava-yollari-a-o#2026Q3
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/848-akbank-t-a-s#2025Q4
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/848-akbank-t-a-s#2026Q1
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/848-akbank-t-a-s#2026Q2
+- https://www.kap.org.tr/tr/sirket-bilgileri/ozet/848-akbank-t-a-s#2026Q3
 approved_speech: []

@@ -73,6 +73,9 @@ def normalize_history(frame: pd.DataFrame, ticker: str, start: str, end: str,
     return result, warnings
 
 
+UNAVAILABLE_YAHOO_INDICES = frozenset({"XKMYA.IS", "XTCRT.IS"})
+
+
 def fetch_yahoo(ticker: str, start: str, end: str) -> tuple[pd.DataFrame, dict]:
     import yfinance as yf
 
@@ -86,10 +89,47 @@ def fetch_yahoo(ticker: str, start: str, end: str) -> tuple[pd.DataFrame, dict]:
     )}
 
 
+_MANIFEST_META_CACHE: dict[Path, dict] = {}
+_SUPERSET_FRAME_CACHE: dict[Path, tuple[pd.DataFrame, dict]] = {}
+
+
 class MarketClient:
     def __init__(self, cache_root: Path = Path("data/market"), fetcher=fetch_yahoo):
         self.cache_root = Path(cache_root)
         self.fetcher = fetcher
+
+    def _find_superset_snapshot(self, ticker: str, start: str, end: str, is_index: bool):
+        processed_dir = self.cache_root / "processed"
+        if not processed_dir.is_dir():
+            return None
+        candidates = []
+        for manifest_path in processed_dir.glob("*/manifest.json"):
+            try:
+                manifest = _MANIFEST_META_CACHE.get(manifest_path)
+                if manifest is None:
+                    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                    # Cache lightweight metadata without reloading on every subsequent call
+                    _MANIFEST_META_CACHE[manifest_path] = manifest
+                meta = manifest.get("metadata", {})
+                if (
+                    meta.get("schema") == 2
+                    and meta.get("ticker") == ticker
+                    and bool(meta.get("is_index")) == is_index
+                    and meta.get("start", "") <= start
+                    and end <= meta.get("end", "")
+                    and not meta.get("sliced_from_manifest")
+                ):
+                    candidates.append((meta.get("retrieved_at", ""), manifest_path))
+            except Exception:
+                continue
+        if not candidates:
+            return None
+        _, best_path = max(candidates, key=lambda item: item[0])
+        cached = _SUPERSET_FRAME_CACHE.get(best_path)
+        if cached is None:
+            cached = load_snapshot(best_path)
+            _SUPERSET_FRAME_CACHE[best_path] = cached
+        return cached
 
     def history(self, ticker: str, start: str, end: str, *, is_index: bool = False,
                 refresh: bool = False) -> ToolResult:
@@ -109,6 +149,34 @@ class MarketClient:
             if pointer.exists() and not refresh:
                 manifest_path = Path(json.loads(pointer.read_text(encoding="utf-8"))["manifest"])
                 _, manifest = load_snapshot(manifest_path)
+            elif not refresh and is_index and self.fetcher is fetch_yahoo and ticker in UNAVAILABLE_YAHOO_INDICES:
+                raise ValueError(f"${ticker}: possibly delisted; no price data found on Yahoo Finance")
+            elif not refresh and (superset := self._find_superset_snapshot(ticker, start, end, is_index)) is not None:
+                superset_frame, superset_manifest = superset
+                expected = set(session_dates(start, end))
+                sliced = superset_frame[(superset_frame.session_date >= start) & (superset_frame.session_date < end)].reset_index(drop=True)
+                if sliced.empty:
+                    raise ValueError("provider returned no bars in requested slice")
+                warnings = [f"MISSING_SESSION:{day}" for day in sorted(expected - set(sliced.session_date))]
+                if not is_index and (sliced.volume == 0).any():
+                    warnings.append("ZERO_VOLUME_NOT_TRADABLE")
+                warnings.append("CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME")
+                src_meta = superset_manifest["metadata"]
+                metadata = {**key_input, "retrieved_at": src_meta["retrieved_at"],
+                            "source_url": src_meta["source_url"],
+                            "license_note": src_meta["license_note"],
+                            "adjustment": src_meta["adjustment"],
+                            "raw_manifest": src_meta["raw_manifest"],
+                            "sliced_from_manifest": superset_manifest["sha256"],
+                            "warnings": warnings,
+                            "first_session": sliced.session_date.min(), "last_session": sliced.session_date.max(),
+                            "currency": src_meta["currency"]}
+                manifest_path = save_snapshot(self.cache_root / "processed", sliced, metadata)
+                _, manifest = load_snapshot(manifest_path)
+                pointer.parent.mkdir(parents=True, exist_ok=True)
+                temporary = pointer.with_suffix(".tmp")
+                temporary.write_text(json.dumps({"manifest": str(manifest_path.resolve())}), encoding="utf-8")
+                temporary.replace(pointer)
             else:
                 raw, source = self.fetcher(ticker, start, end)
                 if source.get("symbol", ticker) != ticker:

@@ -14,11 +14,12 @@ def test_adapter_weights_change():
 
     out = Path(os.environ["BIST_PILOT_OUTPUT"])
     run = json.loads((out / "training.json").read_text())
+    config = json.loads((out / "run_config.json").read_text())
     weights = load_file(out / "adapter" / "adapter_model.safetensors")
     # LoRA B starts at zero. Compare the saved tensor with the measured change.
     key = run["adapter_parameter"].replace(".default.", ".")
     assert weights[key].abs().max().item() == pytest.approx(run["max_abs_change"])
-    assert run["steps"] == 20 and run["max_abs_change"] > 0
+    assert run["steps"] == config["steps"] and run["max_abs_change"] > 0
 
 
 def test_saved_adapter_loads_cleanly():

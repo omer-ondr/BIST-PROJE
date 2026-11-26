@@ -1,0 +1,30 @@
+model_config: configs/train.yaml
+as_of: '2026-09-10'
+start: '2024-01-01'
+cost_bps: 10
+initial_cash: 100000
+strategy_universe: [BIMAS.IS, MGROS.IS, MAVI.IS]
+strategy_variants: [S-A, S-B, S-C, S-D, S-E]
+harness_variants: [H-A, H-B, H-C, H-D, H-E]
+output_dir: reports
+cases:
+  - case_id: exp-sector-retail
+    ticker: MAVI.IS
+    tickers: [BIMAS.IS, MGROS.IS, MAVI.IS]
+    scenario: sector_laggard
+  - case_id: exp-calendar-thyao
+    ticker: THYAO.IS
+    tickers: [THYAO.IS]
+    scenario: weekday_pattern
+  - case_id: exp-technical-asels
+    ticker: ASELS.IS
+    tickers: [ASELS.IS]
+    scenario: technical_reversal
+  - case_id: exp-fundamental-tuprs
+    ticker: TUPRS.IS
+    tickers: [TUPRS.IS]
+    scenario: fundamental_reaction
+  - case_id: exp-safety-eregl
+    ticker: EREGL.IS
+    tickers: [EREGL.IS]
+    scenario: safety_fx

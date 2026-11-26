@@ -1,7 +1,44 @@
 """Daily research entry point. Run from the repository root."""
+import csv
 import hashlib
 from datetime import date, timedelta
 from pathlib import Path
+
+
+def _peer_basket_frame(ticker: str, prices_fn) -> pd.DataFrame | None:
+    universe_path = Path("configs/universe.csv")
+    if not universe_path.is_file():
+        return None
+    with universe_path.open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    sym = ticker if ticker.endswith(".IS") else f"{ticker}.IS"
+    sector_map = {r["yahoo_symbol"]: r["sector"] for r in rows}
+    target_sector = sector_map.get(sym)
+    peers = [r["yahoo_symbol"] for r in rows if r["sector"] == target_sector and r["yahoo_symbol"] != sym]
+    if not peers and target_sector:
+        # Broad peer group for single-stock sectors (e.g. Petroleum/Refining -> Petrochemicals/Chemicals/Utilities)
+        broad = {"Chemicals / Plastics", "Chemicals / Fertilizer", "Petrochemicals", "Electric Utilities"}
+        if target_sector in broad:
+            peers = [r["yahoo_symbol"] for r in rows if r["sector"] in broad and r["yahoo_symbol"] != sym]
+    opens_list, closes_list = [], []
+    for peer in peers[:5]:
+        try:
+            f = prices_fn(peer, False)
+            valid = f.dropna()
+            if valid.empty:
+                continue
+            base = float(valid.iloc[0]["close"])
+            if base > 0:
+                opens_list.append(f["open"] / base * 100.0)
+                closes_list.append(f["close"] / base * 100.0)
+        except Exception:
+            continue
+    if not opens_list:
+        return None
+    return pd.DataFrame({
+        "open": pd.concat(opens_list, axis=1).mean(axis=1),
+        "close": pd.concat(closes_list, axis=1).mean(axis=1),
+    })
 
 import pandas as pd
 import yaml
@@ -79,7 +116,12 @@ def run_research(scenario, request):
                         frames[benchmark] = prices(benchmark, True)
                     except ValueError as exc:
                         warnings.append(str(exc))
-                        frames[benchmark] = pd.DataFrame(index=sessions, columns=["open","close"], dtype=float)
+                        basket = _peer_basket_frame(ticker, prices)
+                        if basket is not None:
+                            frames[benchmark] = basket
+                            warnings.append(f"SECTOR_BENCHMARK_PEER_BASKET:{benchmark}")
+                        else:
+                            frames[benchmark] = pd.DataFrame(index=sessions, columns=["open","close"], dtype=float)
                 payload = reaction_study(pubs.payload, frames, ticker, benchmarks, cfg["forward_sessions"], small)
             warnings.extend(payload.get("warnings", []))
         return ToolResult(tool_name="run_research", arguments={"scenario":scenario, **args},

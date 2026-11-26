@@ -30,3 +30,22 @@ def weekday_study(close, opens, start, split, cost_bps, small):
     return dict(in_sample=stats([w for w in weeks if w["date"]<split]),
                 out_of_sample=stats([w for w in weeks if w["date"]>=split]),
                 warnings=["SINGLE_PRESPECIFIED_PATTERN", "MULTIPLE_TESTING_IF_EXTENDED"])
+
+
+def test_weekday_pattern(
+    ticker: str,
+    pattern: str = "mon_tue_wed_down_thu_fri_up",
+    start: str = "2024-01-01",
+    as_of: str = "2026-09-10",
+    split: str = "2026-01-01",
+    cost_bps_per_leg: int = 10,
+):
+    from .research import run_research
+
+    symbol = ticker if ticker.upper().endswith(".IS") else f"{ticker.upper()}.IS"
+    res = run_research(
+        "calendar",
+        dict(ticker=symbol, start=start, as_of=as_of, split=split, cost_bps_per_leg=cost_bps_per_leg),
+    )
+    args = dict(res.arguments, pattern=pattern)
+    return res.model_copy(update={"tool_name": "test_weekday_pattern", "arguments": args})

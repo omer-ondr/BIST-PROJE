@@ -16,13 +16,24 @@ def returns_after_open(closes, entry, day, horizon):
 
 def reaction_study(publications, prices, ticker, benchmarks, horizons, small):
     rows = []
-    for stamp in sorted({r["published_at"] for r in publications}):
+    stamps = sorted({r["published_at"] for r in publications})
+    for stamp in stamps:
         records = [r for r in publications if r["published_at"] == stamp]
+        available_so_far = [r for r in publications if r["published_at"] <= stamp]
         day = first_session_open(stamp)
         changes = {}
         for metric in sorted({r["metric"] for r in records}):
             observations = [r for r in records if r["metric"] == metric]
             periods = sorted({r["period"] for r in observations})
+            if len(periods) < 2:
+                all_obs = [r for r in available_so_far if r["metric"] == metric]
+                latest_by_period = {}
+                for obs in sorted(all_obs, key=lambda x: (x["period"], x["published_at"])):
+                    latest_by_period[obs["period"]] = obs
+                all_periods = sorted(latest_by_period)
+                if len(all_periods) >= 2:
+                    periods = all_periods[-2:]
+                    observations = [latest_by_period[p] for p in periods]
             diff = calculate_fundamental_change(observations, periods)
             changes[metric] = diff.payload if diff.status == "SUCCESS" else None
         results = {}
@@ -50,5 +61,6 @@ def reaction_study(publications, prices, ticker, benchmarks, horizons, small):
     warnings = ["PILOT_DISCLOSURES_ONLY"]
     if not all(any(r["improved"] is flag for r in rows) for flag in (True, False)):
         warnings.append("IMPROVEMENT_COMPARISON_UNAVAILABLE")
-    return dict(disclosures=len(rows), events=rows, small_sample=len(rows)<small,
-                comparison=comparison, warnings=warnings)
+    incomplete_20 = sum(1 for r in rows if r["horizons"].get("20", {}).get("returns", {}).get(ticker) is None)
+    return dict(disclosures=len(rows), events=rows, incomplete_20_count=incomplete_20,
+                small_sample=len(rows)<small, comparison=comparison, warnings=warnings)

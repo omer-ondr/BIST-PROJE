@@ -12,7 +12,11 @@ def get_news_events(topic: str, as_of: str, *, registry=REGISTRY) -> ToolResult:
     cutoff = instant(as_of)
     approved = yaml.safe_load(Path(registry).read_text(encoding="utf-8"))["kap_disclosures"]
     keyword = topic.lower().strip().removesuffix(".is")
-    sectors = {"TUPRS": "energy", "AKBNK": "banking"}
+    sectors = {
+        "TUPRS": "energy", "AKBNK": "banking", "BIMAS": "retail",
+        "MGROS": "retail", "MAVI": "retail", "EREGL": "steel",
+        "ASELS": "defense", "THYAO": "airlines", "FROTO": "automotive",
+    }
     events = {}
     for row in catalog():
         url = row["source_url"]

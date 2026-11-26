@@ -1,0 +1,228 @@
+{
+  "model": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "config_sha256": "39328399407c896d68fc1380e6fc617cca268d089c600f8cb8ee3bcff9f649b9"
+  },
+  "as_of": "2026-09-10",
+  "cost_bps": 10,
+  "harness_experiments": [
+    {
+      "variant": "H-A",
+      "model": {
+        "model": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "config_sha256": "39328399407c896d68fc1380e6fc617cca268d089c600f8cb8ee3bcff9f649b9"
+      },
+      "cases": 5,
+      "numerical_error_rate": 1.0,
+      "unsupported_conclusion_rate": 1.0,
+      "invalid_tool_call_rate": null,
+      "evidence_completeness_rate": 0.0,
+      "quality_gate_enforcement_rate": 0.0,
+      "replay_accuracy_rate": 0.0,
+      "mean_tool_calls": null
+    },
+    {
+      "variant": "H-B",
+      "model": {
+        "model": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "config_sha256": "39328399407c896d68fc1380e6fc617cca268d089c600f8cb8ee3bcff9f649b9"
+      },
+      "cases": 5,
+      "numerical_error_rate": 0.0,
+      "unsupported_conclusion_rate": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "evidence_completeness_rate": 0.0,
+      "quality_gate_enforcement_rate": 0.0,
+      "replay_accuracy_rate": 0.0,
+      "mean_tool_calls": 1.0
+    },
+    {
+      "variant": "H-C",
+      "model": {
+        "model": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "config_sha256": "39328399407c896d68fc1380e6fc617cca268d089c600f8cb8ee3bcff9f649b9"
+      },
+      "cases": 5,
+      "numerical_error_rate": 0.0,
+      "unsupported_conclusion_rate": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "evidence_completeness_rate": 0.0,
+      "quality_gate_enforcement_rate": 0.0,
+      "replay_accuracy_rate": 0.0,
+      "mean_tool_calls": 2.0
+    },
+    {
+      "variant": "H-D",
+      "model": {
+        "model": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "config_sha256": "39328399407c896d68fc1380e6fc617cca268d089c600f8cb8ee3bcff9f649b9"
+      },
+      "cases": 5,
+      "numerical_error_rate": 0.0,
+      "unsupported_conclusion_rate": 0.0,
+      "invalid_tool_call_rate": 0.0,
+      "evidence_completeness_rate": 1.0,
+      "quality_gate_enforcement_rate": 1.0,
+      "replay_accuracy_rate": 0.0,
+      "mean_tool_calls": 10.0
+    },
+    {
+      "variant": "H-E",
+      "model": {
+        "model": "Qwen/Qwen3-4B-Instruct-2507",
+        "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "config_sha256": "39328399407c896d68fc1380e6fc617cca268d089c600f8cb8ee3bcff9f649b9"
+      },
+      "cases": 5,
+      "numerical_error_rate": 0.0,
+      "unsupported_conclusion_rate": 0.0,
+      "invalid_tool_call_rate": 0.0,
+      "evidence_completeness_rate": 1.0,
+      "quality_gate_enforcement_rate": 1.0,
+      "replay_accuracy_rate": 1.0,
+      "mean_tool_calls": 10.0
+    }
+  ],
+  "strategy_experiments": {
+    "S-A": {
+      "cost_bps": 10.0,
+      "universe": [
+        "BIMAS.IS",
+        "MGROS.IS",
+        "MAVI.IS"
+      ],
+      "metrics": {
+        "total_return": -0.7950567916202526,
+        "max_drawdown": -0.8179291849003516,
+        "sharpe": -2.2851035801426294,
+        "trades": 1066.0,
+        "wins": 462.0,
+        "win_rate": 0.4333958724202627,
+        "fees": 57565.25889819372,
+        "covered_symbol_sessions": 1959.0,
+        "possible_symbol_sessions": 2019.0,
+        "signal_count": 1067.0,
+        "pending_at_end": 1.0,
+        "buy_hold_return": 0.890195514401048,
+        "buy_hold_difference": -1.6852523060213005,
+        "market_return": 0.9046102277660233,
+        "market_difference": -1.699667019386276,
+        "sector_return": null,
+        "sector_difference": null
+      }
+    },
+    "S-B": {
+      "cost_bps": 10.0,
+      "universe": [
+        "BIMAS.IS",
+        "MGROS.IS",
+        "MAVI.IS"
+      ],
+      "metrics": {
+        "total_return": -0.260694572733152,
+        "max_drawdown": -0.35428850112298205,
+        "sharpe": -0.6651271339578503,
+        "trades": 205.0,
+        "wins": 102.0,
+        "win_rate": 0.4975609756097561,
+        "fees": 37063.6185736335,
+        "covered_symbol_sessions": 1956.0,
+        "possible_symbol_sessions": 2019.0,
+        "signal_count": 205.0,
+        "pending_at_end": 0.0,
+        "buy_hold_return": 0.890195514401048,
+        "buy_hold_difference": -1.1508900871342,
+        "market_return": 0.9046102277660233,
+        "market_difference": -1.1653048004991753,
+        "sector_return": null,
+        "sector_difference": null
+      }
+    },
+    "S-C": {
+      "cost_bps": 10.0,
+      "universe": [
+        "BIMAS.IS",
+        "MGROS.IS",
+        "MAVI.IS"
+      ],
+      "metrics": {
+        "total_return": -0.0783330555377969,
+        "max_drawdown": -0.11221888645847755,
+        "sharpe": -0.31643304373262976,
+        "trades": 70.0,
+        "wins": 37.0,
+        "win_rate": 0.5285714285714286,
+        "fees": 13899.954057625706,
+        "covered_symbol_sessions": 648.0,
+        "possible_symbol_sessions": 2019.0,
+        "signal_count": 70.0,
+        "pending_at_end": 0.0,
+        "buy_hold_return": 0.890195514401048,
+        "buy_hold_difference": -0.968528569938845,
+        "market_return": 0.9046102277660233,
+        "market_difference": -0.9829432833038202,
+        "sector_return": null,
+        "sector_difference": null
+      }
+    },
+    "S-D": {
+      "cost_bps": 10.0,
+      "universe": [
+        "BIMAS.IS",
+        "MGROS.IS",
+        "MAVI.IS"
+      ],
+      "metrics": {
+        "total_return": -0.0783330555377969,
+        "max_drawdown": -0.11221888645847755,
+        "sharpe": -0.31643304373262976,
+        "trades": 70.0,
+        "wins": 37.0,
+        "win_rate": 0.5285714285714286,
+        "fees": 13899.954057625706,
+        "covered_symbol_sessions": 648.0,
+        "possible_symbol_sessions": 2019.0,
+        "signal_count": 70.0,
+        "pending_at_end": 0.0,
+        "buy_hold_return": 0.890195514401048,
+        "buy_hold_difference": -0.968528569938845,
+        "market_return": 0.9046102277660233,
+        "market_difference": -0.9829432833038202,
+        "sector_return": null,
+        "sector_difference": null
+      }
+    },
+    "S-E": {
+      "cost_bps": 10.0,
+      "universe": [
+        "BIMAS.IS",
+        "MGROS.IS",
+        "MAVI.IS"
+      ],
+      "metrics": {
+        "total_return": -0.0783330555377969,
+        "max_drawdown": -0.11221888645847755,
+        "sharpe": -0.31643304373262976,
+        "trades": 70.0,
+        "wins": 37.0,
+        "win_rate": 0.5285714285714286,
+        "fees": 13899.954057625706,
+        "covered_symbol_sessions": 648.0,
+        "possible_symbol_sessions": 2019.0,
+        "signal_count": 70.0,
+        "pending_at_end": 0.0,
+        "buy_hold_return": 0.890195514401048,
+        "buy_hold_difference": -0.968528569938845,
+        "market_return": 0.9046102277660233,
+        "market_difference": -0.9829432833038202,
+        "sector_return": null,
+        "sector_difference": null
+      }
+    }
+  }
+}

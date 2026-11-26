@@ -12,6 +12,40 @@ def digest(value):
     return hashlib.sha256(raw).hexdigest()
 
 
+SUPPORTED_TOOLS = {
+    "get_stock_history",
+    "get_index_history",
+    "calculate_indicators",
+    "detect_reversal_events",
+    "find_support_resistance",
+    "rank_sector_relative_strength",
+    "test_weekday_pattern",
+    "get_fundamental_metrics",
+    "calculate_fundamental_change",
+    "get_macro_context",
+    "get_fx_bulletin",
+    "get_news_events",
+    "get_speech_features",
+    "run_backtest",
+    "run_research",
+    "analyze_fx_stock_relationship",
+}
+
+SNAPSHOT_TOOLS = {
+    "get_stock_history",
+    "get_index_history",
+    "calculate_indicators",
+    "detect_reversal_events",
+    "find_support_resistance",
+    "rank_sector_relative_strength",
+    "test_weekday_pattern",
+    "calculate_fundamental_change",
+    "run_backtest",
+    "run_research",
+    "analyze_fx_stock_relationship",
+}
+
+
 def build_evidence_bundle(results: list[ToolResult], request: AnalysisRequest) -> EvidenceBundle:
     observed = {}
     committed = []
@@ -23,34 +57,43 @@ def build_evidence_bundle(results: list[ToolResult], request: AnalysisRequest) -
             row = record if isinstance(record, dict) else {}
             allowed = {ticker.upper().removesuffix(".IS") for ticker in request.tickers}
             ticker = row.get("ticker") or row.get("entity") or result.arguments.get("ticker")
-            if allowed and ticker and ticker != "MACRO" and ticker.upper().removesuffix(".IS") not in allowed:
+            if allowed and ticker and ticker != "MACRO" and str(ticker).upper().removesuffix(".IS") not in allowed:
                 flags.add("WRONG_TICKER")
             if result.status == "ERROR":
                 flags.add("TOOL_ERROR")
             if not records:
                 flags.add("NO_AVAILABLE_RECORD")
-            elif result.tool_name not in {"get_fx_bulletin", "get_news_events", "get_macro_context",
-                                          "get_fundamental_metrics", "get_speech_features"}:
+            elif result.tool_name not in SUPPORTED_TOOLS:
                 flags.add("UNSUPPORTED_RESULT")
             if result.tool_name == "get_speech_features":
                 flags.add("UNVERIFIED_COMMENTARY")
-            if any("NOT_POINT_IN_TIME" in w for w in flags):
+            if "NOT_POINT_IN_TIME" in flags:
                 flags.add("NOT_POINT_IN_TIME")
             source = row.get("source_url") or row.get("url")
-            sources = [source] if source and source in result.source_ids else []
+            if source and source in result.source_ids:
+                sources = [source]
+            elif (result.tool_name in SNAPSHOT_TOOLS or "fx_stock_relationship" in row) and result.source_ids:
+                sources = list(result.source_ids)
+            else:
+                sources = []
             times = [instant(row[k]) for k in ("published_at", "available_at") if row.get(k)]
+            if not times and (result.tool_name in SNAPSHOT_TOOLS or "fx_stock_relationship" in row):
+                for k in ("as_of", "end"):
+                    if result.arguments.get(k):
+                        times.append(instant(str(result.arguments[k])))
+                        break
             if records and not times:
                 flags.add("TIME_UNKNOWN")
             if records and not sources:
                 flags.add("MISSING_SOURCE")
             if result.arguments.get("as_of"):
-                times.append(instant(result.arguments["as_of"]))
+                times.append(instant(str(result.arguments["as_of"])))
             stamp = max(times, default=request.as_of)
             key = digest([request.analysis_id, run, row])
             if key in observed:
                 continue
             observed[key] = EvidenceItem(evidence_id=key, kind=result.tool_name, value=row,
-                unit=row.get("unit", ""), as_of=stamp, source_ids=sources,
+                unit=str(row.get("unit", "")), as_of=stamp, source_ids=sources,
                 tool_run_id=run, quality_flags=sorted(flags))
             if stamp <= request.as_of and not flags.intersection(INELIGIBLE):
                 committed.append(key)

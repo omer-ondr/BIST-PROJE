@@ -53,7 +53,8 @@ def first_session_open(published_at):
     stamp = instant(published_at)
     day = stamp.astimezone(IST).date()
     calendar = xcals.get_calendar("XIST", start=day-timedelta(days=7), end=day+timedelta(days=20))
-    for session in calendar.sessions_in_range(day, day+timedelta(days=20)):
+    stop = min(day + timedelta(days=20), calendar.last_session.date())
+    for session in calendar.sessions_in_range(day, stop):
         if calendar.session_open(session) >= stamp:
             return session.date().isoformat()
     raise ValueError("no session open in calendar window")

@@ -1,0 +1,758 @@
+{
+  "run_at": "2026-11-26T14:21:15.412853+00:00",
+  "start": "2023-07-01",
+  "end": "2026-09-11",
+  "total": 31,
+  "succeeded_count": 31,
+  "failed_count": 0,
+  "failed": [],
+  "results": [
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "ASELS.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\aa98eff5b97247e59ede7cac17afbb6f\\manifest.json",
+        "sha256": "9ef36d433f61c47b0f3e06fe4e960195670d59f1a08b839684b4073806acc3e9",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "9ef36d433f61c47b0f3e06fe4e960195670d59f1a08b839684b4073806acc3e9"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "TUPRS.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\16e7faa13bad4296bfbc0f7a71b5f299\\manifest.json",
+        "sha256": "c6e2f684036942f7f8a3a966f91b2692fbec05ba707fadd002c039398fd05cc4",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "c6e2f684036942f7f8a3a966f91b2692fbec05ba707fadd002c039398fd05cc4"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "BIMAS.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\9304212bbee8492abbfb616c7a25d71e\\manifest.json",
+        "sha256": "d4071c244723ad9f6fe3319bc4b1adbcb9f86bacb5dc29f0c57a60da0d316d56",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "d4071c244723ad9f6fe3319bc4b1adbcb9f86bacb5dc29f0c57a60da0d316d56"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "THYAO.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\4455940d6c4049f78f51af41f8343516\\manifest.json",
+        "sha256": "b8a6fea7d130582f4cb5dc3a0e795b1baa057e0f6a39491d8e483d6e173e80e6",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "b8a6fea7d130582f4cb5dc3a0e795b1baa057e0f6a39491d8e483d6e173e80e6"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "AKBNK.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\d39ab71700d843f79920f0e5000795f8\\manifest.json",
+        "sha256": "263c091dd1790240816cdfc888ebfe694d642ba71e04bab66d3dda228cfe780a",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "263c091dd1790240816cdfc888ebfe694d642ba71e04bab66d3dda228cfe780a"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "KCHOL.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\fc3d263287414c66aa0c454d42ef427c\\manifest.json",
+        "sha256": "91e5fa48aee8d2fb1940bf6c08b6fab53704ee1aa27f71021cb2494e1b7852da",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "91e5fa48aee8d2fb1940bf6c08b6fab53704ee1aa27f71021cb2494e1b7852da"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "EREGL.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\2baa254f629448f1958a42da79a20ded\\manifest.json",
+        "sha256": "5470d14ccf2185643170a13e1a5c523faa2e3a3a570a38bf8c51d635619c80bd",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "5470d14ccf2185643170a13e1a5c523faa2e3a3a570a38bf8c51d635619c80bd"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "TCELL.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\b794bfe87312410bbd72c0b53532b1b0\\manifest.json",
+        "sha256": "4a7f0ffa6791a36f1979a1ffaa10dafa07652c23e6d98ab6534a6ec5ab9b4d5b",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "4a7f0ffa6791a36f1979a1ffaa10dafa07652c23e6d98ab6534a6ec5ab9b4d5b"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "CCOLA.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\f38e8394f18c44089e773aac298a936b\\manifest.json",
+        "sha256": "66cceaba6ea8bf91fd5b5c65359dcb612ae2844b92521c79b0d04ec93edc702a",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "66cceaba6ea8bf91fd5b5c65359dcb612ae2844b92521c79b0d04ec93edc702a"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "MGROS.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\0f905ddf74454859a8ab998d6cce286e\\manifest.json",
+        "sha256": "35005ac375a6727bbd202c6d37ff773d0ba97596dcb15498c62aefc1ed4b3090",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "35005ac375a6727bbd202c6d37ff773d0ba97596dcb15498c62aefc1ed4b3090"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "SASA.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\f9f8054c16aa4d68a4de05fe673ad293\\manifest.json",
+        "sha256": "700b0f4ffe9b65a5708a0ab2a303f4a6abaca2bb005a08b1a406757e98deecfa",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "700b0f4ffe9b65a5708a0ab2a303f4a6abaca2bb005a08b1a406757e98deecfa"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "TRALT.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\9d6d598cdc8942c9952c0a426f086c07\\manifest.json",
+        "sha256": "c27a7a49c4d313fee015ada9bd783db6f3594bc6e1508f61fe5216c9eda34902",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "c27a7a49c4d313fee015ada9bd783db6f3594bc6e1508f61fe5216c9eda34902"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "FROTO.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\95f3bf149dc24c82a4c8b7c05043156c\\manifest.json",
+        "sha256": "a326fd0f4e7cd1af297544ecb1578df7c48a84cfb85436b2a9fa875a7050fce4",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "a326fd0f4e7cd1af297544ecb1578df7c48a84cfb85436b2a9fa875a7050fce4"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "ENKAI.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\e793d15e28664bcba8011c58b4c5bf6b\\manifest.json",
+        "sha256": "7118a6193f3c676ba13b40b810a866f36e152ef0ea924f647c1b8491849c705a",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "7118a6193f3c676ba13b40b810a866f36e152ef0ea924f647c1b8491849c705a"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "PGSUS.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\e01637ad98594d2aa1a9fbb2a73aaf87\\manifest.json",
+        "sha256": "74d1cf31b9ca2dbd9de433ea78181721ed24e251c123e0f60fa28a475ea87438",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "74d1cf31b9ca2dbd9de433ea78181721ed24e251c123e0f60fa28a475ea87438"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "MPARK.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\fb91363dcf134d0ebb495630c416b051\\manifest.json",
+        "sha256": "f00a36169d5f301595ba50085caf55ce640101f7b774781f2472f5fa69749c1b",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "f00a36169d5f301595ba50085caf55ce640101f7b774781f2472f5fa69749c1b"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "EKGYO.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\23651c4073194005a34bc8b48b1712f7\\manifest.json",
+        "sha256": "07d2486089f7cb49b8a2538b73c8bdbc143cd18b6b58eaf82008460df86dbab5",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "07d2486089f7cb49b8a2538b73c8bdbc143cd18b6b58eaf82008460df86dbab5"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "GUBRF.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\b06dce40d93e426b947c581ffe11ed5b\\manifest.json",
+        "sha256": "0b6c2ea2be48f8636ffd1bdd4095a92b083d220858dd158ab53b2db989db3fa0",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "0b6c2ea2be48f8636ffd1bdd4095a92b083d220858dd158ab53b2db989db3fa0"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "TURSG.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\6d9e20aa09754ab4b3a57eb4449a0f6d\\manifest.json",
+        "sha256": "ff43244b2ed09f1fb4067ae3ae74073f144503a94afe7fc4df2794bc2372f5a7",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "ff43244b2ed09f1fb4067ae3ae74073f144503a94afe7fc4df2794bc2372f5a7"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "ENJSA.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\216a92cb28334a17b781f030c07c9c03\\manifest.json",
+        "sha256": "f8e264cd755bdffc686a12df483ad033847d4c2e70274fa994df74dd37f90637",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "f8e264cd755bdffc686a12df483ad033847d4c2e70274fa994df74dd37f90637"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "TTKOM.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\be813584950d421594a110fc0c88d783\\manifest.json",
+        "sha256": "46e9bbed8b75627ae82f9343309b325f9354c2ddbab0551f52b4792dc378d42f",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "46e9bbed8b75627ae82f9343309b325f9354c2ddbab0551f52b4792dc378d42f"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "OYAKC.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\839d925ef4da4e3abe7dcf531c11a9b7\\manifest.json",
+        "sha256": "b3855fd50136591434137668134e4801c7bbd6f292990fa0c771a452fb3f7aac",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "b3855fd50136591434137668134e4801c7bbd6f292990fa0c771a452fb3f7aac"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "AKSEN.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\d9750eba899b4b549a0383fdbcb3c892\\manifest.json",
+        "sha256": "1234283e27884a33769d112922bc5de8ebe03b3197e3a060518f063643390ae2",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "1234283e27884a33769d112922bc5de8ebe03b3197e3a060518f063643390ae2"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "ISMEN.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\df6c348735894f69bda03d6c59dc94b7\\manifest.json",
+        "sha256": "a9945381253bf3fb75f15e9bac611ccbd1bc7664f6a2b39e5abae22264f93819",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "a9945381253bf3fb75f15e9bac611ccbd1bc7664f6a2b39e5abae22264f93819"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "ARCLK.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\8a3e94a5e91f42ef8d20b69a356b3550\\manifest.json",
+        "sha256": "821cc022314a2c8126d86b0f61bb4e715f027330c365a9de9ba44d03155e815f",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "821cc022314a2c8126d86b0f61bb4e715f027330c365a9de9ba44d03155e815f"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "ECILC.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\e2da4f15d9464c57b7ece17d0d0015ec\\manifest.json",
+        "sha256": "64698722e57e93fbfa968131c2efb600442b3eb1a36536adea71fe1212742664",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "64698722e57e93fbfa968131c2efb600442b3eb1a36536adea71fe1212742664"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "MAVI.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\37fafc08514242aebcf9cbb080019fcf\\manifest.json",
+        "sha256": "a0335ebba6d1d4ea6291825df46a2660b177b6f606d04e9e1827b8a859bc38d5",
+        "rows": 802,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "a0335ebba6d1d4ea6291825df46a2660b177b6f606d04e9e1827b8a859bc38d5"
+      ],
+      "warnings": [
+        "ZERO_VOLUME_NOT_TRADABLE",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "PETKM.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\af3b515e3f224f9cadfac928733edd49\\manifest.json",
+        "sha256": "39765523f24c23ebe3016f63c21bca748839df82447a88be69a605edcb0a4677",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "39765523f24c23ebe3016f63c21bca748839df82447a88be69a605edcb0a4677"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "TOASO.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\7c88538027e5438d8ecc849359d5ec63\\manifest.json",
+        "sha256": "e6f35d6f26796e6fb784f40282955afe6cbd92bf77dcdbd880a6c612f72e2555",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "e6f35d6f26796e6fb784f40282955afe6cbd92bf77dcdbd880a6c612f72e2555"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_stock_history",
+      "arguments": {
+        "ticker": "KRDMD.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\367a36ad520949929a316dec8c49b054\\manifest.json",
+        "sha256": "b87f394890b64c45424c8c1ad215279bf7e82095a8a0553fcf398e9d1a16b71e",
+        "rows": 801,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "b87f394890b64c45424c8c1ad215279bf7e82095a8a0553fcf398e9d1a16b71e"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "tool_name": "get_index_history",
+      "arguments": {
+        "ticker": "XU100.IS",
+        "start": "2023-07-01",
+        "end": "2026-09-11",
+        "is_index": true
+      },
+      "payload": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\3210b0aaa0e043958424af3cad6a7224\\manifest.json",
+        "sha256": "15438995cb3b2d23cca37c2a46262751613fc56d379f1bb9870ffd427985c72c",
+        "rows": 799,
+        "first_session": "2023-07-03",
+        "last_session": "2026-09-10"
+      },
+      "source_ids": [
+        "15438995cb3b2d23cca37c2a46262751613fc56d379f1bb9870ffd427985c72c"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2023-12-25",
+        "MISSING_SESSION:2024-12-25",
+        "MISSING_SESSION:2025-12-25",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "status": "SUCCESS"
+    }
+  ]
+}
