@@ -76,7 +76,17 @@ def main() -> None:
     traces_cmd.add_argument("--output", type=Path, default=Path("reports/scenario_traces.json"))
     traces_cmd.add_argument("--markdown", type=Path, default=Path("reports/scenario_traces.md"))
     traces_cmd.add_argument("--adapter-dir", type=Path, default=Path("artifacts/qwen-bist-v2"))
+    sub_cmd = commands.add_parser("package-submission", help="Build unified RAG JSON and root submission.json manifest")
+    sub_cmd.add_argument("--output", type=Path, default=Path("submission.json"))
+    sub_cmd.add_argument("--rag-output", type=Path, default=Path("artifacts/rag_knowledge_base.json"))
+    sub_cmd.add_argument("--traces", type=Path, default=Path("reports/scenario_traces.json"))
     args = parser.parse_args()
+    if args.command == "package-submission":
+        from .submission import build_rag_file, build_submission_manifest
+        build_rag_file(args.rag_output)
+        build_submission_manifest(output_path=args.output, traces_path=args.traces, rag_path=args.rag_output)
+        print(f"packaged RAG -> {args.rag_output} and manifest -> {args.output}")
+        return
     if args.command == "live-question":
         import json
         from .llm.live_runner import answer_question_with_trace
