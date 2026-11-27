@@ -65,7 +65,45 @@ def main() -> None:
     replay_cmd.add_argument("--mode", choices=["recorded", "recompute"], default="recorded")
     exp_cmd = commands.add_parser("experiments", help="Run H-A..H-E and S-A..S-E experiment suite")
     exp_cmd.add_argument("--config", type=Path, default=Path("configs/experiments.yaml"))
+    live_cmd = commands.add_parser("live-question", help="Run an unseen live question with MCP tools and the trained LoRA adapter")
+    live_cmd.add_argument("--question", required=True, help="Natural language question (TR or EN)")
+    live_cmd.add_argument("--as-of", default=None, help="Optional cutoff date override (YYYY-MM-DD)")
+    live_cmd.add_argument("--adapter-dir", type=Path, default=Path("artifacts/qwen-bist-v2"))
+    live_cmd.add_argument("--temperature", type=float, default=0.0)
+    live_cmd.add_argument("--seed", type=int, default=42)
+    live_cmd.add_argument("--output", type=Path, default=Path("reports/live_question_trace.json"))
+    traces_cmd = commands.add_parser("generate-traces", help="Generate full LoRA execution traces for the 5 exam scenarios")
+    traces_cmd.add_argument("--output", type=Path, default=Path("reports/scenario_traces.json"))
+    traces_cmd.add_argument("--markdown", type=Path, default=Path("reports/scenario_traces.md"))
+    traces_cmd.add_argument("--adapter-dir", type=Path, default=Path("artifacts/qwen-bist-v2"))
     args = parser.parse_args()
+    if args.command == "live-question":
+        import json
+        from .llm.live_runner import answer_question_with_trace
+        trace = answer_question_with_trace(
+            args.question,
+            adapter_dir=args.adapter_dir,
+            as_of=args.as_of,
+            temperature=args.temperature,
+            seed=args.seed,
+            question_id="live-question",
+        )
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(trace, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps({
+            "question_id": trace["question_id"],
+            "scenario": trace["scenario"],
+            "as_of": trace["as_of"],
+            "tool_calls": [tc["tool_name"] for tc in trace["tool_calls"]],
+            "final_response": trace["final_response"],
+            "trace_file": str(args.output),
+        }, indent=2, ensure_ascii=False))
+        return
+    if args.command == "generate-traces":
+        from .llm.live_runner import run_five_scenarios_with_model
+        bundle = run_five_scenarios_with_model(args.output, args.markdown, adapter_dir=args.adapter_dir)
+        print(f"generated {bundle['scenario_count']} scenario traces -> {args.output}")
+        return
     if args.command == "sft-v2":
         from .llm.sft_builder import build_bist_v2_dataset
         for split, path in build_bist_v2_dataset(args.output).items():
