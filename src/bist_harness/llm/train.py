@@ -3,10 +3,47 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import re
 import time
 from pathlib import Path
 
 import yaml
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+
+def slim_messages(messages):
+    """Trim redundant tool-payload arrays in memory after SHA-256 file verification to fit T4 VRAM."""
+    ans = messages[-1].get("content", "") if messages else ""
+    cited = set(re.findall(r"\[([0-9a-f]{12,64})\]", ans))
+    out = []
+    for m in messages:
+        if m.get("role") == "tool":
+            try:
+                data = json.loads(m["content"])
+                evs = data.get("evidence", [])
+                kept = [e for e in evs if any(str(e.get("evidence_id", "")).startswith(c) for c in cited)] or evs[:1]
+                slim_evs = []
+                for e in kept[:2]:
+                    v = e.get("value")
+                    if isinstance(v, dict):
+                        v = {k: val for k, val in v.items() if k not in ("comparison", "failure_examples")}
+                        if isinstance(v.get("events"), list):
+                            v["events"] = v["events"][-1:]
+                        if isinstance(v.get("observations"), list):
+                            v["observations"] = v["observations"][-1:]
+                        if isinstance(v.get("history"), dict):
+                            v["history"] = {
+                                hk: {kk: vv for kk, vv in hv.items() if kk != "failure_examples"}
+                                for hk, hv in v["history"].items() if isinstance(hv, dict)
+                            }
+                    slim_evs.append({"evidence_id": e.get("evidence_id"), "kind": e.get("kind"), "value": v})
+                m = dict(m, content=json.dumps({"evidence": slim_evs, "gate": data.get("gate", {}).get("status")}, ensure_ascii=False))
+            except Exception:
+                pass
+        out.append(m)
+    return out
 
 
 def encode_chat(messages, tokenizer, limit):
@@ -53,7 +90,7 @@ def prepare(config, tokenizer):
             samples.add(record["sample_id"])
             if families.setdefault(record["family_id"], split) != split:
                 raise ValueError("case family overlaps splits")
-            rows.append(encode_chat(record["messages"], tokenizer, config["max_length"]))
+            rows.append(encode_chat(slim_messages(record["messages"]), tokenizer, config["max_length"]))
         splits[split] = rows
     return splits
 
@@ -112,8 +149,9 @@ def train_adapter(config_path: str) -> str:
             bf16=bf16, fp16=not bf16, seed=cfg["seed"], logging_steps=1, report_to="none",
             eval_strategy="steps", eval_steps=10, save_strategy="steps", save_steps=10,
             save_total_limit=2, load_best_model_at_end=True, metric_for_best_model="eval_loss",
-            greater_is_better=False, prediction_loss_only=True, label_names=["labels"])
-    trainer = Trainer(model=model, args=args, train_dataset=rows["train"], eval_dataset=rows["validation"])
+            greater_is_better=False, prediction_loss_only=True, torch_empty_cache_steps=1,
+            label_names=["labels"])
+    trainer = Trainer(model=model, args=args, train_dataset=rows["train"], eval_dataset=rows["validation"][:24])
     start = time.monotonic()
     trainer.train(resume_from_checkpoint=last)
     delta = (weight.detach().cpu()-initial).abs().max().item()

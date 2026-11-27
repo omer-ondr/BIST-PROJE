@@ -5,8 +5,8 @@ output: artifacts/qwen-bist-v2
 hashes:
   train: 8a6af96481f3def9755bb0d382bc0cda964d50b31b5ac25982ca5269623354c9
   validation: 84b13f3713bf1ad0e49e160c380a9da3d9db9c69ec4999ae3806af1bc5babd67
-max_length: 4096
-steps: 60
+max_length: 5120
+steps: 20
 accumulation: 8
 rank: 16
 alpha: 32
