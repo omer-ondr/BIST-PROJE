@@ -95,12 +95,19 @@ def prepare(config, tokenizer):
     return splits
 
 
-def load_base(config):
+def load_base(config, *, allow_cpu: bool = False):
     import torch
     from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 
     if not torch.cuda.is_available():
-        raise RuntimeError("Select a Colab GPU runtime")
+        if not allow_cpu and not config.get("allow_cpu", False):
+            raise RuntimeError("Select a Colab GPU runtime")
+        return AutoModelForCausalLM.from_pretrained(
+            config["model"],
+            revision=config["revision"],
+            dtype=torch.bfloat16,
+            low_cpu_mem_usage=True,
+        )
     dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=dtype)
