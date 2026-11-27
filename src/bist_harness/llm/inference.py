@@ -20,8 +20,9 @@ def generate_response(messages: list[dict], model_config: dict) -> dict:
         raise ValueError("adapter checksum mismatch")
     tokenizer = AutoTokenizer.from_pretrained(adapter)
     model = PeftModel.from_pretrained(load_base(model_config), adapter).eval()
-    ids = tokenizer.apply_chat_template(messages, add_generation_prompt=True,
-                                        tokenize=True, return_tensors="pt").to(model.device)
+    encoded = tokenizer.apply_chat_template(messages, add_generation_prompt=True,
+                                            tokenize=True, return_tensors="pt")
+    ids = (encoded["input_ids"] if isinstance(encoded, dict) or hasattr(encoded, "keys") else encoded).to(model.device)
     budget = min(192, model_config["max_length"] - ids.shape[1])
     if budget <= 0:
         raise ValueError("prompt exceeds inference context")
