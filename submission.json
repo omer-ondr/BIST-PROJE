@@ -1,0 +1,228 @@
+{
+  "manifest_version": "1.0",
+  "course": "CSE-481 Engineering Economics (2026)",
+  "project_title": "Integrated BIST 100 Agentic Financial Analytics Harness",
+  "generated_at": "2026-11-27T13:13:02.368685+00:00",
+  "python_source_codes": {
+    "tool_definitions": [
+      {
+        "path": "src/bist_harness/mcp/server.py",
+        "size_bytes": 22031,
+        "sha256": "974bbdf469cb90c705a659ff19ef7115547fe5426465d75783cfb43158a781db"
+      },
+      {
+        "path": "src/bist_harness/mcp/client.py",
+        "size_bytes": 5587,
+        "sha256": "7902fb5136b95bfb683c065c6a1242b75565c7bd2dbf0513ffc87258a3e57e0e"
+      },
+      {
+        "path": "src/bist_harness/analytics/research.py",
+        "size_bytes": 6803,
+        "sha256": "54327cbadbf715ff03889dae31755b972c421bce670937537a2c0ff1e8f096b1"
+      },
+      {
+        "path": "src/bist_harness/analytics/fundamental_reaction.py",
+        "size_bytes": 3552,
+        "sha256": "39bcf5ba64d3db2a29019c8efddf1ca33cbd95e397e6d625f8619e3ab8ab5172"
+      },
+      {
+        "path": "src/bist_harness/data/market.py",
+        "size_bytes": 12640,
+        "sha256": "5e35214cb7c887b3b6c5adf4372566b9e07ef640b09de31ddb19666fe1c3f5b0"
+      },
+      {
+        "path": "src/bist_harness/data/fundamentals.py",
+        "size_bytes": 1384,
+        "sha256": "b9377c5c4081ad40937f23f37235ec330bce1ea6f6ef2a02613c09813c5ff724"
+      },
+      {
+        "path": "src/bist_harness/data/macro.py",
+        "size_bytes": 4832,
+        "sha256": "7a9cce2c7bbff939bf5f8d7849ab05ed66fbf91f2e365e187aa657c47961b63b"
+      },
+      {
+        "path": "src/bist_harness/context/news.py",
+        "size_bytes": 1561,
+        "sha256": "8845d99fc21c8f7531fa4124f2c2fd1d0f29092f040c4c75e6be7fe2ddc11767"
+      },
+      {
+        "path": "src/bist_harness/context/speech.py",
+        "size_bytes": 3429,
+        "sha256": "749b7685068029b336adbc18f1233d0776be5610653aa83ce8b45324ca2d7ca3"
+      },
+      {
+        "path": "src/bist_harness/backtest/engine.py",
+        "size_bytes": 2019,
+        "sha256": "9d7f887455f87c1f270a429642cf94dca49e40470923ea4ee30899efffb28f3f"
+      },
+      {
+        "path": "src/bist_harness/evidence/builder.py",
+        "size_bytes": 4250,
+        "sha256": "90a8023109f000251a870199f339cc76e087f995b2cd4b1738de825f98b7c775"
+      },
+      {
+        "path": "src/bist_harness/evidence/quality.py",
+        "size_bytes": 1714,
+        "sha256": "584fffa630310ba1e97212a9de7051e67b92efb50f51cb7f0aac3c1188db34d2"
+      }
+    ],
+    "agent_and_harness": [
+      {
+        "path": "src/bist_harness/harness/states.py",
+        "size_bytes": 2096,
+        "sha256": "d4956a13600d1ca0fb5f06ea723db82dead4879b59a27f15c7a2205e0dc8e1f7"
+      },
+      {
+        "path": "src/bist_harness/harness/permissions.py",
+        "size_bytes": 1484,
+        "sha256": "34480e98758a4345b19066495482df8c99b367b142c1dc5450cbc0cb879366d2"
+      },
+      {
+        "path": "src/bist_harness/harness/agents.py",
+        "size_bytes": 4664,
+        "sha256": "ac14650bbc81a3c0b754172dd2d9a03a5ef31d171e5cd45aacd296ccaca3afc3"
+      },
+      {
+        "path": "src/bist_harness/harness/orchestrator.py",
+        "size_bytes": 9145,
+        "sha256": "c5c102dd3c82037cf98b4bb31d5c40fb30cbc250d60557e48243fd682c1f2e37"
+      },
+      {
+        "path": "src/bist_harness/harness/memory.py",
+        "size_bytes": 5062,
+        "sha256": "9ad1e4c7839f94ac5ff9ea4d83aadac9653b52bc8fe8fd3b412ec569ee704580"
+      },
+      {
+        "path": "src/bist_harness/harness/review.py",
+        "size_bytes": 798,
+        "sha256": "0b320d2e9ce911731e1b13b47af010085e37a35dc6f9ed67604827e30809897e"
+      },
+      {
+        "path": "src/bist_harness/harness/replay.py",
+        "size_bytes": 1411,
+        "sha256": "8658e54bcbafeac1d84954b9efb28455d301a59a69cb9a52c2da7375f2cbdb6e"
+      },
+      {
+        "path": "src/bist_harness/harness/experiments.py",
+        "size_bytes": 10947,
+        "sha256": "eac7acfc3a9d27c6b12ea78a38e9913c76e10e4070524ec13fd4e56fa406cde0"
+      }
+    ],
+    "execution_scripts": [
+      {
+        "path": "src/bist_harness/cli.py",
+        "size_bytes": 12429,
+        "sha256": "5bfcee880b1880408adf102e801eb2cce851d26064c836ea77a32ad63cc7d8b4"
+      },
+      {
+        "path": "src/bist_harness/llm/train.py",
+        "size_bytes": 9847,
+        "sha256": "2840ecb2bd75a12a45afbadb27e7b2a99517396ffe9bca6a93f6dcb630d92fd6"
+      },
+      {
+        "path": "src/bist_harness/llm/inference.py",
+        "size_bytes": 7788,
+        "sha256": "8869a049134ae32ae051ea83aff92b39ddc28b301ac32618e068a7621f499e4d"
+      },
+      {
+        "path": "src/bist_harness/llm/live_runner.py",
+        "size_bytes": 23944,
+        "sha256": "1ca64b9b0fedc245fa134ace0ce0e589891411c0d645411c4ec777d7efb49167"
+      },
+      {
+        "path": "src/bist_harness/llm/sft_builder.py",
+        "size_bytes": 35628,
+        "sha256": "ade59344761ecf31ea11308076ad31cd4fca7bf1e32e5cef57bbefd325d0c1b1"
+      },
+      {
+        "path": "src/bist_harness/llm/validators.py",
+        "size_bytes": 6326,
+        "sha256": "fca51fbc4b357999b2d24cede4a0dceb93735919c40266376dc7857f05028ca8"
+      },
+      {
+        "path": "src/bist_harness/submission.py",
+        "size_bytes": 13031,
+        "sha256": "b6268a5a3f30c3fa654b4f923b3f743475171790cbfe02ec3b1fa2a2f7294654"
+      }
+    ],
+    "cli_commands": {
+      "precomputed_5_scenarios": "python -m bist_harness.cli generate-traces --output reports/scenario_traces.json",
+      "live_classroom_question": "python -m bist_harness.cli live-question --question \"<SORU>\" --output reports/live_question_trace.json",
+      "stateful_17_state_harness": "python -m bist_harness.cli analyze --id demo-01 --tickers BIMAS.IS MGROS.IS MAVI.IS --as-of 2026-09-10 --scenario sector_laggard"
+    }
+  },
+  "fine_tuning": {
+    "config_file": "configs/train.yaml",
+    "run_config_file": "artifacts/qwen-bist-v2/run_config.json",
+    "training_log_file": "artifacts/qwen-bist-v2/training.json",
+    "dataset_directory": "data/sft/bist-v2",
+    "dataset_files": {
+      "train": {
+        "path": "data/sft/bist-v2/train.jsonl",
+        "examples": 169,
+        "sha256": "8a6af96481f3def9755bb0d382bc0cda964d50b31b5ac25982ca5269623354c9"
+      },
+      "validation": {
+        "path": "data/sft/bist-v2/validation.jsonl",
+        "examples": 148,
+        "sha256": "84b13f3713bf1ad0e49e160c380a9da3d9db9c69ec4999ae3806af1bc5babd67"
+      },
+      "test": {
+        "path": "data/sft/bist-v2/test.jsonl",
+        "examples": 112,
+        "sha256": "d1480ad30fe0c35679c0fd42b234c69e0a00a15cf3ed9bcfb6f6f339a8eac9ba"
+      },
+      "provenance": {
+        "path": "data/sft/bist-v2/provenance.jsonl",
+        "sha256": "3b5a5a2398bd3bad43763d61277f5b089bf4c0f89231ee1f0c39d5e5cd8cd23a"
+      }
+    },
+    "hyperparameters": {
+      "method": "QLoRA (4-bit NF4 double quantization + all-linear LoRA)",
+      "lora_rank_r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.05,
+      "target_modules": "all-linear",
+      "learning_rate": 0.0001,
+      "per_device_train_batch_size": 1,
+      "gradient_accumulation_steps": 8,
+      "effective_batch_size": 8,
+      "max_steps": 20,
+      "max_sequence_length": 5120,
+      "seed": 42,
+      "best_validation_loss": 0.9753698110580444,
+      "best_checkpoint": "/content/drive/MyDrive/BIST-Proje/qwen-bist-v2/checkpoints/checkpoint-10",
+      "gpu": "Tesla T4",
+      "peak_vram_gib": 8.552994728088379
+    }
+  },
+  "model_weights": {
+    "base_model_name": "Qwen/Qwen3-4B-Instruct-2507",
+    "base_model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "download_source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "adapter_safetensors_path": "artifacts/qwen-bist-v2/adapter/adapter_model.safetensors",
+    "adapter_config_path": "artifacts/qwen-bist-v2/adapter/adapter_config.json",
+    "tokenizer_path": "artifacts/qwen-bist-v2/adapter/tokenizer.json",
+    "adapter_sha256": "93b155d1d0e4f5dda8d4c521de9507343aea8a27c7ff5ce278fd90082341c847",
+    "adapter_size_bytes": 132187888
+  },
+  "rag_file": {
+    "path": "artifacts/rag_knowledge_base.json",
+    "size_bytes": 568940,
+    "sha256": "a275f8a8e0066f8b5a53e81874f46dcb6dac011300a539a1d949cbb443c8197c",
+    "description": "Point-in-time KAP financial statements, TCMB FX/rate bulletins, TÜİK CPI releases, Fed FOMC decisions, and approved source metadata"
+  },
+  "trace_records": {
+    "path": "reports/scenario_traces.json",
+    "markdown_report_path": "reports/scenario_traces.md",
+    "scenario_count": 5,
+    "scenarios_included": [
+      "Q1_sector_laggard",
+      "Q2_weekday_pattern",
+      "Q3_technical_reversal",
+      "Q4_fundamental_reaction",
+      "Q5_rule_and_safety"
+    ],
+    "sha256": "287d7654a6a4293ac8629ac4acfa46497bad2d95ad966a29329af3d4c7b4c3e8"
+  }
+}

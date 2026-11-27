@@ -105,7 +105,7 @@ def load_base(config, *, allow_cpu: bool = False):
         return AutoModelForCausalLM.from_pretrained(
             config["model"],
             revision=config["revision"],
-            dtype=torch.bfloat16,
+            torch_dtype=torch.bfloat16,
             low_cpu_mem_usage=True,
         )
     dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16

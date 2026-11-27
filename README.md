@@ -92,9 +92,30 @@ Tarihlerin anlamı, kaynaklar ve veri kapsamı [veri sözlüğündedir](docs/dat
 
 ## Eğitim ve donanım
 
-Yerel donanım: i5-9300H, GTX 1650 4 GB VRAM, 24 GB RAM. Eğitim Colab'da,
-Python 3.11 hedefli ayrı ortamda Qwen3-4B-Instruct-2507 ve QLoRA ile planlandı.
-Eğitim kütüphaneleri, model dosyaları ve Colab kilit dosyası henüz eklenmedi.
+Yerel donanım: i5-9300H, GTX 1650 4 GB VRAM, 24 GB RAM. Eğitim Google Colab Tesla T4 GPU üzerinde Python 3.13 / PyTorch 2.14 (`cu130`) ortamında `Qwen/Qwen3-4B-Instruct-2507` (`revision: cdbee75f17c01a7cc42f958dc650907174af0554`) ve 4-bit NF4 QLoRA (`r=16`, `lora_alpha=32`) ile tamamlanmıştır. Eğitilmiş LoRA ağırlıkları `artifacts/qwen-bist-v2/adapter/adapter_model.safetensors` (`sha256: 93b155d1d0e4f5dda8d4c521de9507343aea8a27c7ff5ce278fd90082341c847`) altında yer alır ve hem CUDA GPU üzerinde (4-bit NF4) hem de yerel CPU üzerinde (`bfloat16`) doğrudan çalıştırılabilir.
+
+## Sunum ve Teslim Paketi (`sunum.txt` & `submission.json`)
+
+`sunum.txt` duyurusundaki tüm teslim materyalleri kök dizindeki [submission.json](submission.json) manifest dosyasında SHA-256 özetleriyle tanımlanmıştır:
+
+1. **Beş Senaryo İçin Önceden Hazırlanmış Soru-Cevap ve İz Kayıtları (`sunum.txt` Madde 1):**
+   - JSON İz Kaydı: [reports/scenario_traces.json](reports/scenario_traces.json)
+   - Okunabilir Rapor: [reports/scenario_traces.md](reports/scenario_traces.md)
+   - Yeniden üretmek için:
+     ```powershell
+     .\.venv\Scripts\python.exe -m bist_harness.cli generate-traces --output reports/scenario_traces.json
+     ```
+2. **Sınıfta Canlı Soru Çalıştırma (`sunum.txt` Madde 2):**
+   - Önceden paylaşılmamış, farklı hisse, sektör veya tarih içeren herhangi bir soruyu gerçek MCP araçları ve eğitilmiş LoRA adaptörüyle canlı çalıştırıp tam iz kaydı üretmek için:
+     ```powershell
+     .\.venv\Scripts\python.exe -m bist_harness.cli live-question --question "Otomotiv sektöründe (FROTO, TOASO) 15.05.2026 tarihine kadar son 20 işlem gününde sektör medyanının en çok gerisinde kalan hisse hangisidir?" --output reports/live_question_trace.json
+     ```
+3. **Birleştirilmiş RAG Bilgi Tabanı (`sunum.txt` Madde 4):**
+   - [artifacts/rag_knowledge_base.json](artifacts/rag_knowledge_base.json) (30 BIST 100 hissesi, 47 onaylı resmi kaynak, 226 KAP/makro kaynak belgesi ve 721 point-in-time yayın kaydı).
+4. **Teslim Manifestosunu Güncelleme:**
+   ```powershell
+   .\.venv\Scripts\python.exe -m bist_harness.cli package-submission
+   ```
 
 ## Katkı ve doğrulama
 
