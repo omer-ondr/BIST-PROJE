@@ -10,6 +10,8 @@ dist/
 !.env.example
 /data/
 /artifacts/
+/qwen-bist-v2-artifacts/
+/güncellenmiş-notebook.ipynb
 .superpowers/
 .worktrees/
 .ipynb_checkpoints/

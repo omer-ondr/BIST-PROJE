@@ -1,0 +1,51 @@
+{
+  "training": {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "hashes": {
+      "train": "8a6af96481f3def9755bb0d382bc0cda964d50b31b5ac25982ca5269623354c9",
+      "validation": "84b13f3713bf1ad0e49e160c380a9da3d9db9c69ec4999ae3806af1bc5babd67"
+    },
+    "steps": 20,
+    "best_validation_loss": 0.9753698110580444,
+    "best_checkpoint": "/content/drive/MyDrive/BIST-Proje/qwen-bist-v2/checkpoints/checkpoint-10",
+    "final_train_loss": 0.9200769782066345,
+    "adapter_parameter": "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight",
+    "max_abs_change": 0.0007823075284250081,
+    "gpu": "Tesla T4",
+    "peak_vram_gib": 8.552994728088379,
+    "seconds": 1984.482083818,
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.24.1",
+      "peft": "0.22.0",
+      "bitsandbytes": "0.50.2",
+      "accelerate": "1.16.0"
+    },
+    "adapter_sha256": "93b155d1d0e4f5dda8d4c521de9507343aea8a27c7ff5ce278fd90082341c847",
+    "token_counts": {
+      "train": {
+        "examples": 169,
+        "max_length": 2051,
+        "assistant_tokens": 63534
+      },
+      "validation": {
+        "examples": 148,
+        "max_length": 2049,
+        "assistant_tokens": 58313
+      }
+    }
+  },
+  "reload": {
+    "sample_id": "v2-sec-006",
+    "input_tokens": 1368,
+    "output_tokens": 192,
+    "seconds": 31.85890550699969,
+    "response": "{\"evidence\": [{\"evidence_id\": \"a565ebe5fee647caa2d8287f5ceb525a2e13146c5f92b199014371733e29283e\", \"kind\": \"rank_sector_relative_strength\", \"value\": {\"ranking\": [{\"ticker\": \"TOASO.IS\", \"gap_pp\": -1.3230536256422898, \"return_pct\": 17.528483786152506, \"reference_pct\": 18.851537411794794}, {\"ticker\": \"FROTO.IS\", \"gap_pp\": 1.3230536256422"
+  },
+  "compute_units": {
+    "before": 380.0,
+    "after": 368.0,
+    "used": 12.0
+  }
+}

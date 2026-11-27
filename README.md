@@ -5,9 +5,7 @@ LLM projesi. Gereksinimler ve görevler [plan.md](plan.md) içinde.
 
 ## Mevcut kapsam
 
-Python paketi, ortak veri sözleşmeleri ve günlük fiyat verisi pilotu.
-Henüz finansal analiz, MCP sunucusu veya eğitilmiş model yoktur.
-Uygulama gerçek emir göndermez.
+30 BIST 100 hissesi + XU100 fiyat evreni, 721 satırlık point-in-time KAP/TCMB/TÜİK/Fed veri kataloğu, 4 zorunlu araştırma senaryosu, nedensel backtest motoru, 15 MCP aracı, 17 durumlu Stateful Agent Harness, SQLite hafıza/insan incelemesi/replay katmanı, A–E mimari ve strateji deneyleri ve Google Colab Tesla T4 GPU üzerinde eğitilmiş `Qwen/Qwen3-4B-Instruct-2507` QLoRA adaptörü (`artifacts/qwen-bist-v2/`). Uygulama yalnızca eğitim ve araştırma amaçlıdır; gerçek emir göndermez.
 
 ## Windows kurulumu
 
@@ -114,8 +112,14 @@ hiçbir API anahtarı gerektirmez. Ödev PDF'si, `important.txt` ve `AGENTS.md`
 
 KAP sorgusu için `python -m bist_harness.cli context news AKBNK --as-of 2025-07-29` komutunu kullanın. CPU üzerinde ses çözümleme, kaynak kaydı ve pilot kapsamı [bağlam raporunda](reports/context.md) açıklanmıştır.
 
-## SFT inceleme pilotu
+## SFT veri kümesi, sınav provası ve Colab QLoRA modeli
 
-Veri kümesini üretmek için `python -m bist_harness.cli sft-pilot` çalıştırın. Kaynaklar, tarih ayrımı ve inceleme adımları [veri kümesi raporunda](reports/dataset_audit.md) yer alır.
+Çoklu senaryo SFT veri kümesini (`data/sft/bist-v2`, 429 konuşma) üretmek, hocanın 5 örnek sınav sorusunu (`questions.txt`) uçtan uca doğrulamak ve H-A..H-E / S-A..S-E deneylerini çalıştırmak için:
 
-20 adımlık QLoRA denemesi için [eğitim notebook'unu](notebooks/02_colab_train.ipynb) Colab'a yükleyin. Dosya seçimi, GPU kurulumu ve Drive'daki çıktılar [çalıştırma kılavuzunda](docs/runbook.md) açıklanmıştır.
+```powershell
+.\.venv\Scripts\python.exe -m bist_harness.cli sft-v2
+.\.venv\Scripts\python.exe -m bist_harness.cli exam-demo
+.\.venv\Scripts\python.exe -m bist_harness.cli experiments
+```
+
+Colab Tesla T4 üzerinde tamamlanan QLoRA eğitimi (`best_validation_loss=0.9754`, `peak_vram_gib=8.55`, `adapter_sha256=93b155d1...`) ve yeniden yükleme doğrulaması [eğitim raporunda](reports/training_report.md), [model kartında](docs/model_card.md), [sınav değerlendirme raporunda](reports/exam_evaluation.md) ve [deney raporunda](reports/experiments.md) belgelenmiştir.

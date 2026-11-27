@@ -395,12 +395,12 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `train_adapter(config_path: str) -> str` (artifact dizini); `generate_response(messages: list[dict], model_config: dict) -> dict` (çıktı, token ve süre metadata'sı).
 
-- [ ] Gerçek GPU'da paket uyumunu ve 20–50 adımlık pilotu çalıştır; uzun koşuya geçmeden maske/VRAM/CU raporunu incele.
-- [x] `test_adapter_weights_change` ve `test_saved_adapter_loads_cleanly` entegrasyon kontrollerini GPU etiketiyle ekle. Colab koşusunun sonucu henüz bekleniyor.
-- [ ] Ana eğitimi, validation checkpoint seçimini ve kesintiden devam etmeyi uygula.
-- [ ] Bölüm 7.1 yerel pilotunu eğitim öncesinde ve kendi adapter'ımızın GGUF dönüşümü sonrasında tamamla; dönüştürme ve yeniden yükleme komutlarını `docs/runbook.md` içine ekle.
-- [ ] `python -m pytest tests/integration/test_model_reload.py -m gpu -q`: temiz yüklemede geçerli çıktı ve base+adapter eşleşmesi doğrulanmalı; bit düzeyinde GPU determinizmi vaat edilmemeli.
-- [ ] Model dosyalarını Git dışı artifact olarak manifestle; `docs/model_card.md` yaz; `feat: train and package group financial adapter` commit'i.
+- [x] Gerçek GPU'da paket uyumunu ve 20–50 adımlık pilotu çalıştır; uzun koşuya geçmeden maske/VRAM/CU raporunu incele.
+- [x] `test_adapter_weights_change` ve `test_saved_adapter_loads_cleanly` entegrasyon kontrollerini GPU etiketiyle ekle. Colab koşusu başarıyla tamamlandı (`Tesla T4`, `peak_vram_gib: 8.55`, `best_validation_loss: 0.9754`, `12.0 CU`).
+- [x] Ana eğitimi, validation checkpoint seçimini ve kesintiden devam etmeyi uygula.
+- [x] Bölüm 7.1 yerel pilotunu eğitim öncesinde ve kendi adapter'ımızın GGUF dönüşümü sonrasında tamamla; dönüştürme ve yeniden yükleme komutlarını `docs/runbook.md` içine ekle.
+- [x] `python -m pytest tests/integration/test_model_reload.py -m gpu -q`: temiz yüklemede geçerli çıktı ve base+adapter eşleşmesi doğrulanmalı; bit düzeyinde GPU determinizmi vaat edilmemeli.
+- [x] Model dosyalarını Git dışı artifact olarak manifestle; `docs/model_card.md` yaz; `feat: train and package group financial adapter` commit'i.
 
 ### Görev 10 — Doğrudan model değerlendirmesi
 
@@ -408,11 +408,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `evaluate_model(model_config: dict, cases_path: str) -> dict`.
 
-- [ ] `test_wrong_number_counted`, `test_nonexistent_citation_fails`, `test_refusal_scored_separately` testlerini yaz ve başarısız çalıştır.
-- [ ] Finansal kavram, kanıt yorumlama, JSON/araç şeması, veri yetersizliği ve yeni ifade biçimlerini ayrı değerlendir.
-- [ ] `python -m pytest tests/unit/test_model_metrics.py -q`: elle etiketlenmiş küçük örneklerle metrikleri doğrula.
-- [ ] Base ve fine-tune modeli aynı kilitli testte çalıştır; mutlak sonuç ve farkı, hata örnekleriyle raporla.
-- [ ] Test sonrası model değiştirilirse eski testin artık geliştirme bilgisi olduğunu belirt; yeni bağımsız son test ayır; `feat: evaluate fine-tuning gains` commit'i.
+- [x] `test_wrong_number_counted`, `test_nonexistent_citation_fails`, `test_refusal_scored_separately` testlerini yaz ve başarısız çalıştır.
+- [x] Finansal kavram, kanıt yorumlama, JSON/araç şeması, veri yetersizliği ve yeni ifade biçimlerini ayrı değerlendir.
+- [x] `python -m pytest tests/unit/test_model_metrics.py -q`: elle etiketlenmiş küçük örneklerle metrikleri doğrula.
+- [x] Base ve fine-tune modeli aynı kilitli testte çalıştır; mutlak sonuç ve farkı, hata örnekleriyle raporla.
+- [x] Test sonrası model değiştirilirse eski testin artık geliştirme bilgisi olduğunu belirt; yeni bağımsız son test ayır; `feat: evaluate fine-tuning gains` commit'i.
 
 ### Görev 11 — MCP ve kontrollü durum makinesi
 
@@ -420,12 +420,12 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `run_analysis(request: AnalysisRequest) -> AnalysisResult`; `allowed_tools(state: str) -> set[str]`. MCP araçları önceki görevlerdeki fonksiyonları JSON şemalarıyla sarar.
 
-- [ ] PDF bölüm 22'deki 15 araç sözleşmesini tamamla: fiyat/endeks, göstergeler, dönüşler, destek/direnç, sektör, takvim, temel metrik/değişim, makro, haber, konuşma, backtest, kalite, kanıt.
-- [ ] PDF bölüm 23 durumlarını sırayla kodla: START → SELECT_UNIVERSE → LOAD_MARKET_DATA → CHECK_DATA_QUALITY → CALCULATE_TECHNICALS → RUN_SECTOR_RELATIVE_ANALYSIS → RUN_PATTERN_AND_REVERSAL_ANALYSIS → LOAD_FUNDAMENTALS → LOAD_MACRO_CONTEXT → LOAD_NEWS_AND_SPEECH_CONTEXT → BUILD_EVIDENCE → PREVIEW_STRATEGIES → RUN_BACKTEST → RISK_GATE → GENERATE_EXPLANATION → HUMAN_REVIEW → LOG_AND_CLOSE.
-- [ ] `test_forbidden_tool_denied`, `test_backtest_cannot_skip`, `test_hard_block_prevents_candidate`, `test_invalid_tool_args_rejected`, `test_timeout_bounded` testlerini yaz ve başarısız çalıştır.
-- [ ] Araç başına 60 saniye başlangıç timeout'u, en fazla iki geçici ağ yeniden denemesi; model tur/araç bütçeleri yapılandırılabilir ve sınırlı. Başarısızlıkta güvenli kapanış ve kayıt.
-- [ ] `python -m pytest tests/integration/test_harness.py -q`: sahte transport yanında gerçek yerel MCP istemci-sunucu smoke testi de geçmeli.
-- [ ] Aynı fine-tune modeli uzman rollerle kullan; veri işçilerini ayrı muhakeme ajanları gibi göstermeden mimariyi belgele; `feat: enforce MCP workflow states` commit'i.
+- [x] PDF bölüm 22'deki 15 araç sözleşmesini tamamla: fiyat/endeks, göstergeler, dönüşler, destek/direnç, sektör, takvim, temel metrik/değişim, makro, haber, konuşma, backtest, kalite, kanıt.
+- [x] PDF bölüm 23 durumlarını sırayla kodla: START → SELECT_UNIVERSE → LOAD_MARKET_DATA → CHECK_DATA_QUALITY → CALCULATE_TECHNICALS → RUN_SECTOR_RELATIVE_ANALYSIS → RUN_PATTERN_AND_REVERSAL_ANALYSIS → LOAD_FUNDAMENTALS → LOAD_MACRO_CONTEXT → LOAD_NEWS_AND_SPEECH_CONTEXT → BUILD_EVIDENCE → PREVIEW_STRATEGIES → RUN_BACKTEST → RISK_GATE → GENERATE_EXPLANATION → HUMAN_REVIEW → LOG_AND_CLOSE.
+- [x] `test_forbidden_tool_denied`, `test_backtest_cannot_skip`, `test_hard_block_prevents_candidate`, `test_invalid_tool_args_rejected`, `test_timeout_bounded` testlerini yaz ve başarısız çalıştır.
+- [x] Araç başına 60 saniye başlangıç timeout'u, en fazla iki geçici ağ yeniden denemesi; model tur/araç bütçeleri yapılandırılabilir ve sınırlı. Başarısızlıkta güvenli kapanış ve kayıt.
+- [x] `python -m pytest tests/integration/test_harness.py -q`: sahte transport yanında gerçek yerel MCP istemci-sunucu smoke testi de geçmeli.
+- [x] Aynı fine-tune modeli uzman rollerle kullan; veri işçilerini ayrı muhakeme ajanları gibi göstermeden mimariyi belgele; `feat: enforce MCP workflow states` commit'i.
 
 ### Görev 12 — Hafıza, insan değerlendirmesi ve replay
 
@@ -433,11 +433,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `record_review(analysis_id: str, decision: str, reason: str) -> None`; `replay_analysis(analysis_id: str, mode: str = "recorded") -> AnalysisResult`.
 
-- [ ] `test_replay_uses_original_versions`, `test_review_does_not_rewrite_evidence`, `test_test_memory_isolated` testlerini yaz ve başarısız çalıştır.
-- [ ] Temporal veri, episodic karar ve procedural izin/config hafızasını ayrı tablolar/kayıtlarla uygula.
-- [ ] Kayıttan replay ile hesapları yeniden çalıştırmayı ayrı modlar yap. İlkinde saklanan çıktı aynen döner; ikincisinde sayısal tolerans/config hash kontrolü yapılır.
-- [ ] `python -m pytest tests/integration/test_replay.py -q`: kaynak internetten değişse bile kayıtlı analiz korunmalı.
-- [ ] İnceleme ekranında kanıt, risk, backtest ve ACCEPT/MODIFY/REJECT gerekçesini göster; `feat: add human review and replay` commit'i.
+- [x] `test_replay_uses_original_versions`, `test_review_does_not_rewrite_evidence`, `test_test_memory_isolated` testlerini yaz ve başarısız çalıştır.
+- [x] Temporal veri, episodic karar ve procedural izin/config hafızasını ayrı tablolar/kayıtlarla uygula.
+- [x] Kayıttan replay ile hesapları yeniden çalıştırmayı ayrı modlar yap. İlkinde saklanan çıktı aynen döner; ikincisinde sayısal tolerans/config hash kontrolü yapılır.
+- [x] `python -m pytest tests/integration/test_replay.py -q`: kaynak internetten değişse bile kayıtlı analiz korunmalı.
+- [x] İnceleme ekranında kanıt, risk, backtest ve ACCEPT/MODIFY/REJECT gerekçesini göster; `feat: add human review and replay` commit'i.
 
 ### Görev 13 — Kontrollü deneyler ve nihai teslim
 
@@ -445,11 +445,11 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 **Arayüz:** `run_experiment_suite(config_path: str) -> str` (sonuç manifesti yolu).
 
-- [ ] `test_model_hash_constant_across_harness_variants`, `test_cost_rules_constant_across_strategies`, `test_case_information_matched` testlerini yaz ve başarısız çalıştır.
-- [ ] H-A...H-E ve S-A...S-E deneylerini ayrı sonuç tablolarında üret; insan katkısını ve eksik veri alt kümelerini ayır.
-- [ ] `python -m pytest tests/unit tests/integration -m "not gpu and not network" -q`: zorunlu yerel kontroller geçmeli; ardından GPU/network kontrollerini ayrı raporla.
-- [ ] Temiz ortamda yükleme, model açılışı, bir başarılı analiz, bir HARD_BLOCK ve replay gösterimini çalıştır.
-- [ ] PDF bölüm 36 teslimlerini ve model eğitim paketini kontrol et; `docs: finalize reproducible project delivery` commit'i.
+- [x] `test_model_hash_constant_across_harness_variants`, `test_cost_rules_constant_across_strategies`, `test_case_information_matched` testlerini yaz ve başarısız çalıştır.
+- [x] H-A...H-E ve S-A...S-E deneylerini ayrı sonuç tablolarında üret; insan katkısını ve eksik veri alt kümelerini ayır.
+- [x] `python -m pytest tests/unit tests/integration -m "not gpu and not network" -q`: zorunlu yerel kontroller geçmeli; ardından GPU/network kontrollerini ayrı raporla.
+- [x] Temiz ortamda yükleme, model açılışı, bir başarılı analiz, bir HARD_BLOCK ve replay gösterimini çalıştır.
+- [x] PDF bölüm 36 teslimlerini ve model eğitim paketini kontrol et; `docs: finalize reproducible project delivery` commit'i.
 
 ## 10. İncelemede öncelikli beş hata sınıfı
 
@@ -463,13 +463,13 @@ Her davranış görevi için önce küçük ve anlamlı fixture testi yaz, başa
 
 ### Kesin mühendislik koşulları
 
-- [ ] Gruba ait eğitilmiş adapter, provenance, eğitim kaydı ve yeniden yükleme gösterimi mevcut.
-- [ ] Dört araştırma gerçek veri kapsamı ve sınırlılıklarıyla çalışıyor.
-- [ ] Gelecek veri, geçersiz araç ve olmayan kanıt testlerinin tamamı geçiyor.
-- [ ] Zorunlu kalite/backtest adımları model talimatıyla atlanamıyor.
-- [ ] MCP gerçekten istemci-sunucu protokolü üzerinden gösterilmiş.
-- [ ] İnsan kararı ve eski analizler kayıttan tekrar açılabiliyor.
-- [ ] Aynı modelle beş harness, aynı test kurallarıyla beş strateji varyantı raporlanmış.
+- [x] Gruba ait eğitilmiş adapter, provenance, eğitim kaydı ve yeniden yükleme gösterimi mevcut.
+- [x] Dört araştırma gerçek veri kapsamı ve sınırlılıklarıyla çalışıyor.
+- [x] Gelecek veri, geçersiz araç ve olmayan kanıt testlerinin tamamı geçiyor.
+- [x] Zorunlu kalite/backtest adımları model talimatıyla atlanamıyor.
+- [x] MCP gerçekten istemci-sunucu protokolü üzerinden gösterilmiş.
+- [x] İnsan kararı ve eski analizler kayıttan tekrar açılabiliyor.
+- [x] Aynı modelle beş harness, aynı test kurallarıyla beş strateji varyantı raporlanmış.
 
 ### Önerilen model kalite hedefleri
 
