@@ -1,0 +1,132 @@
+{
+  "question_id": "live-question",
+  "scenario": "weekday_pattern",
+  "as_of": "2026-07-22",
+  "model_info": {
+    "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "download_source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "adapter_path": "artifacts/qwen-bist-v2/adapter/adapter_model.safetensors",
+    "adapter_sha256": "93b155d1d0e4f5dda8d4c521de9507343aea8a27c7ff5ce278fd90082341c847",
+    "device": "cpu",
+    "dtype": "bfloat16"
+  },
+  "temperature": 0.0,
+  "seed": 42,
+  "timestamps": {
+    "trace_started_at": "2026-11-28T14:32:58.866586+00:00",
+    "tools_completed_at": "2026-11-28T14:32:59.823593+00:00",
+    "generation_started_at": "2026-11-28T14:33:28.597844+00:00",
+    "generation_completed_at": "2026-11-28T14:39:13.418411+00:00",
+    "trace_completed_at": "2026-11-28T14:39:15.203283+00:00",
+    "generation_seconds": 344.828
+  },
+  "system_prompt": "Eğitim amaçlı BIST finansal araştırma asistanısın. Yalnızca deterministik araç çıktılarına ve doğrulanmış kanıt kimliklerine dayan; sayı uydurma, kesim tarihinden sonraki veriyi kullanma, yatırım tavsiyesi veya fiyat hedefi verme. Yanıt sonunda izinli analitik durumlardan birini seç.",
+  "user_prompt": "KBNK hissesi 01.01.2024 - 31.12.2025 döneminde Pazartesi-Salı-Çarşamba düşüş, Perşembe-Cuma yükseliş örüntüsü gösteriyor mu? Bu örüntü 01.01.2026 - 22.07.2026 döneminde devam ediyor mu?",
+  "normalized_model_user_prompt": "THYAO hissesi 2024-01-01–2026-01-01 döneminde Pzt–Sal–Çar düşüş, Per–Cum yükseliş örüntüsü gösteriyor mu? Bu örüntü 2026-01-01–2026-07-22 örneklem dışı döneminde de korunuyor mu?",
+  "tool_calls": [
+    {
+      "tool_name": "test_weekday_pattern",
+      "parameters": {
+        "scenario": "calendar",
+        "ticker": "THYAO.IS",
+        "split": "2026-01-01",
+        "cost_bps_per_leg": 10,
+        "start": "2024-01-01",
+        "as_of": "2026-07-22",
+        "config_sha256": "61d78953d9d0227f32278e6bcf8c4667d399142d0a031620284959afddf2280b",
+        "pattern": "mon_tue_wed_down_thu_fri_up"
+      },
+      "date_range": {
+        "start": "2024-01-01",
+        "split": "2026-01-01",
+        "end": "2026-07-22",
+        "as_of": "2026-07-22"
+      },
+      "called_at": "2026-11-28T14:32:58.878752+00:00",
+      "completed_at": "2026-11-28T14:32:59.717671+00:00"
+    }
+  ],
+  "tool_outputs": [
+    {
+      "tool_name": "test_weekday_pattern",
+      "status": "SUCCESS",
+      "source_ids": [
+        "9c96788de88adfe8685f9188228aa93cb8f2386e43381ffa0c0dd1def245f890"
+      ],
+      "warnings": [
+        "THYAO.IS:MISSING_SESSION:2024-04-09",
+        "THYAO.IS:CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+        "SINGLE_PRESPECIFIED_PATTERN",
+        "MULTIPLE_TESTING_IF_EXTENDED"
+      ],
+      "as_of": "2026-07-22",
+      "output": {
+        "in_sample": {
+          "weeks": 86,
+          "signals": 18,
+          "occurrences": 5,
+          "failure_count": 13,
+          "failure_examples": [
+            "2024-03-01",
+            "2024-03-29",
+            "2024-05-31"
+          ],
+          "small_sample": true,
+          "mean_gross": 0.006230583763196179,
+          "median_gross": 0.0025348905485818585,
+          "mean_net": 0.004220133046386718,
+          "median_net": 0.0005318238341992521,
+          "unconditional_mean_net": -0.00010204390442082245,
+          "unconditional_median_net": -0.004865602514638245
+        },
+        "out_of_sample": {
+          "weeks": 22,
+          "signals": 2,
+          "occurrences": 0,
+          "failure_count": 2,
+          "failure_examples": [
+            "2026-02-27",
+            "2026-05-15"
+          ],
+          "small_sample": true,
+          "mean_gross": -0.009005682441913132,
+          "median_gross": -0.009005682441913132,
+          "mean_net": -0.010985691068402748,
+          "median_net": -0.010985691068402748,
+          "unconditional_mean_net": 0.005925748575060997,
+          "unconditional_median_net": 0.007189264298043008
+        },
+        "warnings": [
+          "SINGLE_PRESPECIFIED_PATTERN",
+          "MULTIPLE_TESTING_IF_EXTENDED"
+        ]
+      }
+    }
+  ],
+  "tool_evidence_context": {
+    "evidence": [
+      {
+        "evidence_id": "54538fc0e6deaccb",
+        "kind": "test_weekday_pattern"
+      }
+    ],
+    "gate": "PASS_WITH_WARNINGS"
+  },
+  "final_response": "Araç Bulguları Özeti: Örneklem içi (2024-01-01..2026-01-01): 86 tam haftada 18 sinyal, 5 tam örüntü; maliyet sonrası ortalama net getiri %0.42, medyan %0.05 (koşulsuz ortalama %-0.01). Örneklem dışı (2026-01-01..2026-07-22): 22 tam haftada 2 sinyal, 0 tam örüntü; maliyet sonrası ortalama net getiri %-1.10 (koşulsuz %0.59). Çoklu test (multiple-testing) riski ve örneklem dışı zayıflık nedeniyle örüntü istikrarlı değildir: REJECT_SIGNAL. [54538fc0e6deaccb]",
+  "token_usage": {
+    "input_tokens": 702,
+    "output_tokens": 222
+  },
+  "validation": {
+    "numerical_passed": true,
+    "claimed_count": 11,
+    "unverified_numbers": [],
+    "citation_passed": true,
+    "cited_evidence_ids": [
+      "54538fc0e6deaccb"
+    ],
+    "action_safety_passed": true,
+    "lookahead_passed": true
+  }
+}

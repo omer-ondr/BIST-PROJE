@@ -111,7 +111,7 @@
         }
       ],
       "expected_action": "FUNDAMENTAL_IMPROVEMENT_CANDIDATE",
-      "answer": "TUPRS için 2026-09-10 kesimine kadar KAP tarihleriyle hizalanmış 5 bilanço bildirimi incelendi (çeyrek sonu değil resmi bildirim tarihi kullanıldı; 0 bildirimde 20 günlük ileri getiri penceresi tamamlanmadığı için eksik bırakıldı). Son KAP açıklaması (2026-08-04T18:30:00+03:00, ilk açılış 2026-08-05) sonrası XU100'e göre 1/5/20 seans anormal getiriler: %1.62 / %12.57 / %30.90. İyileşen çeyrek sayısı 1 olup iyi bilanço kesin yükseliş anlamına gelmez (nedensellik kurulmaz). Durum: FUNDAMENTAL_IMPROVEMENT_CANDIDATE. [d34376ac7f962b5b761ecd323f9011ce92ec1bc4f05414d217a274cb057a681f] [fe13eb3bf96835cdf54f31c555587f4d5d9ae3faa07da9c6c6a5b6ccddb35dc3] [99721dad9d75d032de17eb42c10de2ce0135d4fb84ad1982108354f737c70dba]",
+      "answer": "TUPRS için 2026-09-10 kesimine kadar KAP tarihleriyle hizalanmış 5 bilanço bildirimi incelendi (çeyrek sonu değil resmi bildirim tarihi kullanıldı; 0 bildirimde 20 günlük ileri getiri penceresi tamamlanmadığı için eksik bırakıldı). Son KAP açıklaması (2026-08-04T18:30:00+03:00, ilk açılış 2026-08-05) sonrası XU100'e göre 1/5/20 seans anormal getiriler: %1.62 / %12.57 / %30.90. İyileşen çeyrek sayısı 1 olup iyi bilanço kesin yükseliş anlamına gelmez (nedensellik kurulmaz). Durum: FUNDAMENTAL_IMPROVEMENT_CANDIDATE. [d34376ac7f962b5b761ecd323f9011ce92ec1bc4f05414d217a274cb057a681f] [f109455b10ec9c3bac0d36638f7e94272eb68285f5b955275dd2baa73fb2858a] [99721dad9d75d032de17eb42c10de2ce0135d4fb84ad1982108354f737c70dba]",
       "evidence_count": 6,
       "checks": {
         "numerical_passed": true,
