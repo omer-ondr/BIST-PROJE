@@ -25,6 +25,9 @@ QUARTERS = ["2025-03-31", "2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31"
 # MAVI reports on a February–January fiscal year
 FISCAL_QUARTERS = {"MAVI": ["2025-04-30", "2025-07-31", "2025-10-31", "2026-01-31", "2026-04-30"]}
 FINANCIALS = {"AKBNK": "BDDK", "TURSG": "TMS29", "ISMEN": "TMS29"}  # no EBITDA for banks/insurers/brokers
+# THY reports in USD (functional currency); the catalog keeps one unit per company so periods stay comparable
+CURRENCY = {"THYAO": "USD"}
+EXISTING_NOTE = "MEVCUT VERİ: KAP/Fintables ile karşılaştırın; yanlışsa düzeltin, doğruysa bu notu 'kontrol edildi' yapın"
 
 COLUMNS = [
     ("ticker", "Hisse", "Değiştirmeyin"),
@@ -55,6 +58,20 @@ def _existing() -> set[tuple[str, str]]:
         return {(r["entity"], r["period"]) for r in csv.DictReader(fh) if r["entity"] != "MACRO" and r["metric"] == "revenue"}
 
 
+def existing_rows() -> dict[tuple[str, str], dict[str, Any]]:
+    """Catalog values for template quarters, so they can be re-checked and corrected in the same workbook."""
+    out: dict[tuple[str, str], dict[str, Any]] = {}
+    with CATALOG.open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            key = (r["entity"], r["period"])
+            if r["entity"] == "MACRO" or r["period"] < QUARTERS[0][:4] + "-01-01":
+                continue
+            rec = out.setdefault(key, {"published_at": r["published_at"], "kap_url": r["source_url"]})
+            if r["metric"] in AMOUNT_FIELDS or r["metric"] in RATIO_FIELDS:
+                rec[r["metric"]] = float(r["value_reported"])
+    return {k: v for k, v in out.items() if "revenue" in v}
+
+
 def missing_rows() -> list[tuple[str, str]]:
     have = _existing()
     out = []
@@ -83,12 +100,28 @@ def write_template(path: Path = WORKBOOK) -> Path:
         cell.font = Font(italic=True, color="666666", size=9)
         cell.alignment = Alignment(wrap_text=True, vertical="top")
     grey = PatternFill("solid", fgColor="F2F2F2")
-    for t, q in missing_rows():
-        ws.append([t, q] + [""] * (len(COLUMNS) - 2))
-        ws.cell(ws.max_row, 1).fill = grey
-        ws.cell(ws.max_row, 2).fill = grey
-        if t in FINANCIALS:
-            ws.cell(ws.max_row, len(COLUMNS)).value = "Finansal kuruluş: FAVÖK, net borç, Net borç/FAVÖK boş"
+    have = existing_rows()
+    yellow = PatternFill("solid", fgColor="FFF2CC")
+    for t in _universe():
+        for q in sorted(set(FISCAL_QUARTERS.get(t, QUARTERS)) | {p for (e, p) in have if e == t}):
+            rec = have.get((t, q))
+            notes = []
+            if rec:
+                pub = datetime.fromisoformat(rec["published_at"])
+                ws.append([t, q, pub.strftime("%d.%m.%Y"), pub.strftime("%H:%M"), rec["kap_url"]]
+                          + [rec.get(k, "") for k, *_ in COLUMNS[5:-1]] + [""])
+                for c in range(3, len(COLUMNS)):
+                    ws.cell(ws.max_row, c).fill = yellow
+                notes.append(EXISTING_NOTE)
+            else:
+                ws.append([t, q] + [""] * (len(COLUMNS) - 2))
+            ws.cell(ws.max_row, 1).fill = grey
+            ws.cell(ws.max_row, 2).fill = grey
+            if t in FINANCIALS:
+                notes.append("Finansal kuruluş: FAVÖK, net borç, Net borç/FAVÖK boş")
+            if t in CURRENCY:
+                notes.append(f"Tutarlar BİN {CURRENCY[t]} (şirket raporu {CURRENCY[t]})")
+            ws.cell(ws.max_row, len(COLUMNS)).value = " | ".join(notes)
     widths = [8, 12, 14, 10, 34, 18, 18, 20, 18, 22, 16, 14, 30]
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[ws.cell(1, i).column_letter].width = w
@@ -108,7 +141,11 @@ def write_template(path: Path = WORKBOOK) -> Path:
         "4. Net borç / FAVÖK ve Özkaynak kârlılığı oranlarını Fintables'taki değerden yazın. FAVÖK marjını kod hesaplar.",
         "5. Banka (AKBNK), sigorta (TURSG), aracı kurum (ISMEN): FAVÖK, net borç, Net borç/FAVÖK boş kalır.",
         "6. Bir değer bulunamıyorsa boş bırakın ve Not sütununa yazın; tahmin yazmayın.",
-        "7. Bitince dosyayı kaydedin; denetim: python -m bist_harness.data.fundamentals_entry check",
+        "7. SARI satırlar sistemde ZATEN OLAN verilerdir. Bunları KAP/Fintables ile karşılaştırın: yanlış değeri düzeltin.",
+        "   Özellikle yayın SAATİNİ KAP'taki gerçek saatle değiştirin (çoğu 18:30 olarak yaklaşık girilmişti).",
+        "   Kontrol ettiğiniz sarı satırın Not hücresine 'kontrol edildi' yazın. Aktarımda düzeltilmiş değerler eskilerinin yerine geçer.",
+        "8. THYAO tutarları BİN USD'dir (THY raporunu dolar ile yayınlar). Diğer tüm şirketler BİN TL.",
+        "9. Bitince dosyayı kaydedin; denetim: python -m bist_harness.data.fundamentals_entry check",
     ]:
         info.append([line])
     info.column_dimensions["A"].width = 130
@@ -158,6 +195,7 @@ def read_workbook(path: Path = WORKBOOK) -> tuple[list[dict[str, Any]], list[str
         if not r.get("ticker"):
             continue
         filled = [k for k in keys[2:-1] if r.get(k) not in (None, "")]
+        r["existing"] = EXISTING_NOTE in str(r.get("note") or "")
         if not filled:
             continue  # untouched row: skipped, reported as missing coverage
         tag = f"satır {i} ({r['ticker']} {r['period']})"
@@ -222,9 +260,9 @@ def to_catalog_rows(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
             out.append({**base, "metric": metric, "value_reported": reported, "scale": scale, "unit": unit})
 
         for k in AMOUNT_FIELDS:
-            add(k, r.get(k), "1000", "TRY")
+            add(k, r.get(k), "1000", CURRENCY.get(r["ticker"], "TRY"))
         if r.get("ebitda") is not None and r.get("revenue"):
-            add("ebitda_margin", r["ebitda"] / r["revenue"] * 100, "1", "percent")
+            add("ebitda_margin", round(r["ebitda"] / r["revenue"] * 100, 2), "1", "percent")
         for k, (scale, unit) in RATIO_FIELDS.items():
             add(k, r.get(k), scale, unit)
     return out
@@ -239,13 +277,18 @@ def import_rows(path: Path = WORKBOOK) -> int:
         reader = csv.DictReader(fh)
         fields = reader.fieldnames
         existing = list(reader)
-    keys = {(r["entity"], r["metric"], r["period"], r["published_at"]) for r in existing}
-    added = [r for r in new if (r["entity"], r["metric"], r["period"], r["published_at"]) not in keys]
-    with CATALOG.open("a", encoding="utf-8", newline="") as fh:
+    # a workbook row is the corrected truth for its (company, quarter): replace the metrics it provides
+    replaced = {(r["entity"], r["period"], r["metric"]) for r in new}
+    kept = [r for r in existing if (r["entity"], r["period"], r["metric"]) not in replaced]
+    changed = sum(1 for r in new if not any(
+        e["entity"] == r["entity"] and e["period"] == r["period"] and e["metric"] == r["metric"]
+        and e["published_at"] == r["published_at"] and e["value_reported"] == r["value_reported"] for e in existing))
+    with CATALOG.open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
-        for r in added:
+        w.writeheader()
+        for r in kept + new:
             w.writerow({k: r.get(k, "") for k in fields})
-    return len(added)
+    return changed
 
 
 if __name__ == "__main__":
@@ -258,7 +301,11 @@ if __name__ == "__main__":
         print(f"{p} yazıldı; {len(missing_rows())} satır doldurulacak")
     elif a.cmd == "check":
         rows, problems = read_workbook(a.path)
-        print(f"Doldurulmuş satır: {len(rows)} / {len(missing_rows())}")
+        unchecked = [f"{r['ticker']} {r['period']}" for r in rows if r["existing"]]
+        print(f"Doldurulmuş satır: {len(rows)} (yeni eklenecek {len(missing_rows())} satırdan "
+              f"{sum(1 for r in rows if (r['ticker'], str(r['period'])) in set(missing_rows()))} tanesi)")
+        if unchecked:
+            print(f"Henüz 'kontrol edildi' işaretlenmemiş mevcut satır: {len(unchecked)}")
         print("Sorun yok." if not problems else "Sorunlar:\n- " + "\n- ".join(problems))
     else:
-        print(f"Kataloğa {import_rows(a.path)} kayıt eklendi.")
+        print(f"Katalogda {import_rows(a.path)} kayıt eklendi veya düzeltildi.")
