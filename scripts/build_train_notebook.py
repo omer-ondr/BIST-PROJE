@@ -77,7 +77,14 @@ print("Veri dosyalarının SHA-256 özetleri doğrulandı.")
         code("""
 py = sys.executable
 def run(*args):
-    subprocess.run([py, *args], check=True)
+    # stream the child's output into the cell so errors are visible
+    proc = subprocess.Popen([py, *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    tail = []
+    for line in proc.stdout:
+        print(line, end="")
+        tail = (tail + [line])[-60:]
+    if proc.wait():
+        raise RuntimeError("Komut başarısız oldu; hatanın ayrıntısı yukarıdaki çıktıda:\\n" + "".join(tail[-25:]))
 run("-m", "pip", "install", "-q", "-U", "transformers>=4.55,<5", "peft>=0.15.0",
     "accelerate>=1.4.0", "bitsandbytes>=0.45.0", "PyYAML>=6.0", "pytest>=8.0", "jinja2>=3.1")
 run("-c", "import torch,bitsandbytes,transformers,peft; assert torch.cuda.is_available(), 'CUDA unavailable'; print(torch.cuda.get_device_name(), transformers.__version__)")
