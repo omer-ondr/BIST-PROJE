@@ -808,6 +808,16 @@ def build(output: Path, *, seed: int = 7, limit: int | None = None, workers: int
             if (k + 1) % 25 == 0:
                 print(f"[sft-v3] {k + 1}/{count} built, dropped={len(dropped)}", flush=True)
     records.sort(key=lambda r: r["case_index"])
+    # identical question texts (template collisions) are kept once, so no question can sit in two splits
+    seen_q: set[str] = set()
+    unique = []
+    for r in records:
+        if r["question"] in seen_q:
+            dropped.append({"dropped": True, "family": r["family"], "question": r["question"], "error": "DUPLICATE_QUESTION"})
+            continue
+        seen_q.add(r["question"])
+        unique.append(r)
+    records = unique
     train_like = [r for r in records if r["split"] == "train"]
     test = [r for r in records if r["split"] == "test"]
     rng.shuffle(train_like)

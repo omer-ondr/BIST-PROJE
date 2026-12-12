@@ -3,13 +3,13 @@ revision: cdbee75f17c01a7cc42f958dc650907174af0554
 data_dir: data/sft/bist-v3
 output: artifacts/qwen-bist-v3
 hashes:
-  train: f00fb048c583b42f7b8ff0e7ae31eb7dc7c575fdb2ab37bb60d3341441fc9bdb
-  validation: 784737a061963fbc162c86ffa7eb32af3833ffd0af3fe349bd00ed2acdd043fe
+  train: e96137cfe74212563e829706bb71dd47508eae9171ad812627846f5490988298
+  validation: a3b1e3161ce1ade5f4c59d5c0000a60fb9d7c5b1413dd9d80c767f41318c8e90
 max_length: 12288
 epochs: 2
 accumulation: 8
 evals_per_epoch: 3
-eval_examples: 36
+eval_examples: 32
 warmup_ratio: 0.05
 rank: 16
 alpha: 32
