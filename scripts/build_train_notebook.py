@@ -95,17 +95,19 @@ os.environ["BIST_PILOT_OUTPUT"] = str(out)
         writefile("bist_harness/llm/inference.py", ROOT / "src/bist_harness/llm/inference.py"),
         writefile("tests/integration/test_model_reload.py", ROOT / "tests/integration/test_model_reload.py"),
         writefile("configs/train.yaml", yaml.safe_dump(colab_cfg, sort_keys=False, allow_unicode=True)),
-        md("## Pilot (3 adım)\nBellek ve adım süresini ölçer; tam eğitimi etkilemez (ayrı klasöre yazar)."),
+        md("## Pilot (2 adım, en uzun örneklerle)\nEn uzun örneklerle bellek tepe noktasını ve hızı ölçer; tam eğitimi etkilemez (ayrı klasöre yazar)."),
         code("""
 import yaml, time
 pilot = yaml.safe_load(Path("configs/train.yaml").read_text())
-pilot.update(max_steps=3, output="/content/pilot-run", evals_per_epoch=1, eval_examples=4)
+pilot.update(max_steps=2, pilot=True, output="/content/pilot-run", evals_per_epoch=1, eval_examples=2)
 Path("configs/pilot.yaml").write_text(yaml.safe_dump(pilot, sort_keys=False))
 t = time.time()
 run("-m", "bist_harness.llm.train", "configs/pilot.yaml")
 rep = json.loads(Path("/content/pilot-run/training.json").read_text())
-print({k: rep[k] for k in ["steps", "peak_vram_gib", "seconds", "token_counts"]})
-print("Tahmini tam eğitim süresi (dk):", round(rep["seconds"] / 3 * rep["steps_per_epoch"] * pilot["epochs"] / 60))
+print({k: rep[k] for k in ["steps", "peak_vram_gib", "train_runtime_seconds", "pilot_train_tokens"]})
+sec_per_token = rep["train_runtime_seconds"] / rep["pilot_train_tokens"]
+print("Tepe bellek (GiB, en uzun örneklerle):", round(rep["peak_vram_gib"], 2))
+print("Kaba tahmini tam eğitim süresi (dk, iyimser değil):", round(sec_per_token * rep["full_train_tokens"] * pilot["epochs"] / 60))
 """),
         md("## Tam eğitim\nKesinti olursa bu hücreyi yeniden çalıştırın: son kontrol noktasından devam eder."),
         code("""

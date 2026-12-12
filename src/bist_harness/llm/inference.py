@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .train import load_base
+from .train import load_base, use_memory_efficient_attention
 
 _RUNTIME_MODEL_CACHE: dict[str, tuple[Any, Any, dict[str, Any]]] = {}
 _FALLBACK_PYTHON = Path("data/train-check/Scripts/python.exe")
@@ -80,6 +80,7 @@ def load_runtime_model(model_config: dict, *, use_adapter: bool = True) -> tuple
 
     if not torch.cuda.is_available():
         torch.set_num_threads(os.cpu_count() or 8)
+    use_memory_efficient_attention()
 
     out = Path(model_config["output"]).resolve()
     actual_sha = None

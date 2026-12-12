@@ -18,6 +18,29 @@ import yaml
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 
+def use_memory_efficient_attention() -> None:
+    """Keep attention memory linear in sequence length on GPUs without FlashAttention (T4, GTX 16xx: sm75).
+
+    With no attention mask transformers asks SDPA for native GQA (``enable_gqa=True``); on sm75 only the math
+    backend implements that, and it materialises the full heads x L x L score matrix (10+ GiB at 9k tokens).
+    Expanding the key/value heads first lets SDPA pick the memory-efficient kernel instead."""
+    import transformers.integrations.sdpa_attention as sdpa
+
+    sdpa.use_gqa_in_sdpa = lambda attention_mask, key: False
+
+
+def no_math_attention():
+    """Context in which SDPA may not fall back to the quadratic-memory math kernel (fails loudly instead of OOM)."""
+    import torch
+    from contextlib import nullcontext
+
+    if not torch.cuda.is_available():
+        return nullcontext()
+    from torch.nn.attention import SDPBackend, sdpa_kernel
+
+    return sdpa_kernel([SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION])
+
+
 def _clean(messages):
     return [{k: v for k, v in m.items() if k != "train"} for m in messages]
 
@@ -107,7 +130,9 @@ def target_loss(model, inputs):
     labels = inputs["labels"]
     shifted = labels[:, 1:]
     keep = (shifted[0] != -100).nonzero().squeeze(-1)
-    out = model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"], logits_to_keep=keep)
+    with no_math_attention():
+        # batch size 1 without padding: no mask, so attention runs as a causal SDPA kernel
+        out = model(input_ids=inputs["input_ids"], logits_to_keep=keep)
     logits = out.logits[0].float()
     return F.cross_entropy(logits, shifted[0, keep])
 
@@ -125,9 +150,19 @@ def train_adapter(config_path: str) -> str:
 
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
     set_seed(cfg["seed"])
-    tokenizer = AutoTokenizer.from_pretrained(cfg["model"], revision=cfg["revision"])
+    use_memory_efficient_attention()
+    tokenizer = AutoTokenizer.from_pretrained(cfg.get("model_path", cfg["model"]),
+                                              revision=None if cfg.get("model_path") else cfg["revision"])
     rows = prepare(cfg, tokenizer)
     eval_rows = rows["validation"][: cfg.get("eval_examples", 40)]
+    pilot_tokens = None
+    full_train_tokens = sum(len(r["input_ids"]) for r in rows["train"])
+    if cfg.get("pilot"):
+        # pilot: the longest sequences, so the measured peak memory is the worst case of the full run
+        n_train = cfg["max_steps"] * cfg["accumulation"]
+        rows["train"] = sorted(rows["train"], key=lambda r: -len(r["input_ids"]))[:n_train]
+        eval_rows = sorted(rows["validation"], key=lambda r: -len(r["input_ids"]))[: cfg.get("eval_examples", 2)]
+        pilot_tokens = sum(len(r["input_ids"]) for r in rows["train"])
     out = Path(cfg["output"])
     out.mkdir(parents=True, exist_ok=True)
     config_copy = out / "run_config.json"
@@ -183,7 +218,9 @@ def train_adapter(config_path: str) -> str:
         history=history, adapter_parameter=name, max_abs_change=delta, gpu=torch.cuda.get_device_name() if cuda else "cpu",
         peak_vram_gib=torch.cuda.max_memory_allocated() / 2**30 if cuda else None, seconds=time.monotonic() - start,
         versions={p: version(p) for p in ("torch", "transformers", "peft", "bitsandbytes", "accelerate")},
-        adapter_sha256=hashlib.sha256((dest / "adapter_model.safetensors").read_bytes()).hexdigest())
+        adapter_sha256=hashlib.sha256((dest / "adapter_model.safetensors").read_bytes()).hexdigest(),
+        pilot_train_tokens=pilot_tokens, full_train_tokens=full_train_tokens,
+        train_runtime_seconds=next((h["train_runtime"] for h in history if "train_runtime" in h), None))
     summary["token_counts"] = {
         split: dict(examples=len(records), max_length=max(len(r["labels"]) for r in records),
                     assistant_tokens=sum(sum(v != -100 for v in r["labels"]) for r in records))
