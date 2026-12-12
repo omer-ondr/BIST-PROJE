@@ -113,6 +113,8 @@ def run_research(scenario, request):
                 frames = {ticker:prices(ticker)}
                 for benchmark in benchmarks:
                     try:
+                        if benchmark == "PEER_BASKET":
+                            raise ValueError("PEER_BASKET: sector index not mapped; using equal-weight peer basket")
                         frames[benchmark] = prices(benchmark, True)
                     except ValueError as exc:
                         warnings.append(str(exc))

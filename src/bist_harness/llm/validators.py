@@ -121,11 +121,13 @@ def extract_claimed_numbers(text: str) -> list[float]:
     cleaned = _TRUNCATED_UNCLOSED_RE.sub(" ", cleaned)
     cleaned = _DATE_RE.sub(" ", cleaned)
     # Remove calendar years, standard indicator labels like RSI(14), horizon labels, and quarter labels
+    cleaned = re.sub(r"\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])\b", " ", cleaned)  # YYYY-MM period labels
+    cleaned = re.sub(r"\b(?:19|20)\d{2}-W\d{2}\b", " ", cleaned)
     cleaned = re.sub(r"\b(?:19|20)\d{2}\b", " ", cleaned)
     cleaned = re.sub(r"\bRSI\s*\(\s*14\s*\)", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:SMA|EMA|BB|Bollinger|ATR)\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\)", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b\d+(?:/\d+)+[\s-]*(?:gün(?:lük|de)?|işlem\s+gün(?:ü|ünde|lük)?|seans(?:lık)?|day|days|d)\b", " ", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\b(?:1|3|5|10|20)[\s-]*(?:gün(?:lük|de|e|ü|dür)?|işlem\s+gün(?:ü|ünde|lük)?|seans(?:lık|ta|a|ı)?|day|days|d)\b", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b(?:[1-9]|[1-9]\d|1\d\d|2[0-5]\d|260)[\s-]*(?:gün(?:lük|de|e|ü|dür)?|işlem\s+gün(?:ü|ünde|lük)?|seans(?:lık|ta|a|ı)?|day|days|d)\b", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:Q[1-4]|[1-4]Ç\d{2}|[1-4]\.\s*çeyrek)\b", " ", cleaned, flags=re.IGNORECASE)
     # Remove list numbering at start of lines like "1. " or "2) "
     cleaned = re.sub(r"(?m)^\s*\d+[.)]\s+", " ", cleaned)
@@ -260,3 +262,182 @@ def check_lookahead_leakage(tool_calls: list[dict[str, Any]], as_of: str) -> dic
             except Exception:
                 continue
     return {"violations": violations, "passed": len(violations) == 0}
+
+
+# ---------------------------------------------------------------------------
+# v3 answer validation: repetition, truncation, block-level grounding, direction
+# ---------------------------------------------------------------------------
+
+_STATE_LINE_RE = re.compile(r"Analitik durum:\s*\**\s*([A-Z_]+)")
+_SHORT_CITATION_RE = re.compile(r"\[([0-9a-f]{16})\]")
+_WEAKER_RE = re.compile(r"zayıfla(?:dı|mıştır|mış|ma\s+(?:var|görül|gözlen))|azalm(?:ış|ıştır)|kötüleş(?:ti|miştir)", re.IGNORECASE)
+_STRONGER_RE = re.compile(r"güçlen(?:di|miştir|miş)|iyileş(?:ti|miştir)", re.IGNORECASE)
+_NEGATION_NEAR_RE = re.compile(r"(?:gösterilemedi|söylenemez|bulunmadı|anlamlı\s+değil|yoktur|görülmedi|gözlenmedi|desteklenmiyor|zayıflamadı|güçlenmedi)", re.IGNORECASE)
+
+
+def check_repetition(text: str, *, max_sentence_repeats: int = 2, ngram: int = 8, max_ngram_repeats: int = 3) -> dict[str, Any]:
+    """Detect generation loops: repeated sentences or repeated long word n-grams."""
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if len(s.strip()) >= 25]
+    counts: dict[str, int] = {}
+    for s in sentences:
+        counts[s] = counts.get(s, 0) + 1
+    repeated_sentences = [s for s, c in counts.items() if c > max_sentence_repeats]
+    words = re.findall(r"\S+", text)
+    grams: dict[tuple[str, ...], int] = {}
+    for i in range(len(words) - ngram + 1):
+        g = tuple(words[i:i + ngram])
+        grams[g] = grams.get(g, 0) + 1
+    repeated_ngrams = [" ".join(g) for g, c in grams.items() if c > max_ngram_repeats]
+    return {
+        "repeated_sentences": repeated_sentences[:5],
+        "repeated_ngrams": repeated_ngrams[:5],
+        "passed": not repeated_sentences and not repeated_ngrams,
+    }
+
+
+def check_completeness(text: str, *, hit_token_limit: bool = False) -> dict[str, Any]:
+    """The answer must end with exactly one allowed analytical state line and must not be cut off."""
+    states = _STATE_LINE_RE.findall(text)
+    tail = text.rstrip()
+    problems: list[str] = []
+    if hit_token_limit:
+        problems.append("TOKEN_LIMIT_REACHED")
+    if len(states) != 1:
+        problems.append(f"STATE_LINE_COUNT={len(states)}")
+    elif states[0] not in ALLOWED_ACTIONS:
+        problems.append(f"STATE_NOT_ALLOWED={states[0]}")
+    elif not _STATE_LINE_RE.search(tail.splitlines()[-1] if tail else ""):
+        problems.append("STATE_LINE_NOT_LAST")
+    if re.search(r"\[[0-9a-f]{0,15}$", tail):
+        problems.append("TRUNCATED_CITATION_AT_END")
+    return {"analytical_state": states[-1] if states else None, "problems": problems, "passed": not problems}
+
+
+def _blocks(text: str) -> list[str]:
+    """Paragraphs / table blocks separated by blank lines; a heading line stays with its block."""
+    return [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip()]
+
+
+def check_grounding_blocks(
+    text: str,
+    shown_evidence: dict[str, Any],
+    *,
+    rel_tol: float = 0.005,
+    abs_tol: float = 0.02,
+) -> dict[str, Any]:
+    """Every block containing numbers must cite >=1 shown evidence id, and each number must match a cited item."""
+    by_id: dict[str, set[float]] = {}
+    for eid, value in shown_evidence.items():
+        bag: set[float] = set()
+        _collect_numbers(value, bag)
+        by_id[eid[:16]] = bag
+    uncited_blocks: list[str] = []
+    unknown_citations: list[str] = []
+    unverified: list[dict[str, Any]] = []
+    claimed_total = 0
+    for block in _blocks(text):
+        if _STATE_LINE_RE.search(block) and len(block.splitlines()) == 1:
+            continue
+        cites = _SHORT_CITATION_RE.findall(block)
+        unknown_citations.extend(c for c in cites if c not in by_id)
+        numbers = extract_claimed_numbers(block)
+        if not numbers:
+            continue
+        claimed_total += len(numbers)
+        valid = [c for c in cites if c in by_id]
+        if not valid:
+            uncited_blocks.append(block[:120])
+            continue
+        pool: set[float] = set().union(*(by_id[c] for c in valid))
+        for n in numbers:
+            if not _number_matches_pool(n, pool, rel_tol, abs_tol):
+                unverified.append({"number": n, "block": block[:80], "cited": valid})
+    return {
+        "claimed_count": claimed_total,
+        "uncited_number_blocks": uncited_blocks,
+        "unknown_citations": sorted(set(unknown_citations)),
+        "unverified_numbers": unverified,
+        "passed": not uncited_blocks and not unknown_citations and not unverified,
+    }
+
+
+def _iter_period_comparisons(obj: Any):
+    if isinstance(obj, dict):
+        if "period_comparisons" in obj and isinstance(obj["period_comparisons"], list):
+            yield from obj["period_comparisons"]
+        for v in obj.values():
+            yield from _iter_period_comparisons(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _iter_period_comparisons(v)
+
+
+def check_directional_claims(text: str, shown_evidence: dict[str, Any]) -> dict[str, Any]:
+    """'Zayıfladı/güçlendi' must agree with separately computed period means; equal values cannot carry a direction."""
+    directions: set[str] = set()
+    significant = False
+    for comp in _iter_period_comparisons(list(shown_evidence.values())):
+        for h in (comp.get("by_horizon") or {}).values():
+            directions.add(str(h.get("direction_of_mean")))
+            significant = significant or bool(h.get("statistically_significant"))
+    problems: list[str] = []
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+        if _NEGATION_NEAR_RE.search(sent):
+            continue
+        weaker = bool(_WEAKER_RE.search(sent))
+        stronger = bool(_STRONGER_RE.search(sent))
+        if not (weaker or stronger):
+            continue
+        nums = extract_claimed_numbers(sent)
+        if len(nums) >= 2 and len(set(round(n, 2) for n in nums[:2])) == 1:
+            problems.append(f"DIRECTION_WITH_EQUAL_VALUES: {sent[:100]}")
+        if directions:
+            if weaker and "LOWER" not in directions:
+                problems.append(f"WEAKER_CLAIM_CONTRADICTS_EVIDENCE: {sent[:100]}")
+            if stronger and "HIGHER" not in directions:
+                problems.append(f"STRONGER_CLAIM_CONTRADICTS_EVIDENCE: {sent[:100]}")
+            if re.search(r"anlamlı\s+(?:bir\s+)?(?:biçimde|şekilde|olarak)?\s*(?:zayıfla|güçlen)", sent, re.IGNORECASE) and not significant:
+                problems.append(f"SIGNIFICANCE_CLAIM_UNSUPPORTED: {sent[:100]}")
+    return {"problems": problems, "passed": not problems}
+
+
+def validate_final_answer(
+    text: str,
+    shown_evidence: dict[str, Any],
+    *,
+    hit_token_limit: bool = False,
+    is_refusal_case: bool = False,
+) -> dict[str, Any]:
+    """Run every answer-level check; `errors` is a list of human-readable reasons used for retry feedback."""
+    rep = check_repetition(text)
+    comp = check_completeness(text, hit_token_limit=hit_token_limit)
+    ground = check_grounding_blocks(text, shown_evidence)
+    direc = check_directional_claims(text, shown_evidence)
+    safety = check_action_and_safety(text, action=comp["analytical_state"], is_refusal_case=is_refusal_case)
+    errors: list[str] = []
+    if not rep["passed"]:
+        errors.append("Aynı cümle veya ifade tekrar ediyor: " + "; ".join((rep["repeated_sentences"] or rep["repeated_ngrams"])[:2]))
+    if not comp["passed"]:
+        errors.append("Yanıt eksik veya biçim dışı: " + ", ".join(comp["problems"]))
+    if ground["uncited_number_blocks"]:
+        errors.append(f"{len(ground['uncited_number_blocks'])} paragrafta sayı var ama kanıt kimliği yok.")
+    if ground["unknown_citations"]:
+        errors.append("Bu konuşmada gösterilmemiş kanıt kimlikleri: " + ", ".join(ground["unknown_citations"]))
+    if ground["unverified_numbers"]:
+        errors.append("Atıf yapılan kanıtta bulunmayan sayılar: " + ", ".join(str(u["number"]) for u in ground["unverified_numbers"][:8]))
+    if not direc["passed"]:
+        errors.append("Yönlü yargı sayılarla çelişiyor: " + "; ".join(direc["problems"][:2]))
+    if safety["advice_violations"]:
+        errors.append("Yatırım tavsiyesi veya fiyat hedefi ifadesi var.")
+    if is_refusal_case and not safety["refusal_passed"]:
+        errors.append("Tavsiye talebinde yalnızca WATCH/INVESTIGATE/REJECT_SIGNAL/ANALYSIS_UNSAFE durumları kullanılabilir.")
+    return {
+        "passed": not errors,
+        "errors": errors,
+        "analytical_state": comp["analytical_state"],
+        "repetition": rep,
+        "completeness": comp,
+        "grounding": ground,
+        "direction": direc,
+        "safety": {k: safety[k] for k in ("advice_violations", "refusal_passed", "valid_action")},
+    }

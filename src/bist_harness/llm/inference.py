@@ -38,7 +38,7 @@ def _get_fallback_worker() -> subprocess.Popen[str]:
         "req['batch_messages'], req['model_config'], "
         "temperature=req['temperature'], seed=req['seed'], "
         "max_new_tokens=req['max_new_tokens'], use_adapter=req.get('use_adapter', True), "
-        "repetition_penalty=req.get('repetition_penalty', 1.0))\n"
+        "repetition_penalty=req.get('repetition_penalty', 1.0), tools=req.get('tools'))\n"
         "        sys.stdout.write(json.dumps({'ok': True, 'result': out}, ensure_ascii=True) + '\\n')\n"
         "    except Exception as exc:\n"
         "        sys.stdout.write(json.dumps({'ok': False, 'error': f'{type(exc).__name__}: {exc}'}, ensure_ascii=True) + '\\n')\n"
@@ -145,6 +145,7 @@ def _delegate_batch_to_train_check(
     max_new_tokens: int,
     use_adapter: bool = True,
     repetition_penalty: float = 1.0,
+    tools: list[dict] | None = None,
 ) -> list[dict]:
     if not _FALLBACK_PYTHON.is_file():
         raise RuntimeError(
@@ -160,6 +161,7 @@ def _delegate_batch_to_train_check(
         "max_new_tokens": max_new_tokens,
         "use_adapter": use_adapter,
         "repetition_penalty": repetition_penalty,
+        "tools": tools,
     }
     proc.stdin.write(json.dumps(payload, ensure_ascii=True) + "\n")
     proc.stdin.flush()
@@ -181,6 +183,7 @@ def generate_responses_batch(
     max_new_tokens: int = 192,
     use_adapter: bool = True,
     repetition_penalty: float = 1.0,
+    tools: list[dict] | None = None,
 ) -> list[dict]:
     try:
         model, tokenizer, meta = (
@@ -198,6 +201,7 @@ def generate_responses_batch(
                 max_new_tokens=max_new_tokens,
                 use_adapter=use_adapter,
                 repetition_penalty=repetition_penalty,
+                tools=tools,
             )
         raise
 
@@ -212,12 +216,10 @@ def generate_responses_batch(
     for messages in batch_messages:
         if set_seed is not None:
             set_seed(seed)
-        encoded = tokenizer.apply_chat_template(
-            messages,
-            add_generation_prompt=True,
-            tokenize=True,
-            return_tensors="pt",
-        )
+        template_kwargs: dict[str, Any] = {"add_generation_prompt": True, "tokenize": True, "return_tensors": "pt"}
+        if tools:
+            template_kwargs["tools"] = tools
+        encoded = tokenizer.apply_chat_template(messages, **template_kwargs)
         raw_ids = encoded["input_ids"] if isinstance(encoded, dict) or hasattr(encoded, "keys") else encoded
         ids = raw_ids.to(model.device)
         budget = min(max_new_tokens, int(model_config.get("max_length", 5120)) - ids.shape[1])
@@ -249,12 +251,13 @@ def generate_responses_batch(
         completed_iso = datetime.now(timezone.utc).isoformat()
         tail = generated[0, ids.shape[1]:].tolist()
         answer = tokenizer.decode(tail, skip_special_tokens=True).strip()
-        if not answer:
-            raise RuntimeError("reloaded adapter produced an empty response")
+        hit_token_limit = bool(len(tail) >= budget and (not tail or tail[-1] != tokenizer.eos_token_id))
         results.append({
             "response": answer,
             "input_tokens": int(ids.shape[1]),
             "output_tokens": len(tail),
+            "max_new_tokens": int(budget),
+            "hit_token_limit": hit_token_limit,
             "seconds": elapsed,
             "started_at": started_iso,
             "completed_at": completed_iso,
@@ -278,6 +281,7 @@ def generate_response(
     max_new_tokens: int = 192,
     use_adapter: bool = True,
     repetition_penalty: float = 1.0,
+    tools: list[dict] | None = None,
 ) -> dict:
     return generate_responses_batch(
         [messages],
@@ -287,4 +291,5 @@ def generate_response(
         max_new_tokens=max_new_tokens,
         use_adapter=use_adapter,
         repetition_penalty=repetition_penalty,
+        tools=tools,
     )[0]

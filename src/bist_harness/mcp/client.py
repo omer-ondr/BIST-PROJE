@@ -40,8 +40,12 @@ class StdioMCPTransport:
     """Real subprocess JSON-RPC 2.0 stdio transport to bist_harness.mcp.server."""
 
     def __init__(self, python_executable: str = sys.executable):
+        import os
+
+        env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         self._proc = subprocess.Popen(
             [python_executable, "-m", "bist_harness.mcp.server"],
+            env=env,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

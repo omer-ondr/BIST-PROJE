@@ -18,6 +18,8 @@ def calculate_fundamental_change(records, periods):
           and len(keys) == 1 and all(r["basis"] not in ("", "unknown") for r in rows))
     return ToolResult(tool_name="calculate_fundamental_change", arguments=args,
                       payload={"change": by_period[periods[1]]["value"] - by_period[periods[0]]["value"],
+                               "previous": by_period[periods[0]]["value"], "current": by_period[periods[1]]["value"],
+                               "previous_period": periods[0], "current_period": periods[1],
                                "unit": rows[0]["unit"], "metric": rows[0]["metric"]} if ok else {},
                       source_ids=sorted({r["source_url"] for r in rows}),
                       warnings=[] if ok else ["INCOMPARABLE_OR_MISSING"], status="SUCCESS" if ok else "ERROR")

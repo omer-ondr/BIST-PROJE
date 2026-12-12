@@ -1,4 +1,4 @@
-"""Deterministic MCP server exposing the 16 financial tools over stdio JSON-RPC 2.0."""
+"""Deterministic MCP server exposing the 17 financial tools over stdio JSON-RPC 2.0."""
 
 from __future__ import annotations
 
@@ -358,6 +358,44 @@ def _tool_compare_stock_returns(
     )
 
 
+_SECTOR_INDEX = {"TUPRS": "XKMYA.IS", "PETKM": "XKMYA.IS", "SASA": "XKMYA.IS", "GUBRF": "XKMYA.IS"}
+
+
+def _tool_analyze_disclosure_reaction(
+    ticker: str,
+    start: str,
+    as_of: str,
+    horizons: list[int] | None = None,
+) -> ToolResult:
+    """Post-disclosure (KAP publication time) returns and abnormal returns vs XU100 and a sector benchmark."""
+    from ..analytics.research import run_research
+
+    entity = ticker.upper().removesuffix(".IS")
+    symbol = f"{entity}.IS"
+    hz = sorted({int(h) for h in (horizons or [1, 5, 20]) if int(h) > 0})
+    sector_bench = _SECTOR_INDEX.get(entity, "PEER_BASKET")
+    res = run_research("fundamental", dict(ticker=symbol, start=start, as_of=as_of, benchmark="XU100.IS",
+                                           sector_benchmark=sector_bench, forward_sessions=hz))
+    payload = res.payload if isinstance(res.payload, dict) else {}
+    if res.status == "SUCCESS" and not payload.get("disclosures"):
+        return ToolResult(tool_name="analyze_disclosure_reaction",
+                          arguments={"ticker": entity, "start": start, "as_of": as_of, "horizons": hz},
+                          payload={"ticker": entity, "disclosures": 0,
+                                   "error": f"{entity} için {start}..{as_of} aralığında sistemde point-in-time finansal tablo kaydı yok."},
+                          source_ids=res.source_ids, warnings=list(res.warnings) + ["NO_AVAILABLE_RECORD"], status="ERROR")
+    if res.status == "SUCCESS":
+        payload = dict(payload, ticker=entity, benchmarks=["XU100.IS", sector_bench],
+                       method={
+                           "event_day": "KAP yayın zamanından sonraki ilk seans açılışı giriş fiyatıdır (bilanço dönem sonu değil).",
+                           "return": "h günlük getiri = giriş açılışından h. seans kapanışına; pencere kesim tarihini aşarsa None (eksik veri).",
+                           "abnormal": "Fazla getiri = hisse getirisi - karşılaştırma getirisi.",
+                           "improved_rule": "İyileşen çeyrek: FAVÖK marjı arttı VE Net Borç/FAVÖK azaldı.",
+                       })
+    return ToolResult(tool_name="analyze_disclosure_reaction",
+                      arguments={"ticker": entity, "start": start, "as_of": as_of, "horizons": hz},
+                      payload=payload, source_ids=res.source_ids, warnings=res.warnings, status=res.status)
+
+
 def _tool_calculate_fundamental_change(
     ticker: str,
     periods: list[str],
@@ -480,6 +518,7 @@ TOOL_HANDLERS = {
     "test_weekday_pattern": lambda **kw: _test_weekday_pattern(**kw),
     "get_fundamental_metrics": lambda **kw: _get_fund_metrics(**kw),
     "calculate_fundamental_change": _tool_calculate_fundamental_change,
+    "analyze_disclosure_reaction": _tool_analyze_disclosure_reaction,
     "get_macro_context": _tool_get_macro_context,
     "get_news_events": _tool_get_news_events,
     "get_speech_features": lambda **kw: _get_speech_features(**kw),
@@ -526,6 +565,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "start": {"type": "string"}, "end": {"type": "string"}, "as_of": {"type": "string"}}, "required": ["ticker", "start", "end", "as_of"], "additionalProperties": False}},
     {"name": "calculate_fundamental_change", "description": "Calculate comparable period-to-period fundamental metric changes.",
      "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "periods": {"type": "array", "items": {"type": "string"}}, "metric": {"type": "string"}, "as_of": {"type": "string"}, "start": {"type": "string"}}, "required": ["ticker", "periods"], "additionalProperties": False}},
+    {"name": "analyze_disclosure_reaction", "description": "For each publicly disclosed quarterly statement (KAP time), compute metric changes and 1/5/20-day post-disclosure returns and abnormal returns vs XU100 and sector; compare improving vs other quarters.",
+     "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "start": {"type": "string"}, "as_of": {"type": "string"}, "horizons": {"type": "array", "items": {"type": "integer"}}}, "required": ["ticker", "start", "as_of"], "additionalProperties": False}},
     {"name": "get_macro_context", "description": "Retrieve point-in-time TCMB FX, CBRT policy rate, TUİK CPI, Fed rates, and optional FX-stock relationship.",
      "inputSchema": {"type": "object", "properties": {"series_ids": {"type": "array", "items": {"type": "string"}}, "start": {"type": "string"}, "end": {"type": "string"}, "as_of": {"type": "string"}, "ticker": {"type": "string"}}, "required": ["series_ids", "start", "end", "as_of"], "additionalProperties": False}},
     {"name": "get_news_events", "description": "Retrieve timestamped KAP disclosures and approved financial news metadata.",

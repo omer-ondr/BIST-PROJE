@@ -29,6 +29,8 @@ SUPPORTED_TOOLS = {
     "run_backtest",
     "run_research",
     "analyze_fx_stock_relationship",
+    "compare_stock_returns",
+    "analyze_disclosure_reaction",
 }
 
 SNAPSHOT_TOOLS = {
@@ -43,6 +45,8 @@ SNAPSHOT_TOOLS = {
     "run_backtest",
     "run_research",
     "analyze_fx_stock_relationship",
+    "compare_stock_returns",
+    "analyze_disclosure_reaction",
 }
 
 

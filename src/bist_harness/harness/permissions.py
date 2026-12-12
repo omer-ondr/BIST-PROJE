@@ -12,7 +12,7 @@ TOOL_PERMISSIONS: dict[str, frozenset[str]] = {
     "CALCULATE_TECHNICALS": frozenset({"calculate_indicators", "find_support_resistance"}),
     "RUN_SECTOR_RELATIVE_ANALYSIS": frozenset({"rank_sector_relative_strength", "compare_stock_returns"}),
     "RUN_PATTERN_AND_REVERSAL_ANALYSIS": frozenset({"detect_reversal_events", "test_weekday_pattern"}),
-    "LOAD_FUNDAMENTALS": frozenset({"get_fundamental_metrics", "calculate_fundamental_change"}),
+    "LOAD_FUNDAMENTALS": frozenset({"get_fundamental_metrics", "calculate_fundamental_change", "analyze_disclosure_reaction"}),
     "LOAD_MACRO_CONTEXT": frozenset({"get_macro_context"}),
     "LOAD_NEWS_AND_SPEECH_CONTEXT": frozenset({"get_news_events", "get_speech_features"}),
     "BUILD_EVIDENCE": frozenset({"build_evidence_bundle"}),
