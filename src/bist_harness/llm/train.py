@@ -29,6 +29,14 @@ def use_memory_efficient_attention() -> None:
     sdpa.use_gqa_in_sdpa = lambda attention_mask, key: False
 
 
+def native_bf16() -> bool:
+    """bfloat16 only on GPUs that run it natively (Ampere, sm80+). On T4 / GTX 16xx (sm75) torch reports bf16 as
+    "supported" through emulation, but the memory-efficient attention kernel rejects it; use float16 there."""
+    import torch
+
+    return torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8
+
+
 def no_math_attention():
     """Context in which SDPA may not fall back to the quadratic-memory math kernel (fails loudly instead of OOM)."""
     import torch
@@ -107,7 +115,7 @@ def load_base(config, *, allow_cpu: bool = False):
         return AutoModelForCausalLM.from_pretrained(config.get("model_path", config["model"]),
                                                     revision=None if config.get("model_path") else config["revision"],
                                                     torch_dtype=torch.bfloat16, low_cpu_mem_usage=True)
-    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    dtype = torch.bfloat16 if native_bf16() else torch.float16
     quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=dtype)
     return AutoModelForCausalLM.from_pretrained(config.get("model_path", config["model"]),
@@ -179,7 +187,7 @@ def train_adapter(config_path: str) -> str:
     name, weight = next((n, p) for n, p in model.named_parameters() if ".lora_B." in n)
     initial = weight.detach().cpu().clone()
     cuda = torch.cuda.is_available()
-    bf16 = cuda and torch.cuda.is_bf16_supported()
+    bf16 = cuda and native_bf16()
     steps_per_epoch = math.ceil(len(rows["train"]) / cfg["accumulation"])
     eval_steps = max(1, steps_per_epoch // cfg.get("evals_per_epoch", 2))
     if cfg.get("max_steps", -1) > 0:

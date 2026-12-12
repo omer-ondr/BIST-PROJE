@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .train import load_base, use_memory_efficient_attention
+from .train import load_base, native_bf16, use_memory_efficient_attention
 
 _RUNTIME_MODEL_CACHE: dict[str, tuple[Any, Any, dict[str, Any]]] = {}
 _FALLBACK_PYTHON = Path("data/train-check/Scripts/python.exe")
@@ -107,7 +107,7 @@ def load_runtime_model(model_config: dict, *, use_adapter: bool = True) -> tuple
 
     if device_key == "cuda" and torch.cuda.get_device_properties(0).total_memory >= 12 * (2**30):
         from transformers import AutoModelForCausalLM
-        gpu_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        gpu_dtype = torch.bfloat16 if native_bf16() else torch.float16
         base = AutoModelForCausalLM.from_pretrained(
             model_config.get("model_path", model_config["model"]),
             revision=None if model_config.get("model_path") else model_config["revision"],
