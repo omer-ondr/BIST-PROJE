@@ -1,0 +1,141 @@
+"""Generate notebooks/05_kaggle_live_v3.ipynb (live questions, evaluation and experiments on a Kaggle GPU)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def md(t: str) -> dict:
+    return {"cell_type": "markdown", "metadata": {}, "source": t.strip().splitlines(keepends=True)}
+
+
+def code(t: str) -> dict:
+    return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": t.strip("\n").splitlines(keepends=True)}
+
+
+CELLS = [
+    md("""
+# BIST harness v3 — canlı soru, değerlendirme ve deneyler (Kaggle GPU)
+**Hazırlık (bir kez):** Settings → Accelerator **GPU T4 x2**, Internet **On**. *Add Input* ile `kaggle_v3_bundle.zip`
+veri setini (ve varsa Qwen3-4B-Instruct-2507 model veri setini) ekleyin.
+
+**Sunum günü:** 1–3. hücreleri sunumdan önce çalıştırın (model belleğe yüklenir ve ısınır). Canlı soruda yalnızca
+4. hücredeki `QUESTION` değerini değiştirip çalıştırın; cevap, analitik durum, kanıt kimlikleri, kapı sonucu ve iz
+dosyası yolu tek bir çıktı olarak basılır. 5. hücre insan incelemesini (HUMAN_REVIEW) kaydeder.
+"""),
+    code("""
+import hashlib, json, os, shutil, sys, zipfile
+from pathlib import Path
+
+inp = Path('/kaggle/input')
+work = Path('/kaggle/working/bist')
+if not (work / 'pyproject.toml').exists():
+    root = next((p.parent for p in inp.rglob('bundle_manifest.json')), None)
+    if root is None:
+        z = next(inp.rglob('kaggle_v3_bundle.zip'))
+        zipfile.ZipFile(z).extractall(work)
+    else:
+        shutil.copytree(root, work, dirs_exist_ok=True)
+os.chdir(work)
+sys.path.insert(0, str(work / 'src'))
+bundle = json.loads(Path('bundle_manifest.json').read_text())
+adapter_root = Path(bundle['adapter_dir'])
+report = json.loads((adapter_root / 'training.json').read_text())
+actual = hashlib.sha256((adapter_root / 'adapter' / 'adapter_model.safetensors').read_bytes()).hexdigest()
+assert actual == report['adapter_sha256'] == bundle['adapter_sha256'], 'adaptör SHA-256 uyuşmuyor'
+# Base model: local Kaggle model dataset if attached, otherwise Hugging Face (pinned revision)
+local_base = next((p.parent for p in inp.rglob('config.json') if 'qwen3-4b' in str(p).lower() and (p.parent / 'tokenizer.json').exists()), None)
+cfg = {'model': report['model'], 'revision': report['revision'], 'output': str(adapter_root),
+       'data_dir': 'data/sft/bist-v3', 'inference_context': 16384, 'seed': 42}
+if local_base is not None:
+    os.environ['HF_HUB_OFFLINE'] = '1'
+    cfg['model_path'] = str(local_base)
+Path('configs/runtime.yaml').write_text(json.dumps(cfg))
+print('git commit:', bundle['git_commit'])
+print('adapter sha256:', actual)
+print('base model:', cfg['model'], cfg['revision'], '(local: %s)' % local_base)
+"""),
+    code("""
+import subprocess, torch
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'transformers>=4.55,<5', 'peft>=0.15.0', 'accelerate',
+                'exchange-calendars>=4.13,<5', 'pydantic>=2.10,<3', 'PyYAML'], check=True)
+assert torch.cuda.is_available(), 'GPU seçin (T4 x2)'
+print([torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])
+"""),
+    code("""
+import yaml, time
+from bist_harness.llm.agent import model_generate_fn, run_agent, review_trace
+cfg = yaml.safe_load(Path('configs/runtime.yaml').read_text())
+GEN = model_generate_fn(cfg, temperature=0.0, seed=42, use_adapter=True)
+t = time.time()
+warm = GEN([{'role': 'user', 'content': 'Merhaba'}], tools=None, max_new_tokens=8)
+print('model hazır, ısınma', round(time.time() - t, 1), 's', warm['device'], warm['dtype'], warm['adapter_sha256'])
+"""),
+    code("""
+QUESTION = "2025 yılında EREGL ile KRDMD arasındaki getiri farkının en çok açıldığı ay hangisi?"
+AS_OF = "2026-09-10"
+
+t = time.time()
+res = run_agent(QUESTION, GEN, as_of=AS_OF, trace_dir=Path('/kaggle/working/traces'),
+                db_path=Path('/kaggle/working/episodic_memory.sqlite'))
+out = res['output']
+print(out['answer'])
+print('\\n' + '=' * 80)
+print(json.dumps({k: out[k] for k in ('analytical_state', 'status', 'evidence_ids', 'gate', 'analysis_id', 'trace_path')},
+                 ensure_ascii=False, indent=2))
+print('araç çağrıları:', [(c['state'], c['tool_name'], c['date_range']) for c in res['trace']['tool_calls']])
+print('süre:', round(time.time() - t, 1), 's')
+LAST_TRACE = out['trace_path']
+"""),
+    code("""
+# HUMAN_REVIEW: ACCEPT / MODIFY / REJECT — karar epizodik belleğe ve iz dosyasına yazılır
+print(review_trace(Path(LAST_TRACE), 'ACCEPT', 'Sayılar kanıt kimlikleriyle eşleşiyor; yöntem ve sınırlamalar belirtilmiş.', reviewer='grup'))
+"""),
+    md("## 5 örnek senaryo izleri (H-E, canlı yapılandırma)"),
+    code("""
+from bist_harness.harness.experiments_v3 import SCENARIO_QUESTIONS
+for q in SCENARIO_QUESTIONS:
+    r = run_agent(q['question'], GEN, as_of=q['as_of'], trace_dir=Path('/kaggle/working/traces/scenarios'),
+                  db_path=Path('/kaggle/working/episodic_memory.sqlite'), analysis_id=f"scenario-{q['id']}")
+    print(q['id'], r['output']['status'], r['output']['analytical_state'], r['output']['evidence_ids'], r['output']['trace_path'])
+"""),
+    md("## Base vs fine-tuned değerlendirme (53 soruluk ayrılmış test seti) — iki GPU'da paralel"),
+    code("""
+procs = []
+for gpu, model in ((0, 'base'), (1, 'finetuned')):
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(work / 'src'))
+    log = open(f'/kaggle/working/eval_{model}.log', 'w')
+    procs.append(subprocess.Popen([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'run', '--model', model,
+                                   '--config', 'configs/runtime.yaml', '--out', '/kaggle/working/eval_v3'],
+                                  env=env, stdout=log, stderr=subprocess.STDOUT))
+for p in procs:
+    p.wait()
+subprocess.run([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'summarize', '--out', '/kaggle/working/eval_v3'], check=True)
+print(Path('/kaggle/working/eval_v3/summary.md').read_text())
+"""),
+    md("## H-A..H-E harness deneyleri (aynı model, katmanlar sırayla eklenir) + S-A..S-E"),
+    code("""
+from bist_harness.harness.experiments_v3 import run_harness, run_strategies, write_report
+run_harness('configs/runtime.yaml', Path('/kaggle/working/experiments_v3'))
+run_strategies(Path('/kaggle/working/experiments_v3'))
+print(write_report(Path('/kaggle/working/experiments_v3')))
+"""),
+    code("""
+shutil.make_archive('/kaggle/working/results_v3', 'zip', '/kaggle/working', '.')
+print('İndirin: /kaggle/working/results_v3.zip')
+"""),
+]
+
+
+def main() -> None:
+    nb = {"cells": CELLS, "metadata": {"kernelspec": {"display_name": "Python 3", "name": "python3"},
+                                       "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True}},
+          "nbformat": 4, "nbformat_minor": 5}
+    (ROOT / "notebooks/05_kaggle_live_v3.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("notebooks/05_kaggle_live_v3.ipynb written")
+
+
+if __name__ == "__main__":
+    main()

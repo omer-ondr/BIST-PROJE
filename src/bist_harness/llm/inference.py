@@ -98,16 +98,18 @@ def load_runtime_model(model_config: dict, *, use_adapter: bool = True) -> tuple
         return _RUNTIME_MODEL_CACHE[cache_key]
 
     try:
-        tokenizer = AutoTokenizer.from_pretrained(adapter if use_adapter else model_config["model"], revision=None if use_adapter else model_config["revision"])
+        tokenizer = AutoTokenizer.from_pretrained(adapter if use_adapter else model_config.get("model_path", model_config["model"]),
+                                                  revision=None if (use_adapter or model_config.get("model_path")) else model_config["revision"])
     except Exception:
-        tokenizer = AutoTokenizer.from_pretrained(model_config["model"], revision=model_config["revision"])
+        tokenizer = AutoTokenizer.from_pretrained(model_config.get("model_path", model_config["model"]),
+                                                  revision=None if model_config.get("model_path") else model_config["revision"])
 
     if device_key == "cuda" and torch.cuda.get_device_properties(0).total_memory >= 12 * (2**30):
         from transformers import AutoModelForCausalLM
         gpu_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         base = AutoModelForCausalLM.from_pretrained(
-            model_config["model"],
-            revision=model_config["revision"],
+            model_config.get("model_path", model_config["model"]),
+            revision=None if model_config.get("model_path") else model_config["revision"],
             torch_dtype=gpu_dtype,
             device_map={"": 0},
         )
@@ -222,7 +224,7 @@ def generate_responses_batch(
         encoded = tokenizer.apply_chat_template(messages, **template_kwargs)
         raw_ids = encoded["input_ids"] if isinstance(encoded, dict) or hasattr(encoded, "keys") else encoded
         ids = raw_ids.to(model.device)
-        budget = min(max_new_tokens, int(model_config.get("max_length", 5120)) - ids.shape[1])
+        budget = min(max_new_tokens, int(model_config.get("inference_context", 16384)) - ids.shape[1])
         if budget <= 0:
             raise ValueError("prompt exceeds inference context")
 

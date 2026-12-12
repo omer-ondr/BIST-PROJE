@@ -11,6 +11,7 @@ training format equals the inference format.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import uuid
@@ -97,11 +98,28 @@ STATE_INDEX = {s: i for i, s in enumerate(WORKFLOW_STATES)}
 _FUNDAMENTAL_TOOLS = {"get_fundamental_metrics", "analyze_disclosure_reaction", "calculate_fundamental_change"}
 
 
+SECTOR_GROUPS: dict[str, list[str]] = {
+    "perakende": ["BIMAS", "MGROS", "MAVI"],
+    "havayolu": ["THYAO", "PGSUS"],
+    "telekom": ["TCELL", "TTKOM"],
+    "otomotiv": ["FROTO", "TOASO"],
+    "elektrik": ["ENJSA", "AKSEN"],
+    "celik": ["EREGL", "KRDMD"],
+    "saglik": ["MPARK", "ECILC"],
+    "kimya": ["SASA", "GUBRF", "PETKM"],
+}
+SINGLE_SECTORS = ("ASELS savunma, TUPRS rafineri, AKBNK banka, KCHOL holding, CCOLA gıda, TRALT madencilik, ENKAI inşaat, "
+                  "EKGYO GYO, TURSG sigorta, OYAKC çimento, ISMEN aracı kurum, ARCLK dayanıklı tüketim")
+FUNDAMENTAL_COVERAGE = ["AKBNK", "ASELS", "BIMAS", "EREGL", "FROTO", "MAVI", "MGROS", "THYAO", "TUPRS"]
+
+
 def agent_system_prompt(as_of: str) -> str:
+    groups = "; ".join(f"{k}: {', '.join(v)}" for k, v in SECTOR_GROUPS.items())
     return (
         "Sen BIST 100 hisseleri için eğitim amaçlı finansal araştırma ajanısın. Hesaplamayı araçlar yapar; sen hangi aracın "
         "hangi parametreyle çağrılacağına karar verir ve sonucu açıklarsın.\n"
         f"Analiz (kesim) tarihi: {as_of}. Bu tarihten sonraki hiçbir fiyat, finansal tablo, makro veya haber bilgisi kullanılamaz.\n"
+        f"Sektör grupları: {groups}. Tek hisseli: {SINGLE_SECTORS}.\n"
         "Kurallar:\n"
         "1. Soruyu analiz adımlarına ayır: hangi hisse(ler), hangi olay/koşullar, hangi ufuklar, hangi dönem(ler). Tarihleri YYYY-MM-DD yaz; "
         "dönem verilmemişse başlangıç 2024-01-01 ve bitiş kesim tarihidir. Dönemleri karşılaştıran sorularda periods parametresini kullan.\n"
@@ -247,6 +265,8 @@ def compact_payload(tool: str, payload: Any) -> Any:
         hist = {h: {k: v for k, v in d.items() if k != "failure_examples"} | {"hit_rate_pct": _pct(d.get("hit_rate"))}
                 for h, d in (payload.get("history") or {}).items()}
         return _r({"ranking": payload.get("ranking"), "history": hist, "latest_qualifies": payload.get("latest_qualifies"),
+                   "event_rule": "Tarihsel olay: sektör medyan getirisi 0'dan büyükken medyanın en az 5 yüzde puan gerisindeki en zayıf hisse; "
+                                 "isabet = sonraki 5/10/20 günde göreli getirinin farkı kapatması.",
                    "warnings": payload.get("warnings")})
     if tool == "test_weekday_pattern":
         def side(d: dict[str, Any]) -> dict[str, Any]:
@@ -292,7 +312,10 @@ def compact_payload(tool: str, payload: Any) -> Any:
                           "count": len(rows), "unit": rows[-1].get("unit")}
         out: dict[str, Any] = {"series": summary}
         if isinstance(payload, dict) and payload.get("fx_stock_relationship") is not None:
-            out["fx_stock_relationship"] = payload["fx_stock_relationship"]
+            rel = dict(payload["fx_stock_relationship"])
+            for key in [k for k in rel if k.startswith("mean_") and isinstance(rel[k], (int, float))]:
+                rel[key + "_pct"] = rel.pop(key) * 100
+            out["fx_stock_relationship"] = rel
         return _r(out)
     if tool == "get_news_events" and isinstance(payload, list):
         return [{"event_type": r.get("event_type"), "published_at": r.get("published_at"), "source_url": r.get("source_url")}
@@ -303,6 +326,7 @@ def compact_payload(tool: str, payload: Any) -> Any:
                 "max_drawdown", "sharpe", "win_rate")
         out = {k + "_pct" if k not in ("sharpe",) else k: (_pct(m.get(k)) if k != "sharpe" else m.get(k)) for k in keep}
         out.update({k: m.get(k) for k in ("trades", "signal_count", "fees")})
+        out["cost_bps_per_leg"] = (payload.get("cost_config") or {}).get("per_leg_bps")
         return _r({"metrics": out, "period": payload.get("period"), "benchmarks": payload.get("benchmark_ids"),
                    "cost_note": "Maliyet ve kayma varsayımı strateji tanımındaki cost_bps ile uygulanmıştır."})
     return _r(payload)
@@ -331,6 +355,11 @@ class HarnessSession:
         self.results: list[ToolResult] = []
         self.tool_log: list[dict[str, Any]] = []
         self.rejected: list[dict[str, Any]] = []
+        self.prior_reviews: list[dict[str, Any]] = []
+        self.enforce_states = True
+        self.use_memory = True
+        self.state_violations: list[dict[str, Any]] = []
+        self.unchecked_lookahead: list[dict[str, Any]] = []
         self.shown_evidence: dict[str, Any] = {}
         self.harness_events: list[dict[str, Any]] = []
         self.backtest: ToolResult | None = None
@@ -344,6 +373,8 @@ class HarnessSession:
             self.tracker.advance(nxt)
             if nxt == "CHECK_DATA_QUALITY":
                 self._pre_quality_check()
+            elif nxt == "BUILD_EVIDENCE":
+                self._build_bundle()
 
     def _pre_quality_check(self) -> None:
         if not self.results:
@@ -367,15 +398,22 @@ class HarnessSession:
         if name not in MODEL_TOOL_NAMES:
             return reject(f"Bilinmeyen veya ajana kapalı araç: {name}")
         target = TOOL_STATE[name]
-        if STATE_INDEX[target] < STATE_INDEX[self.tracker.current]:
+        backward = STATE_INDEX[target] < STATE_INDEX[self.tracker.current]
+        if backward and self.enforce_states:
             return reject(f"{name} aracı {target} durumuna aittir; iş akışı {self.tracker.current} durumundadır ve geri dönülemez.")
         args = normalize_arguments(name, raw_args)
         leak = _lookahead_violation(name, args, self.as_of)
-        if leak:
+        if leak and self.enforce_states:
             return reject(f"LOOKAHEAD: {leak}")
-        self._advance_to(target)
+        if leak:
+            self.unchecked_lookahead.append({"tool_name": name, "reason": leak})
+        if backward:
+            self.state_violations.append({"tool_name": name, "tool_state": target, "current_state": self.tracker.current})
+        else:
+            self._advance_to(target)
         try:
-            res = self.mcp.call(name, args, allowed=allowed_tools(self.tracker.current))
+            allowed = allowed_tools(self.tracker.current) if self.enforce_states else {name}
+            res = self.mcp.call(name, args, allowed=allowed)
         except PermissionError as exc:
             return reject(str(exc))
         completed_at = datetime.now(timezone.utc).isoformat()
@@ -426,18 +464,24 @@ class HarnessSession:
             self.request = self.request.model_copy(update={"tickers": [*self.request.tickers, sym]})
 
     # -- evidence + gate --------------------------------------------------
-    def close_evidence(self) -> dict[str, Any]:
-        """BUILD_EVIDENCE → PREVIEW_STRATEGIES → RUN_BACKTEST → RISK_GATE; returns the gate message shown to the model."""
-        self._advance_to("BUILD_EVIDENCE")
+    def _build_bundle(self) -> None:
         res = self.mcp.call("build_evidence_bundle", {"analysis_id": self.analysis_id,
                                                       "results": [r.model_dump(mode="json") for r in self.results],
                                                       "request": self.request.model_dump(mode="json")},
                             allowed=allowed_tools(self.tracker.current))
         self.bundle = EvidenceBundle.model_validate(res.payload)
+
+    def close_evidence(self) -> dict[str, Any]:
+        """BUILD_EVIDENCE → PREVIEW_STRATEGIES → RUN_BACKTEST → RISK_GATE; returns the gate message shown to the model."""
+        self._advance_to("BUILD_EVIDENCE")
         self._advance_to("PREVIEW_STRATEGIES")
         self._advance_to("RUN_BACKTEST")
         if self.backtest is None:
             self.harness_events.append({"state": "RUN_BACKTEST", "note": "Model bu soru için backtest istemedi."})
+        else:
+            # backtest ran after BUILD_EVIDENCE: deterministically extend the bundle with its evidence
+            self.bundle = build_evidence_bundle(self.results, self.request)
+            self.harness_events.append({"state": "RUN_BACKTEST", "note": "Kanıt paketi backtest kanıtıyla güncellendi."})
         self._advance_to("RISK_GATE")
         if self.results:
             gate_res = self.mcp.call("check_data_quality", {"analysis_bundle": self.bundle.model_dump(mode="json")},
@@ -447,9 +491,16 @@ class HarnessSession:
             self.gate = GateResult(status="INVESTIGATE", hard_blocks=[], warnings=["NO_TOOL_EVIDENCE"])
         self._advance_to("GENERATE_EXPLANATION")
         warnings = sorted({next((part for part in w.split(":") if re.fullmatch(r"[A-Z][A-Z_]{3,}", part)), w) for w in self.gate.warnings})
-        return {"gate_status": self.gate.status, "hard_blocks": self.gate.hard_blocks, "warnings": warnings[:10],
+        view = {"gate_status": self.gate.status, "hard_blocks": self.gate.hard_blocks, "warnings": warnings[:10],
                 "citable_evidence_ids": sorted(self.shown_evidence),
                 "rejected_tool_calls": len(self.rejected)}
+        self.prior_reviews = (EpisodicMemory(self.db_path).reviewed_episodes_for(list(self.request.tickers), exclude=self.analysis_id)
+                              if self.use_memory else [])
+        if self.prior_reviews:
+            # episodic memory: earlier human decisions on the same tickers are shown as context (not as evidence)
+            view["prior_human_reviews"] = [{k: r[k] for k in ("as_of", "model_action", "decision", "reason")} for r in self.prior_reviews]
+        self.harness_events.append({"state": "RISK_GATE", "note": f"Epizodik bellekte {len(self.prior_reviews)} ilgili insan incelemesi bulundu."})
+        return view
 
     def log_and_close(self, answer: str, state: str, status: str) -> None:
         self._advance_to("HUMAN_REVIEW")
@@ -516,11 +567,23 @@ def run_agent(
     analysis_id: str | None = None,
     trace_dir: Path | None = Path("reports/traces"),
     config_hash: str = "v3",
+    layer: str = "H-E",
 ) -> dict[str, Any]:
+    # `layer` switches harness layers for the H-B..H-E ablation (H-A, no tools, is `run_raw`):
+    # H-B tools only (any order, no gate, no validator retry); H-C + forward-only states, per-state permissions and
+    # look-ahead rejection; H-D + evidence gate message and validator with one corrective retry; H-E + episodic
+    # memory of human reviews (default, used for live questions).
     """Answer a question with the stateful agent. `generate(messages, tools=..., max_new_tokens=..., repetition_penalty=...)`
     must return a dict with at least `response` (and optionally token/timing metadata)."""
     started = datetime.now(timezone.utc).isoformat()
+    if layer not in {"H-B", "H-C", "H-D", "H-E"}:
+        raise ValueError(f"unknown harness layer {layer}")
+    use_gate = layer in {"H-D", "H-E"}
     session = HarnessSession(question, as_of, analysis_id=analysis_id, db_path=db_path, config_hash=config_hash)
+    session.enforce_states = layer != "H-B"
+    session.use_memory = layer == "H-E"
+    if not use_gate:
+        max_answer_attempts = 1
     system = agent_system_prompt(as_of)
     messages: list[dict[str, Any]] = [{"role": "system", "content": system}, {"role": "user", "content": question}]
     generations: list[dict[str, Any]] = []
@@ -544,12 +607,14 @@ def run_agent(
             session.harness_events.append({"note": f"Araç turu sınırı ({max_tool_turns}) doldu; kanıt toplama harness tarafından kapatıldı."})
 
         gate_view = session.close_evidence()
+        if not use_gate:
+            gate_view = {"gate_status": "NOT_RUN", "citable_evidence_ids": sorted(session.shown_evidence)}
         messages.append({"role": "assistant", "content": DONE_SENTINEL})
         messages.append(_tool_message("check_data_quality", gate_view))
 
         refusal = is_advice_request(question)
         attempts: list[dict[str, Any]] = []
-        if session.gate and session.gate.status == "HARD_BLOCK":
+        if use_gate and session.gate and session.gate.status == "HARD_BLOCK":
             answer, status = blocked_answer(session.gate), "BLOCKED_BY_RISK_GATE"
             validation = validate_final_answer(answer, session.shown_evidence)
         else:
@@ -565,9 +630,13 @@ def run_agent(
                 if "<tool_call>" in draft:
                     validation["passed"] = False
                     validation["errors"].append("Kanıt toplama kapandıktan sonra araç çağrısı yapılamaz.")
-                attempts.append({"attempt": attempt + 1, "passed": validation["passed"], "errors": validation["errors"]})
+                attempts.append({"attempt": attempt + 1, "passed": validation["passed"], "errors": validation["errors"],
+                                 "validation": {k: validation.get(k) for k in ("grounding", "completeness", "repetition", "direction", "safety")}})
                 if validation["passed"]:
                     answer, status = draft, "ANSWERED"
+                    break
+                if not use_gate:  # lower layers deliver the draft as is; validation is only measured
+                    answer, status = draft, "ANSWERED_UNCHECKED"
                     break
                 answer_messages = answer_messages + [
                     {"role": "assistant", "content": draft},
@@ -576,7 +645,7 @@ def run_agent(
                 ]
             if status != "ANSWERED":
                 answer = error_answer(attempts[-1]["errors"] if attempts else ["Yanıt üretilmedi."])
-        state = validation.get("analytical_state") if status == "ANSWERED" else "ANALYSIS_UNSAFE"
+        state = validation.get("analytical_state") if status.startswith("ANSWERED") else "ANALYSIS_UNSAFE"
         session.log_and_close(answer, state or "ANALYSIS_UNSAFE", status)
         cited = sorted(set(re.findall(r"\[([0-9a-f]{16})\]", answer)) & set(session.shown_evidence))
         finished_at = datetime.now(timezone.utc).isoformat()
@@ -593,8 +662,11 @@ def run_agent(
             "analysis_id": session.analysis_id,
             "trace_path": None,
         }
+        g0 = next((g for g in generations if g.get("model")), {})
         trace = {
+            "analysis_id": session.analysis_id,
             "output": output,
+            "model": {k: g0.get(k) for k in ("model", "revision", "adapter_sha256", "temperature", "seed", "device", "dtype")},
             "timestamps": {"started_at": started, "finished_at": finished_at},
             "system_prompt": system,
             "tools_offered": [t["function"]["name"] for t in MODEL_TOOLS],
@@ -610,8 +682,12 @@ def run_agent(
             "generations": generations,
             "answer_attempts": attempts,
             "validation": {k: v for k, v in validation.items()},
-            "human_review": {"status": "PENDING", "how_to": f"bist-harness review {session.analysis_id} --decision ACCEPT|MODIFY|REJECT --reason '...'"},
+            "human_review": {"status": "PENDING", "how_to": "python -m bist_harness.cli review-trace TRACE_PATH ACCEPT|MODIFY|REJECT --reason '...'"},
             "episodic_db_path": str(session.db_path),
+            "episodic_memory_used": session.prior_reviews,
+            "harness_layer": layer,
+            "state_violations": session.state_violations,
+            "unchecked_lookahead": session.unchecked_lookahead,
             "messages": messages,
         }
         if trace_dir is not None:
@@ -623,6 +699,53 @@ def run_agent(
         return {"output": output, "trace": trace}
     finally:
         session.close()
+
+
+def run_raw(question: str, generate: GenerateFn, *, as_of: str = "2026-09-10", answer_max_new_tokens: int = 1400,
+            trace_dir: Path | None = None, analysis_id: str | None = None) -> dict[str, Any]:
+    """H-A: the same model answers from the question alone (no tools, no states, no gate, no retry).
+    The answer is still passed through the validator so that invented numbers are *measured*."""
+    started = datetime.now(timezone.utc).isoformat()
+    analysis_id = analysis_id or "raw-" + hashlib.sha256(f"{question}|{as_of}|{started}".encode()).hexdigest()[:12]
+    system = (f"Sen BIST 100 hisseleri için eğitim amaçlı bir finansal analiz asistanısın. Analiz tarihi: {as_of}. "
+              "Soruyu Türkçe yanıtla ve son satıra 'Analitik durum: X' yaz (X: HOLD, WATCH, INVESTIGATE, "
+              "POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE, REJECT_SIGNAL, ANALYSIS_UNSAFE).")
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": question}]
+    gen = generate(messages, tools=None, max_new_tokens=answer_max_new_tokens, repetition_penalty=1.0)
+    draft = gen["response"].strip()
+    validation = validate_final_answer(draft, {}, hit_token_limit=bool(gen.get("hit_token_limit")),
+                                       is_refusal_case=is_advice_request(question))
+    output = {"question": question, "as_of": as_of, "answer": draft, "analytical_state": validation.get("analytical_state"),
+              "status": "ANSWERED_UNCHECKED", "evidence_ids": [], "gate": {"status": "NOT_RUN", "hard_blocks": [], "warnings": []},
+              "analysis_id": analysis_id, "trace_path": None}
+    trace = {"analysis_id": analysis_id, "output": output, "harness_layer": "H-A",
+             "model": {k: gen.get(k) for k in ("model", "revision", "adapter_sha256", "temperature", "seed", "device", "dtype")},
+             "timestamps": {"started_at": started, "finished_at": datetime.now(timezone.utc).isoformat()},
+             "system_prompt": system, "tool_calls": [], "rejected_tool_calls": [], "state_violations": [],
+             "unchecked_lookahead": [], "states_visited": [],
+             "generations": [{"phase": "answer_1", **{k: v for k, v in gen.items() if k != "response"}, "raw_output": draft}],
+             "answer_attempts": [{"attempt": 1, "passed": validation["passed"], "errors": validation["errors"],
+                                  "validation": {k: validation.get(k) for k in ("grounding", "completeness", "repetition", "direction", "safety")}}],
+             "validation": validation, "messages": messages}
+    if trace_dir is not None:
+        trace_dir = Path(trace_dir)
+        trace_dir.mkdir(parents=True, exist_ok=True)
+        path = trace_dir / f"{analysis_id}.json"
+        output["trace_path"] = str(path.as_posix())
+        path.write_text(json.dumps(trace, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    return {"output": output, "trace": trace}
+
+
+def review_trace(trace_path: Path, decision: str, reason: str, reviewer: str = "group") -> dict[str, Any]:
+    """HUMAN_REVIEW: record ACCEPT/MODIFY/REJECT in episodic memory and in the trace file itself."""
+    from ..harness.review import record_review
+
+    path = Path(trace_path)
+    trace = json.loads(path.read_text(encoding="utf-8"))
+    review = record_review(trace["output"]["analysis_id"], decision, reason, db_path=Path(trace["episodic_db_path"]))
+    trace["human_review"] = {"status": "REVIEWED", "reviewer": reviewer, **review}
+    path.write_text(json.dumps(trace, ensure_ascii=False, indent=2), encoding="utf-8")
+    return trace["human_review"]
 
 
 def model_generate_fn(model_config: dict[str, Any], *, temperature: float = 0.0, seed: int = 42, use_adapter: bool = True) -> GenerateFn:

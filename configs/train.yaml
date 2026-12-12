@@ -1,13 +1,16 @@
 model: Qwen/Qwen3-4B-Instruct-2507
 revision: cdbee75f17c01a7cc42f958dc650907174af0554
-data_dir: data/sft/bist-v2
-output: artifacts/qwen-bist-v2
+data_dir: data/sft/bist-v3
+output: artifacts/qwen-bist-v3
 hashes:
-  train: 8a6af96481f3def9755bb0d382bc0cda964d50b31b5ac25982ca5269623354c9
-  validation: 84b13f3713bf1ad0e49e160c380a9da3d9db9c69ec4999ae3806af1bc5babd67
-max_length: 5120
-steps: 20
+  train: f00fb048c583b42f7b8ff0e7ae31eb7dc7c575fdb2ab37bb60d3341441fc9bdb
+  validation: 784737a061963fbc162c86ffa7eb32af3833ffd0af3fe349bd00ed2acdd043fe
+max_length: 12288
+epochs: 2
 accumulation: 8
+evals_per_epoch: 3
+eval_examples: 36
+warmup_ratio: 0.05
 rank: 16
 alpha: 32
 dropout: 0.05

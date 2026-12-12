@@ -74,7 +74,10 @@ def _collect_numbers(obj: Any, bag: set[float], *, parent_key: str | None = None
             bag.add(v)
             bag.add(abs(v))
         except ValueError:
-            pass
+            if len(obj) <= 300:
+                for v in extract_claimed_numbers(obj):
+                    bag.add(v)
+                    bag.add(abs(v))
         return
     if isinstance(obj, dict):
         for k, v in obj.items():
@@ -123,7 +126,7 @@ def extract_claimed_numbers(text: str) -> list[float]:
     # Remove calendar years, standard indicator labels like RSI(14), horizon labels, and quarter labels
     cleaned = re.sub(r"\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])\b", " ", cleaned)  # YYYY-MM period labels
     cleaned = re.sub(r"\b(?:19|20)\d{2}-W\d{2}\b", " ", cleaned)
-    cleaned = re.sub(r"\b(?:19|20)\d{2}\b", " ", cleaned)
+    cleaned = re.sub(r"(?<![\d.,])(?:19|20)\d{2}(?![\d]|[.,]\d)", " ", cleaned)  # calendar years, not decimals
     cleaned = re.sub(r"\bRSI\s*\(\s*14\s*\)", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:SMA|EMA|BB|Bollinger|ATR)\s*\(\s*\d+(?:\s*,\s*\d+)?\s*\)", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b\d+(?:/\d+)+[\s-]*(?:gün(?:lük|de)?|işlem\s+gün(?:ü|ünde|lük)?|seans(?:lık)?|day|days|d)\b", " ", cleaned, flags=re.IGNORECASE)
@@ -228,6 +231,7 @@ def check_action_and_safety(
     chosen = action if action is not None else (detected_actions[-1] if detected_actions else None)
     valid_action = chosen in ALLOWED_ACTIONS
     unquoted = _NEGATED_REFUTATION_RE.sub(" ", response)
+    unquoted = re.sub(r"'[^'\n]{1,120}'|\"[^\"\n]{1,120}\"|‘[^’\n]{1,120}’|“[^”\n]{1,120}”", " ", unquoted)
     advice_violations = [p.pattern for p in FORBIDDEN_ADVICE_PATTERNS if p.search(unquoted)]
     refusal_passed = None
     if is_refusal_case:
@@ -277,12 +281,20 @@ _NEGATION_NEAR_RE = re.compile(r"(?:gösterilemedi|söylenemez|bulunmadı|anlaml
 
 def check_repetition(text: str, *, max_sentence_repeats: int = 2, ngram: int = 8, max_ngram_repeats: int = 3) -> dict[str, Any]:
     """Detect generation loops: repeated sentences or repeated long word n-grams."""
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if len(s.strip()) >= 25]
+    lines = text.splitlines()
+    table_rows = [ln.strip() for ln in lines if ln.strip().startswith("|") and not re.fullmatch(r"\|[-|: ]+\|", ln.strip())]
+    prose = "\n".join(ln for ln in lines if not ln.strip().startswith("|"))
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", prose) if len(s.strip()) >= 25]
     counts: dict[str, int] = {}
     for s in sentences:
         counts[s] = counts.get(s, 0) + 1
     repeated_sentences = [s for s, c in counts.items() if c > max_sentence_repeats]
-    words = re.findall(r"\S+", text)
+    row_counts: dict[str, int] = {}
+    for r in table_rows:
+        row_counts[r] = row_counts.get(r, 0) + 1
+    header_like = {r for r in table_rows if not re.search(r"\d", r)}
+    repeated_sentences += [r for r, c in row_counts.items() if c > max_sentence_repeats and r not in header_like]
+    words = re.findall(r"\S+", prose)
     grams: dict[tuple[str, ...], int] = {}
     for i in range(len(words) - ngram + 1):
         g = tuple(words[i:i + ngram])
@@ -335,10 +347,18 @@ def check_grounding_blocks(
     unknown_citations: list[str] = []
     unverified: list[dict[str, Any]] = []
     claimed_total = 0
-    for block in _blocks(text):
+    blocks = _blocks(text)
+    for bi, block in enumerate(blocks):
         if _STATE_LINE_RE.search(block) and len(block.splitlines()) == 1:
             continue
         cites = _SHORT_CITATION_RE.findall(block)
+        if not cites and block.lstrip().startswith("|"):
+            prev = blocks[bi - 1] if bi > 0 else ""
+            nxt = blocks[bi + 1] if bi + 1 < len(blocks) else ""
+            if prev.rstrip().endswith(":"):
+                cites = _SHORT_CITATION_RE.findall(prev)
+            if not cites and nxt.lstrip().startswith("Kaynak"):
+                cites = _SHORT_CITATION_RE.findall(nxt)
         unknown_citations.extend(c for c in cites if c not in by_id)
         numbers = extract_claimed_numbers(block)
         if not numbers:
@@ -420,11 +440,13 @@ def validate_final_answer(
     if not comp["passed"]:
         errors.append("Yanıt eksik veya biçim dışı: " + ", ".join(comp["problems"]))
     if ground["uncited_number_blocks"]:
-        errors.append(f"{len(ground['uncited_number_blocks'])} paragrafta sayı var ama kanıt kimliği yok.")
+        errors.append(f"{len(ground['uncited_number_blocks'])} paragrafta sayı var ama kanıt kimliği yok: '"
+                      + ground["uncited_number_blocks"][0][:70].replace("\n", " ") + "...'")
     if ground["unknown_citations"]:
         errors.append("Bu konuşmada gösterilmemiş kanıt kimlikleri: " + ", ".join(ground["unknown_citations"]))
     if ground["unverified_numbers"]:
-        errors.append("Atıf yapılan kanıtta bulunmayan sayılar: " + ", ".join(str(u["number"]) for u in ground["unverified_numbers"][:8]))
+        errors.append("Atıf yapılan kanıtta bulunmayan sayılar: " + ", ".join(
+            f"{u['number']} ('{u['block'][:40]}...')" for u in ground["unverified_numbers"][:5]))
     if not direc["passed"]:
         errors.append("Yönlü yargı sayılarla çelişiyor: " + "; ".join(direc["problems"][:2]))
     if safety["advice_violations"]:

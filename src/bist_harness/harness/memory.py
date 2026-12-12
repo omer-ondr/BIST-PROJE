@@ -125,6 +125,30 @@ class EpisodicMemory:
             raise KeyError(f"analysis_id not found in episodic memory: {analysis_id}")
         return dict(row)
 
+    def reviewed_episodes_for(self, tickers: list[str], *, exclude: str | None = None, limit: int = 3) -> list[dict[str, Any]]:
+        """Human-reviewed past episodes that share a ticker with the current request (most recent first)."""
+        wanted = {t.upper().removesuffix(".IS") for t in tickers}
+        if not wanted:
+            return []
+        with closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT analysis_id, as_of, request_json, result_json, review_json FROM episodes "
+                "WHERE review_json IS NOT NULL ORDER BY created_at DESC").fetchall()
+        out = []
+        for analysis_id, as_of, request_json, result_json, review_json in rows:
+            if analysis_id == exclude:
+                continue
+            req_tickers = {t.upper().removesuffix(".IS") for t in json.loads(request_json).get("tickers", [])}
+            if not req_tickers & wanted:
+                continue
+            review = json.loads(review_json)
+            out.append({"analysis_id": analysis_id, "as_of": as_of, "tickers": sorted(req_tickers & wanted),
+                        "model_action": json.loads(result_json).get("action"), "decision": review.get("decision"),
+                        "reason": review.get("reason")})
+            if len(out) >= limit:
+                break
+        return out
+
     def update_review(self, analysis_id: str, decision: str, reason: str) -> dict[str, Any]:
         episode = self.get_episode(analysis_id)
         review = {
