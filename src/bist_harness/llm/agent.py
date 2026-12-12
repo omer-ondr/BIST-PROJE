@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from ..data.alignment import instant
+from ..data.alignment import catalog, instant
 from ..evidence.builder import build_evidence_bundle
 from ..harness.memory import DEFAULT_MEMORY_DB, EpisodicMemory, ProceduralMemory, TemporalMemory
 from ..harness.permissions import TOOL_PERMISSIONS, allowed_tools
@@ -110,7 +110,8 @@ SECTOR_GROUPS: dict[str, list[str]] = {
 }
 SINGLE_SECTORS = ("ASELS savunma, TUPRS rafineri, AKBNK banka, KCHOL holding, CCOLA gıda, TRALT madencilik, ENKAI inşaat, "
                   "EKGYO GYO, TURSG sigorta, OYAKC çimento, ISMEN aracı kurum, ARCLK dayanıklı tüketim")
-FUNDAMENTAL_COVERAGE = ["AKBNK", "ASELS", "BIMAS", "EREGL", "FROTO", "MAVI", "MGROS", "THYAO", "TUPRS"]
+# Every universe stock has quarterly fundamentals in the catalog (see docs/fundamentals_method.md).
+FUNDAMENTAL_COVERAGE = sorted({row["entity"] for row in catalog() if row["entity"] != "MACRO"})
 
 
 def agent_system_prompt(as_of: str) -> str:
