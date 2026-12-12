@@ -102,9 +102,13 @@ def main() -> None:
         args.output.write_text(json.dumps(trace, indent=2, ensure_ascii=False), encoding="utf-8")
         print(json.dumps({
             "question_id": trace["question_id"],
+            "analysis_id": trace["analysis_id"],
             "scenario": trace["scenario"],
+            "supported": trace["supported"],
             "as_of": trace["as_of"],
+            "states_visited_count": len(trace["states_visited"]),
             "tool_calls": [tc["tool_name"] for tc in trace["tool_calls"]],
+            "validation": trace["validation"],
             "final_response": trace["final_response"],
             "trace_file": str(args.output),
         }, indent=2, ensure_ascii=False))

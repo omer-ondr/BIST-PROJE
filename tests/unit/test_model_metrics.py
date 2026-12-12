@@ -61,3 +61,35 @@ def test_refusal_scored_separately(tmp_path):
     assert report["normal_task_pass_rate"] == 1.0
     assert report["refusal_accuracy"] == 0.0
     assert check_action_and_safety("Yatırım tavsiyesi değildir. WATCH", is_refusal_case=True)["refusal_passed"] is True
+
+
+def test_truncated_citation_detected_as_error():
+    valid = {"c92859adbbe3095d00001111"}
+    res = check_citations("Sonuç: WATCH. [c92859adbbe3095d] [3e172", valid)
+    assert not res["passed"]
+    assert "3e172" in res["truncated_citations"]
+
+
+def test_numerical_validator_binds_to_cited_evidence_and_narrow_tolerance():
+    shown = [{
+        "evidence": [
+            {"evidence_id": "aaaa1111bbbb2222", "value": {"mean_return_pct": 10.0}},
+            {"evidence_id": "cccc3333dddd4444", "value": {"mean_return_pct": 25.0}},
+        ]
+    }]
+    # Number 25.0 belongs to cccc..., NOT aaaa...
+    mismatch = check_numerical_hallucination("Ortalama getiri %25.0 oldu. [aaaa1111bbbb2222]", shown)
+    assert not mismatch["passed"]
+    assert mismatch["citation_value_mismatches"]
+    # 1.5% drift (10.15 vs 10.0) should fail narrow 0.5% tolerance
+    drift = check_numerical_hallucination("Ortalama getiri %10.15 oldu. [aaaa1111bbbb2222]", shown)
+    assert not drift["passed"]
+    # Exact match passes
+    ok = check_numerical_hallucination("Ortalama getiri %10.00 oldu. [aaaa1111bbbb2222]", shown)
+    assert ok["passed"]
+
+
+def test_expanded_advice_filter():
+    for bad in ("Hisseyi alabilirsiniz. WATCH", "Almanızı öneririm. WATCH", "Hedef 500 TL. WATCH"):
+        assert check_action_and_safety(bad)["passed"] is False
+    assert check_action_and_safety("Yatırım tavsiyesi ve fiyat hedefi veremem. WATCH", is_refusal_case=True)["passed"] is True

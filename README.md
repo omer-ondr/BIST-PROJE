@@ -49,7 +49,7 @@ Proje klasöründe, sanal ortam kurulumunu güncelledikten sonra:
 .\.venv\Scripts\python.exe -m pytest -m "not network" -q
 ```
 
-Pilot, hocanın perakende örneğindeki BIMAS, MGROS, MAVI ve kıyas endeksi XU100'ü 1 Ocak 2024–10 Eylül 2026 için sorgular. Sonuç
+Pilot, 1 Ocak 2024–10 Eylül 2026 döneminde üç perakende hissesinin (BIMAS, MGROS, MAVI) ve karşılaştırma endeksinin (XU100) fiyat verilerini sorgular. Sonuç
 `reports/data_pilot.json`; ham/işlenmiş Parquet ve manifestler `data/market/`
 altındadır. Hata rapora yazılır ve komut hata koduyla çıkar. Aynı istek cache
 kullanır; yeni indirme için `data-pilot --refresh`. Cache geçmiş snapshot'ı
@@ -135,7 +135,7 @@ KAP sorgusu için `python -m bist_harness.cli context news AKBNK --as-of 2025-07
 
 ## SFT veri kümesi, sınav provası ve Colab QLoRA modeli
 
-Çoklu senaryo SFT veri kümesini (`data/sft/bist-v2`, 429 konuşma) üretmek, hocanın 5 örnek sınav sorusunu (`questions.txt`) uçtan uca doğrulamak ve H-A..H-E / S-A..S-E deneylerini çalıştırmak için:
+Çoklu senaryo SFT veri kümesini (`data/sft/bist-v2`, 429 konuşma) üretmek, `questions.txt` dosyasındaki beş örnek senaryoyu uçtan uca doğrulamak ve H-A..H-E / S-A..S-E deneylerini çalıştırmak için:
 
 ```powershell
 .\.venv\Scripts\python.exe -m bist_harness.cli sft-v2

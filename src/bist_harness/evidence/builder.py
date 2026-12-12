@@ -78,10 +78,13 @@ def build_evidence_bundle(results: list[ToolResult], request: AnalysisRequest) -
                 sources = []
             times = [instant(row[k]) for k in ("published_at", "available_at") if row.get(k)]
             if not times and (result.tool_name in SNAPSHOT_TOOLS or "fx_stock_relationship" in row):
-                for k in ("as_of", "end"):
-                    if result.arguments.get(k):
-                        times.append(instant(str(result.arguments[k])))
-                        break
+                if result.tool_name in {"get_stock_history", "get_index_history"} and row.get("last_session"):
+                    times.append(instant(str(row["last_session"])))
+                else:
+                    for k in ("as_of", "end"):
+                        if result.arguments.get(k):
+                            times.append(instant(str(result.arguments[k])))
+                            break
             if records and not times:
                 flags.add("TIME_UNKNOWN")
             if records and not sources:

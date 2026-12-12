@@ -1,0 +1,61 @@
+Eksik: Temel model ile ince ayarlı model hiçbir soru setinde karşılaştırılmamış. Adaptörün modele ne kazandırdığı bilinmiyor.
+Olması gereken: Eğitimde hiç kullanılmamış, farklı hisse ve tarihlerden oluşan sabit bir test seti (ör. 50–100 soru) hazırlanmalı. Aynı sorular aynı araçlar, aynı sistem istemi ve temperature 0 ile önce temel modele, sonra ince ayarlı modele sorulmalı. İki model şu ölçütlerle yan yana raporlanmalı:
+Doğru araç seçme oranı
+Parametreleri (tarih aralığı, hisse, ufuk) doğru verme oranı
+Araç çıktısında olmayan sayı üretme oranı
+Doğru etiket seçme oranı
+İzin verilen biçime uyma oranı
+Bu karşılaştırmanın anlamlı olması için modelin gerçekten bir iş yapması gerekir: hangi aracı hangi parametreyle çağıracağına ve sonuca kendisi karar vermeli. Hazır metni yeniden yazan bir modelde iki versiyon arasında fark çıkmaz.
+
+Eksik: Soru türü anahtar kelimeyle belirleniyor. RSI ya da Bollinger geçen her soru, sabit parametrelerle "alt bant dokunuşu" analizine gidiyor. Uyumsuzluk, birleşik koşullar ve 10/20 günlük ufuklar cevaba girmiyor. Cevaplar 240 token sınırında yarıda kesiliyor.
+Olması gereken: Soruyu analiz adımlarına model ayırmalı: hangi olay, hangi koşullar, hangi ufuklar, hangi dönem. Araç da bu parametreleri alabilmeli (event_type, conditions, horizons). Tanımlı bir analiz yoksa sistem "bu analiz desteklenmiyor" demeli. Üretim sınırı cevabın tamamına yetecek kadar yüksek olmalı. Kesik bir kanıt kimliği doğrulayıcıda hata olarak yakalanmalı.
+
+Eksik: Sonraki beş kapanıştan herhangi biri dokunuş günü kapanışının üzerindeyse olay başarılı sayılıyor. Ardışık dokunuş günleri ayrı olay olarak sayılıyor. Sonuçta neredeyse her hisse için "dönüş adayı" etiketi çıkıyor.
+Olması gereken:
+Başarı, belirli bir ufuktaki getiriyle tanımlanmalı (ör. 5. gün kapanışı > dokunuş kapanışı, ya da getiri > %X).
+Ardışık günler tek olay sayılmalı.
+Aynı ölçüt, rastgele seçilmiş günlerden hesaplanan koşulsuz temel oranla karşılaştırılmalı.
+Etiket, sinyalin temel orandan istatistiksel olarak anlamlı biçimde farklı olmasına bağlanmalı. "Başarı sayısı başarısızlıktan fazla" kuralı yeterli değil.
+
+Eksik: H-A'daki "ham LLM" cevabı koda elle yazılmış bir cümle. Sayısal hata, kalite kapısı ve araç sayısı gibi metrikler sabit değer olarak atanmış. Strateji deneylerine passes: True işaretli yapay kanıt eklenmiş.
+Olması gereken: Her varyant aynı soru setiyle gerçekten çalıştırılmalı:
+H-A: Model araç kullanmadan, yalnızca soruyla cevap vermeli.
+H-B ve sonrası: Katmanlar sırayla eklenmeli.
+Metrikler, üretilen cevapların doğrulayıcılardan geçirilmesiyle hesaplanmalı. Strateji varyantlarında temel, makro ve haber katmanları sistemdeki gerçek KAP, TCMB ve TÜİK verilerinden beslenmeli.
+
+Eksik: 17 durumlu iş akışı, durum başına araç izinleri ve karar kaydı yalnızca ayrı bir komutta çalışıyor. Canlı soru akışı bunların hiçbirinden geçmiyor.
+Olması gereken: Canlı soru da aynı orkestratör üzerinden yürümeli. Model her durumda yalnızca o durumda izin verilen araçları çağırabilmeli. Çağrılar ve sonuç epizodik belleğe yazılmalı, insan incelemesi bu kayıt üzerinden yapılmalı.
+
+Eksik: Eğitim 20 adımda durmuş; 169 örneklik set bir kez bile tamamlanmamış. Örneklerde asistan tek araç çağırıyor, ama hedef cevap iki araca atıf yapıyor.
+Olması gereken:
+Eğitim en az 2–3 epoch sürmeli; eğitim ve doğrulama kaybı birlikte izlenmeli.
+Çok adımlı örneklerde her araç çağrısı ve dönen sonuç sırayla yer almalı.
+Model, cevapta yalnızca o konuşmada gerçekten çağrılmış araçlara atıf yapmayı öğrenmeli.
+
+Eksik: Sayı kontrolü, araç çıktılarının tamamındaki (binlerce satırlık gösterge tablosu dahil) sayıları geçerli kabul ediyor. Buna ±%2 tolerans ve ×100 dönüşümü eklenince hemen her sayı bir eşleşme buluyor. Tavsiye filtresi birkaç kalıpla sınırlı.
+Olması gereken:
+Sayılar yalnızca modele gösterilen kanıt maddeleriyle karşılaştırılmalı.
+Her sayı atıf yaptığı kanıt kimliğindeki değerle eşleşmeli.
+Tolerans dar tutulmalı.
+Tavsiye kontrolü daha geniş bir ifade listesiyle yapılmalı ("alabilirsiniz", "almanızı öneririm", "hedef" gibi).
+
+yeni eksikler
+
+1. Model aynı cümleyi döngü halinde tekrarlıyor
+Eksik: Aynı cümle 13 kez tekrar edilmiş ve metin yarıda kesilmiş ("%1"). Model üretimi bir tekrar döngüsüne girmiş ve token sınırına kadar sürmüş. Bu çıktı kullanıcıya olduğu gibi verilmiş.
+Olması gereken: Üretimde tekrar cezası (repetition penalty) ve uygun bir durdurma koşulu kullanılmalı. Harness, tekrar eden cümleleri ve yarıda kesilmiş metni yakalayıp cevabı reddetmeli. Model yeniden denemeli. O da başarısız olursa kullanıcıya düzenli bir hata mesajı dönmeli.
+2. Sonuç sayılarla çelişiyor
+Eksik: İki dönem için de aynı değer verilmiş (%1,04). Buna rağmen sonuç "zayıflamıştır". İki ortalama eşitse zayıflama yoktur. Aynı sayının iki döneme de yazılması, büyük olasılıkla tek bir kanıt değerinin iki kez kullanıldığını gösteriyor.
+Olması gereken: İki dönemin ortalamaları ayrı ayrı hesaplanmalı. Her biri olay sayısı ve medyanla birlikte verilmeli. "Zayıfladı" ya da "zayıflamadı" sonucu bu iki değerin karşılaştırmasından çıkmalı. Doğrulayıcı, aynı değere dayanan yönlü yargıları reddetmeli.
+3. Soru bozulmuş, dönem adı hatalı
+Eksik: Cevabın başında soru yeniden yazılmış ve "2026'da" kısmı düşmüş: "2024–2025 dönemine göre zayıfladı mı?" Metinde ikinci dönem "2026–2026" olarak geçiyor.
+Olması gereken: Soru değiştirilmeden kullanılmalı. Dönemler tarih aralığıyla yazılmalı: 01.01.2024 – 31.12.2025 ve 01.01.2026 – 10.09.2026.
+4. Olay bilgisi ve yöntem yok
+Eksik: Olay sayısı, dokunuş tanımı, art arda günlerin nasıl ele alındığı ve olay tarihleri verilmemiş.
+Olması gereken: Her dönem için olay sayısı, ortalama ve medyan getiri bir tabloda verilmeli. Dokunuş tanımı ve olay birleştirme kuralı yazılmalı. 2026 döneminin olay sayısı az olacağı için küçük örneklem uyarısı da eklenmeli.
+5. İkinci soru yok
+Eksik: İkinci sorunun cevabı gönderilmemiş: 2025'te EREGL ile KRDMD arasındaki getiri farkının en çok açıldığı ay.
+Olması gereken: İki sorunun da cevabı ve iz kaydı teslim edilmeli.
+6. Çıktı yapısı bozuk, sistem izi yok
+Eksik: "final_response" alanı iki kez geçiyor. İkincisi yalnızca "[INVESTIGATE]" içeriyor. Araç çağrıları, kanıt kimlikleri, risk kapısı sonucu ve iz dosyası verilmemiş. Başta yer alan kimliğin (84cd14eaf450ec82) neye ait olduğu belli değil.
+Olması gereken: Çıktı tek ve tutarlı bir yapıda olmalı: cevap, analitik durum, kanıt kimlikleri, kapı sonucu ve iz dosyasının yolu.

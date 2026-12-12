@@ -11,7 +11,15 @@ from typing import Any
 
 from ..analytics.calendar_patterns import test_weekday_pattern as _test_weekday_pattern
 from ..analytics.indicators import indicator_frame
-from ..analytics.reversals import bollinger_cases, events_from_frame, summarize
+from ..analytics.reversals import (
+    SUPPORTED_EVENT_TYPES,
+    UnsupportedAnalysisError,
+    analyze_conditional_events,
+    bollinger_cases,
+    detect_divergence_events,
+    events_from_frame,
+    summarize,
+)
 from ..analytics.sector import rank_sector_relative_strength as _rank_sector
 from ..analytics.support_resistance import level_events
 from ..backtest.runner import run_backtest as _run_backtest
@@ -91,39 +99,184 @@ def _tool_calculate_indicators(ticker: str, start: str, as_of: str, config: dict
     )
 
 
-def _tool_detect_reversal_events(ticker: str, start: str, as_of: str, event_config: dict | None = None) -> ToolResult:
+def _tool_detect_reversal_events(
+    ticker: str,
+    start: str,
+    as_of: str,
+    event_config: dict | None = None,
+    event_type: str | None = None,
+    conditions: list[Any] | None = None,
+    horizons: list[int] | None = None,
+    cluster_consecutive: bool = True,
+    success_return_threshold: float = 0.0,
+    divergence_config: dict | None = None,
+) -> ToolResult:
     cfg = dict(event_config or {})
     tolerance = float(cfg.get("tolerance", 0.01))
-    bars, manifest, source, warm, end = _load_tradable_bars(ticker, start, as_of)
-    calendar = {d: i for i, d in enumerate(session_dates(warm, end))}
-    blocks = bars.session_date.map(calendar).diff().ne(1).cumsum()
-    events, cases = [], []
-    for _, block in bars.groupby(blocks):
-        f = indicator_frame(block, cfg)
-        observed = events_from_frame(f, tolerance)
-        events.extend(e for e in observed if e["event_date"] >= start)
-        cases.extend(bollinger_cases(f, observed, start))
-    counts: dict[str, int] = {}
-    for ev in events:
-        counts[ev["kind"]] = counts.get(ev["kind"], 0) + 1
-    payload = {
+    effective_type = (event_type or cfg.get("event_type") or ("conditional_event" if (conditions or cfg.get("conditions")) else "bollinger_lower_touch")).strip().lower()
+    effective_conditions = conditions if conditions is not None else cfg.get("conditions")
+    effective_horizons = horizons if horizons is not None else cfg.get("horizons")
+    effective_cluster = bool(cfg.get("cluster_consecutive", cluster_consecutive))
+    effective_threshold = float(cfg.get("success_return_threshold", success_return_threshold))
+    div_cfg = dict(cfg.get("divergence_config") or {})
+    if divergence_config:
+        div_cfg.update(divergence_config)
+
+    args_record = {
         "ticker": _normalize_symbol(ticker),
         "start": start,
         "as_of": as_of,
-        "total_events": len(events),
-        "event_counts": counts,
-        "bollinger_lower_summary": summarize(cases),
-        "failure_examples": [c["date"] for c in cases if c["rose_within_5"] is False][:5],
-        "recent_events": events[-15:],
+        "event_type": effective_type,
+        "conditions": effective_conditions,
+        "horizons": effective_horizons,
+        "cluster_consecutive": effective_cluster,
+        "success_return_threshold": effective_threshold,
+        "divergence_config": div_cfg,
+        "event_config": cfg,
     }
-    return ToolResult(
-        tool_name="detect_reversal_events",
-        arguments={"ticker": _normalize_symbol(ticker), "start": start, "as_of": as_of, "event_config": cfg},
-        payload=payload,
-        source_ids=[manifest["sha256"]],
-        warnings=list(source.warnings),
-        status="SUCCESS",
-    )
+
+    if effective_type not in SUPPORTED_EVENT_TYPES:
+        return ToolResult(
+            tool_name="detect_reversal_events",
+            arguments=args_record,
+            payload={
+                "supported": False,
+                "ticker": _normalize_symbol(ticker),
+                "start": start,
+                "as_of": as_of,
+                "error": f"Bu analiz türü desteklenmiyor: {effective_type}. Desteklenen türler: {sorted(SUPPORTED_EVENT_TYPES)}",
+            },
+            source_ids=[],
+            warnings=["UNSUPPORTED_ANALYSIS"],
+            status="ERROR",
+        )
+
+    bars, manifest, source, warm, end = _load_tradable_bars(ticker, start, as_of)
+    calendar = {d: i for i, d in enumerate(session_dates(warm, end))}
+    blocks = bars.session_date.map(calendar).diff().ne(1).cumsum()
+
+    try:
+        if effective_type == "indicator_divergence":
+            f_full = indicator_frame(bars, cfg)
+            div_horizons = [int(h) for h in (effective_horizons or div_cfg.get("horizons") or [20])]
+            div_payload = detect_divergence_events(
+                f_full,
+                start,
+                indicator=str(div_cfg.get("indicator", "rsi")),
+                direction=str(div_cfg.get("direction", "bearish")),
+                price_basis=str(div_cfg.get("price_basis", "close")),
+                pivot_left=int(div_cfg.get("pivot_left", 5)),
+                pivot_right=int(div_cfg.get("pivot_right", 5)),
+                min_peak_separation=int(div_cfg.get("min_peak_separation", 5)),
+                max_peak_separation=int(div_cfg.get("max_peak_separation", 60)),
+                price_tolerance_pct=float(div_cfg.get("price_tolerance_pct", 0.0)),
+                min_indicator_diff=float(div_cfg.get("min_indicator_diff", 2.0)),
+                min_first_indicator=div_cfg.get("min_first_indicator", 50.0),
+                horizons=div_horizons,
+            )
+            payload = {
+                "supported": True,
+                "ticker": _normalize_symbol(ticker),
+                "start": start,
+                "as_of": as_of,
+                **div_payload,
+            }
+            return ToolResult(
+                tool_name="detect_reversal_events",
+                arguments=args_record,
+                payload=payload,
+                source_ids=[manifest["sha256"]],
+                warnings=list(source.warnings),
+                status="SUCCESS",
+            )
+
+        if effective_type == "conditional_event" or effective_conditions:
+            f_full = indicator_frame(bars, cfg)
+            observed_full = events_from_frame(f_full, tolerance)
+            cond_horizons = [int(h) for h in (effective_horizons or [5, 10, 20])]
+            cond_payload = analyze_conditional_events(
+                f_full,
+                observed_full,
+                start,
+                conditions=list(effective_conditions or ["bollinger_lower_touch"]),
+                horizons=cond_horizons,
+                cluster_consecutive=effective_cluster,
+                success_return_threshold=effective_threshold,
+            )
+            payload = {
+                "supported": True,
+                "ticker": _normalize_symbol(ticker),
+                "start": start,
+                "as_of": as_of,
+                **cond_payload,
+            }
+            return ToolResult(
+                tool_name="detect_reversal_events",
+                arguments=args_record,
+                payload=payload,
+                source_ids=[manifest["sha256"]],
+                warnings=list(source.warnings),
+                status="SUCCESS",
+            )
+
+        events, cases = [], []
+        for _, block in bars.groupby(blocks):
+            f = indicator_frame(block, cfg)
+            observed = events_from_frame(f, tolerance)
+            events.extend(e for e in observed if e["event_date"] >= start)
+            cases.extend(bollinger_cases(f, observed, start))
+        f_full = indicator_frame(bars, cfg)
+        observed_full = events_from_frame(f_full, tolerance)
+        clustered_bb = analyze_conditional_events(
+            f_full,
+            observed_full,
+            start,
+            conditions=["bollinger_lower_touch"],
+            horizons=[int(h) for h in (effective_horizons or [5, 10, 20])],
+            cluster_consecutive=effective_cluster,
+            success_return_threshold=effective_threshold,
+        )
+        counts: dict[str, int] = {}
+        for ev in events:
+            counts[ev["kind"]] = counts.get(ev["kind"], 0) + 1
+        payload = {
+            "supported": True,
+            "ticker": _normalize_symbol(ticker),
+            "start": start,
+            "as_of": as_of,
+            "analysis_type": effective_type,
+            "total_events": len(events),
+            "event_counts": counts,
+            "bollinger_lower_summary": summarize(cases),
+            "clustered_bollinger_summary": clustered_bb,
+            "statistically_significant": clustered_bb["statistically_significant"],
+            "recommended_action": clustered_bb["recommended_action"],
+            "failure_examples": [c["date"] for c in cases if c["rose_within_5"] is False][:5],
+            "recent_events": events[-15:],
+        }
+        return ToolResult(
+            tool_name="detect_reversal_events",
+            arguments=args_record,
+            payload=payload,
+            source_ids=[manifest["sha256"]],
+            warnings=list(source.warnings),
+            status="SUCCESS",
+        )
+    except UnsupportedAnalysisError as exc:
+        return ToolResult(
+            tool_name="detect_reversal_events",
+            arguments=args_record,
+            payload={
+                "supported": False,
+                "ticker": _normalize_symbol(ticker),
+                "start": start,
+                "as_of": as_of,
+                "error": str(exc),
+            },
+            source_ids=[manifest["sha256"]],
+            warnings=["UNSUPPORTED_ANALYSIS"],
+            status="ERROR",
+        )
 
 
 def _tool_find_support_resistance(ticker: str, start: str, as_of: str, tolerance: float = 0.01) -> ToolResult:
@@ -309,8 +462,24 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"index": {"type": "string"}, "start": {"type": "string"}, "end": {"type": "string"}}, "required": ["index", "start", "end"], "additionalProperties": False}},
     {"name": "calculate_indicators", "description": "Compute causal SMA/EMA/RSI/MACD/Bollinger/ATR/KAMA/Supertrend/Ichimoku indicators.",
      "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "start": {"type": "string"}, "as_of": {"type": "string"}, "config": {"type": "object"}}, "required": ["ticker", "start", "as_of"], "additionalProperties": False}},
-    {"name": "detect_reversal_events", "description": "Detect timestamped technical reversal events and Bollinger bounce statistics.",
-     "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "start": {"type": "string"}, "as_of": {"type": "string"}, "event_config": {"type": "object"}}, "required": ["ticker", "start", "as_of"], "additionalProperties": False}},
+    {"name": "detect_reversal_events", "description": "Detect technical reversal events, compound indicator conditions (e.g. rsi_lte + bollinger_lower_touch with consecutive clustering, fixed-horizon returns, and base-rate significance), or algorithmic indicator divergences (bearish/bullish RSI/MACD divergence with pivot window and thresholds).",
+     "inputSchema": {
+         "type": "object",
+         "properties": {
+             "ticker": {"type": "string"},
+             "start": {"type": "string"},
+             "as_of": {"type": "string"},
+             "event_type": {"type": "string", "enum": ["bollinger_lower_touch", "conditional_event", "indicator_divergence", "all_events"]},
+             "conditions": {"type": "array", "items": {}},
+             "horizons": {"type": "array", "items": {"type": "integer"}},
+             "cluster_consecutive": {"type": "boolean"},
+             "success_return_threshold": {"type": "number"},
+             "divergence_config": {"type": "object"},
+             "event_config": {"type": "object"},
+         },
+         "required": ["ticker", "start", "as_of"],
+         "additionalProperties": False,
+     }},
     {"name": "find_support_resistance", "description": "Find confirmed pivot-based support and resistance zones without look-ahead bias.",
      "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "start": {"type": "string"}, "as_of": {"type": "string"}, "tolerance": {"type": "number"}}, "required": ["ticker", "start", "as_of"], "additionalProperties": False}},
     {"name": "rank_sector_relative_strength", "description": "Rank sector peers by trailing return vs peer/inclusive median and test catch-up hit rates.",
