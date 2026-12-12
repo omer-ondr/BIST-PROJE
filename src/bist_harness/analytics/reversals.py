@@ -224,6 +224,7 @@ def analyze_conditional_events(
     cluster_consecutive: bool = True,
     cluster_gap_days: int = 1,
     success_return_threshold: float = 0.0,
+    periods: list[Any] | None = None,
 ) -> dict[str, Any]:
     """Detect clustered compound technical events and compare fixed-horizon returns against unconditional base rates."""
     if not conditions:
@@ -287,16 +288,78 @@ def analyze_conditional_events(
         })
 
     window_indices = [int(i) for i in f.index[in_window]]
-    horizon_summary: dict[str, dict[str, Any]] = {}
-    any_significant = False
-    for h in norm_horizons:
+    horizon_summary = _horizon_statistics(f, event_rows, window_indices, norm_horizons, success_return_threshold)
+    any_significant = any(v["statistically_significant"] for v in horizon_summary.values())
+
+    period_results: list[dict[str, Any]] | None = None
+    period_comparisons: list[dict[str, Any]] | None = None
+    if periods:
+        period_results = []
+        for spec in _normalize_periods(periods, start):
+            p_events = [ev for ev in event_rows if spec["start"] <= ev["event_date"] <= spec["end"]]
+            p_window = [
+                int(i) for i in f.index[(f.session_date >= spec["start"]) & (f.session_date <= spec["end"])]
+            ]
+            stats = _horizon_statistics(f, p_events, p_window, norm_horizons, success_return_threshold)
+            period_results.append({
+                "label": spec["label"],
+                "start": spec["start"],
+                "end": spec["end"],
+                "event_count": len(p_events),
+                "event_dates": [ev["event_date"] for ev in p_events],
+                "small_sample_warning": len(p_events) < 10,
+                "horizons_summary": stats,
+            })
+        period_comparisons = _compare_periods(period_results, event_rows, norm_horizons)
+
+    recommended_action = "TECHNICAL_REVERSAL_CANDIDATE" if any_significant else ("INVESTIGATE" if len(event_rows) < 10 else "WATCH")
+    out = {
+        "analysis_type": "conditional_event",
+        "conditions": normalized_conditions,
+        "cluster_consecutive": cluster_consecutive,
+        "cluster_gap_days": cluster_gap_days,
+        "success_rule": f"close[t+h] / close[t] - 1 > {success_return_threshold:.4f}",
+        "method": {
+            "condition_rules": [c.get("rule", c.get("kind")) for c in normalized_conditions],
+            "event_merge_rule": (
+                f"Koşulu sağlayan ve aralarında en fazla {cluster_gap_days} işlem günü olan ardışık günler tek olay sayılır; "
+                "olay tarihi kümenin ilk günüdür."
+                if cluster_consecutive else "Her koşul günü ayrı olay sayılır."
+            ),
+            "forward_return_rule": "Getiri = olay günü kapanışından t+h işlem günü kapanışına; t+h kesim tarihini aşarsa olay o ufukta istatistikten çıkarılır.",
+            "base_rate_rule": "Koşulsuz temel oran: aynı dönemdeki tüm işlem günlerinden aynı ufuk ve aynı başarı ölçütüyle hesaplanır.",
+            "significance_rule": "İki yönlü kesin binom testi; en az 10 tamamlanmış olay, isabet > temel oran ve p < 0.05 gerekir.",
+        },
+        "raw_qualifying_days": len(raw_indices),
+        "clustered_event_count": len(event_rows),
+        "events": event_rows,
+        "horizons_summary": horizon_summary,
+        "statistically_significant": any_significant,
+        "recommended_action": recommended_action,
+    }
+    if period_results is not None:
+        out["periods"] = period_results
+        out["period_comparisons"] = period_comparisons
+    return out
+
+
+def _horizon_statistics(
+    f: pd.DataFrame,
+    event_rows: list[dict[str, Any]],
+    window_indices: list[int],
+    horizons: list[int],
+    success_return_threshold: float,
+) -> dict[str, dict[str, Any]]:
+    """Fixed-horizon outcome statistics of a set of events versus the unconditional base rate of its window."""
+    summary: dict[str, dict[str, Any]] = {}
+    for h in horizons:
         hs = str(h)
         completed = [ev for ev in event_rows if ev["horizons"][hs]["return_pct"] is not None]
         successes = sum(1 for ev in completed if ev["horizons"][hs]["upward_reversal"])
-        failures = len(completed) - successes
         rets = [ev["horizons"][hs]["return_pct"] for ev in completed]
         hit_rate = (successes / len(completed)) if completed else None
-        mean_ret = (sum(rets) / len(rets)) if rets else None
+        mean_ret = float(np.mean(rets)) if rets else None
+        median_ret = float(np.median(rets)) if rets else None
 
         base_rets = [
             float(f.close.iloc[idx + h] / f.close.iloc[idx] - 1.0)
@@ -319,16 +382,14 @@ def analyze_conditional_events(
             and p_two is not None
             and p_two < 0.05
         )
-        if sig:
-            any_significant = True
-
-        horizon_summary[hs] = {
+        summary[hs] = {
             "completed": len(completed),
             "excluded": len(event_rows) - len(completed),
             "successes": successes,
-            "failures": failures,
+            "failures": len(completed) - successes,
             "hit_rate_pct": round(hit_rate * 100.0, 2) if hit_rate is not None else None,
             "mean_return_pct": round(mean_ret, 2) if mean_ret is not None else None,
+            "median_return_pct": round(median_ret, 2) if median_ret is not None else None,
             "unconditional_base_n": base_n,
             "unconditional_base_rate_pct": round(base_rate * 100.0, 2) if base_rate is not None else None,
             "unconditional_mean_return_pct": round(base_mean_pct, 2) if base_mean_pct is not None else None,
@@ -338,21 +399,86 @@ def analyze_conditional_events(
             "small_sample": len(completed) < 30,
             "statistically_significant": sig,
         }
+    return summary
 
-    recommended_action = "TECHNICAL_REVERSAL_CANDIDATE" if any_significant else ("INVESTIGATE" if len(event_rows) < 10 else "WATCH")
-    return {
-        "analysis_type": "conditional_event",
-        "conditions": normalized_conditions,
-        "cluster_consecutive": cluster_consecutive,
-        "cluster_gap_days": cluster_gap_days,
-        "success_rule": f"close[t+h] / close[t] - 1 > {success_return_threshold:.4f}",
-        "raw_qualifying_days": len(raw_indices),
-        "clustered_event_count": len(event_rows),
-        "events": event_rows,
-        "horizons_summary": horizon_summary,
-        "statistically_significant": any_significant,
-        "recommended_action": recommended_action,
-    }
+
+def _normalize_periods(periods: list[Any], default_start: str) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for i, p in enumerate(periods):
+        if isinstance(p, (list, tuple)) and len(p) == 2:
+            p = {"start": p[0], "end": p[1]}
+        if not isinstance(p, dict) or not p.get("end"):
+            raise UnsupportedAnalysisError(f"Dönem tanımı geçersiz: {p!r}. Beklenen: {{'start': 'YYYY-MM-DD', 'end': 'YYYY-MM-DD'}}")
+        p_start = str(p.get("start") or default_start)[:10]
+        p_end = str(p["end"])[:10]
+        if p_start > p_end:
+            raise UnsupportedAnalysisError(f"Dönem başlangıcı bitişten sonra: {p_start} > {p_end}")
+        out.append({"label": f"{p_start}..{p_end}", "start": p_start, "end": p_end})
+    return out
+
+
+def _permutation_p_value(a: list[float], b: list[float], n_perm: int = 10000, seed: int = 0) -> float | None:
+    """Two-sided permutation test on the difference of means (deterministic seed)."""
+    if len(a) < 2 or len(b) < 2:
+        return None
+    pooled = np.asarray(a + b, dtype=float)
+    observed = abs(float(np.mean(a)) - float(np.mean(b)))
+    rng = np.random.default_rng(seed)
+    n_a = len(a)
+    hits = 0
+    for _ in range(n_perm):
+        perm = rng.permutation(pooled)
+        if abs(float(perm[:n_a].mean()) - float(perm[n_a:].mean())) >= observed - 1e-12:
+            hits += 1
+    return (hits + 1) / (n_perm + 1)
+
+
+def _compare_periods(
+    period_results: list[dict[str, Any]],
+    event_rows: list[dict[str, Any]],
+    horizons: list[int],
+) -> list[dict[str, Any]]:
+    """Compare the first period (reference) with each later period, per horizon, from separately computed values."""
+    if len(period_results) < 2:
+        return []
+    by_date = {ev["event_date"]: ev for ev in event_rows}
+    ref = period_results[0]
+    comparisons: list[dict[str, Any]] = []
+    for other in period_results[1:]:
+        per_h: dict[str, Any] = {}
+        for h in horizons:
+            hs = str(h)
+            a = [by_date[d]["horizons"][hs]["return_pct"] for d in ref["event_dates"] if by_date[d]["horizons"][hs]["return_pct"] is not None]
+            b = [by_date[d]["horizons"][hs]["return_pct"] for d in other["event_dates"] if by_date[d]["horizons"][hs]["return_pct"] is not None]
+            mean_a = ref["horizons_summary"][hs]["mean_return_pct"]
+            mean_b = other["horizons_summary"][hs]["mean_return_pct"]
+            if mean_a is None or mean_b is None:
+                direction = "NOT_COMPARABLE"
+                diff = None
+            else:
+                diff = round(mean_b - mean_a, 2)
+                direction = "LOWER" if diff < 0 else ("HIGHER" if diff > 0 else "EQUAL")
+            p = _permutation_p_value(a, b)
+            per_h[hs] = {
+                "reference_mean_return_pct": mean_a,
+                "comparison_mean_return_pct": mean_b,
+                "mean_difference_pp": diff,
+                "direction_of_mean": direction,
+                "permutation_p_value_two_sided": round(p, 4) if p is not None else None,
+                "statistically_significant": bool(p is not None and p < 0.05 and min(len(a), len(b)) >= 10),
+                "n_reference": len(a),
+                "n_comparison": len(b),
+            }
+        comparisons.append({
+            "reference_period": ref["label"],
+            "comparison_period": other["label"],
+            "by_horizon": per_h,
+            "interpretation_rule": (
+                "'Zayıfladı' yalnızca karşılaştırma dönemi ortalaması referanstan düşükse (direction_of_mean=LOWER) söylenebilir; "
+                "istatistiksel olarak anlamlı değilse 'anlamlı bir zayıflama gösterilemedi' denmelidir. EQUAL ise değişim yoktur."
+            ),
+        })
+    return comparisons
 
 
 def detect_divergence_events(

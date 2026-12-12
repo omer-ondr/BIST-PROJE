@@ -1,4 +1,4 @@
-"""Deterministic MCP server exposing the 15 financial tools over stdio JSON-RPC 2.0."""
+"""Deterministic MCP server exposing the 16 financial tools over stdio JSON-RPC 2.0."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from ..analytics.reversals import (
     events_from_frame,
     summarize,
 )
+from ..analytics.relative import compare_period_returns, period_returns
 from ..analytics.sector import rank_sector_relative_strength as _rank_sector
 from ..analytics.support_resistance import level_events
 from ..backtest.runner import run_backtest as _run_backtest
@@ -110,6 +111,7 @@ def _tool_detect_reversal_events(
     cluster_consecutive: bool = True,
     success_return_threshold: float = 0.0,
     divergence_config: dict | None = None,
+    periods: list[Any] | None = None,
 ) -> ToolResult:
     cfg = dict(event_config or {})
     tolerance = float(cfg.get("tolerance", 0.01))
@@ -132,6 +134,7 @@ def _tool_detect_reversal_events(
         "cluster_consecutive": effective_cluster,
         "success_return_threshold": effective_threshold,
         "divergence_config": div_cfg,
+        "periods": periods,
         "event_config": cfg,
     }
 
@@ -202,6 +205,7 @@ def _tool_detect_reversal_events(
                 horizons=cond_horizons,
                 cluster_consecutive=effective_cluster,
                 success_return_threshold=effective_threshold,
+                periods=periods,
             )
             payload = {
                 "supported": True,
@@ -235,6 +239,7 @@ def _tool_detect_reversal_events(
             horizons=[int(h) for h in (effective_horizons or [5, 10, 20])],
             cluster_consecutive=effective_cluster,
             success_return_threshold=effective_threshold,
+            periods=periods,
         )
         counts: dict[str, int] = {}
         for ev in events:
@@ -324,6 +329,33 @@ def _tool_rank_sector_relative_strength(
             dict(sector=sector, start=start, as_of=as_of, horizon=horizon, members=selected, median_basis=median_basis),
         ).model_copy(update={"tool_name": "rank_sector_relative_strength"})
     return res
+
+
+def _tool_compare_stock_returns(
+    tickers: list[str],
+    start: str,
+    as_of: str,
+    frequency: str = "monthly",
+) -> ToolResult:
+    if not isinstance(tickers, list) or len(tickers) != 2:
+        raise ValueError("tickers must contain exactly two symbols")
+    frames = {}
+    sources: list[str] = []
+    warnings: list[str] = []
+    for t in tickers:
+        bars, manifest, source, _, _ = _load_tradable_bars(t, start, as_of, warmup_days=40)
+        frames[_normalize_symbol(t)] = period_returns(bars.session_date, bars.adj_close, start, as_of, frequency)
+        sources.append(manifest["sha256"])
+        warnings.extend(source.warnings)
+    payload = compare_period_returns(frames, start, as_of, frequency)
+    return ToolResult(
+        tool_name="compare_stock_returns",
+        arguments={"tickers": [_normalize_symbol(t) for t in tickers], "start": start, "as_of": as_of, "frequency": frequency},
+        payload=payload,
+        source_ids=sources,
+        warnings=sorted(set(warnings)),
+        status="SUCCESS",
+    )
 
 
 def _tool_calculate_fundamental_change(
@@ -444,6 +476,7 @@ TOOL_HANDLERS = {
     "detect_reversal_events": _tool_detect_reversal_events,
     "find_support_resistance": _tool_find_support_resistance,
     "rank_sector_relative_strength": _tool_rank_sector_relative_strength,
+    "compare_stock_returns": _tool_compare_stock_returns,
     "test_weekday_pattern": lambda **kw: _test_weekday_pattern(**kw),
     "get_fundamental_metrics": lambda **kw: _get_fund_metrics(**kw),
     "calculate_fundamental_change": _tool_calculate_fundamental_change,
@@ -475,6 +508,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
              "cluster_consecutive": {"type": "boolean"},
              "success_return_threshold": {"type": "number"},
              "divergence_config": {"type": "object"},
+             "periods": {"type": "array", "items": {"type": "object", "properties": {"start": {"type": "string"}, "end": {"type": "string"}}}},
              "event_config": {"type": "object"},
          },
          "required": ["ticker", "start", "as_of"],
@@ -484,6 +518,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
      "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "start": {"type": "string"}, "as_of": {"type": "string"}, "tolerance": {"type": "number"}}, "required": ["ticker", "start", "as_of"], "additionalProperties": False}},
     {"name": "rank_sector_relative_strength", "description": "Rank sector peers by trailing return vs peer/inclusive median and test catch-up hit rates.",
      "inputSchema": {"type": "object", "properties": {"sector": {"type": "string"}, "as_of": {"type": "string"}, "horizon": {"type": "integer"}, "members": {"type": "array", "items": {"type": "string"}}, "median_basis": {"type": "string"}, "start": {"type": "string"}}, "required": ["sector", "as_of"], "additionalProperties": False}},
+    {"name": "compare_stock_returns", "description": "Compare two tickers' monthly/weekly/quarterly dividend-adjusted returns: per-period returns, spread (first minus second, pp), widest spread period and cumulative gap.",
+     "inputSchema": {"type": "object", "properties": {"tickers": {"type": "array", "items": {"type": "string"}}, "start": {"type": "string"}, "as_of": {"type": "string"}, "frequency": {"type": "string", "enum": ["monthly", "weekly", "quarterly"]}}, "required": ["tickers", "start", "as_of"], "additionalProperties": False}},
     {"name": "test_weekday_pattern", "description": "Test in-sample and out-of-sample weekday/multi-day return sequences after costs.",
      "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "pattern": {"type": "string"}, "start": {"type": "string"}, "as_of": {"type": "string"}, "split": {"type": "string"}, "cost_bps_per_leg": {"type": "integer"}}, "required": ["ticker", "start", "as_of"], "additionalProperties": False}},
     {"name": "get_fundamental_metrics", "description": "Retrieve point-in-time quarterly financial statement metrics available on or before as_of.",

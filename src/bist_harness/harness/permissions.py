@@ -10,7 +10,7 @@ TOOL_PERMISSIONS: dict[str, frozenset[str]] = {
     "LOAD_MARKET_DATA": frozenset({"get_stock_history", "get_index_history"}),
     "CHECK_DATA_QUALITY": frozenset({"check_data_quality"}),
     "CALCULATE_TECHNICALS": frozenset({"calculate_indicators", "find_support_resistance"}),
-    "RUN_SECTOR_RELATIVE_ANALYSIS": frozenset({"rank_sector_relative_strength"}),
+    "RUN_SECTOR_RELATIVE_ANALYSIS": frozenset({"rank_sector_relative_strength", "compare_stock_returns"}),
     "RUN_PATTERN_AND_REVERSAL_ANALYSIS": frozenset({"detect_reversal_events", "test_weekday_pattern"}),
     "LOAD_FUNDAMENTALS": frozenset({"get_fundamental_metrics", "calculate_fundamental_change"}),
     "LOAD_MACRO_CONTEXT": frozenset({"get_macro_context"}),

@@ -120,3 +120,46 @@ def test_unsupported_analysis_returns_error():
     assert res.status == "ERROR"
     assert "UNSUPPORTED_ANALYSIS" in res.warnings
     assert res.payload["supported"] is False
+
+
+def test_conditional_events_split_into_periods_with_separate_statistics():
+    from bist_harness.analytics.reversals import analyze_conditional_events
+
+    dates = list(pd.bdate_range("2025-12-01", periods=40).strftime("%Y-%m-%d"))
+    close = [10.0 + 0.01 * i for i in range(40)]
+    low = list(close)
+    bb_lower = [c - 1 for c in close]
+    for i in (2, 3, 25):  # 2 and 3 merge into one event in period 1; 25 is in period 2
+        low[i] = bb_lower[i] - 0.1
+    close[7] = 11.0   # +5d after idx 2 strongly up
+    close[30] = 9.0   # +5d after idx 25 down
+    frame = pd.DataFrame(dict(session_date=dates, close=close, low=low, bb_lower=bb_lower, rsi=50.0))
+    split = dates[20]
+    out = analyze_conditional_events(
+        frame, [], dates[0], conditions=["bollinger_lower_touch"], horizons=[5],
+        periods=[{"start": dates[0], "end": dates[19]}, {"start": split, "end": dates[-1]}],
+    )
+    p1, p2 = out["periods"]
+    assert (p1["event_count"], p2["event_count"]) == (1, 1)
+    assert p1["event_dates"] == [dates[2]] and p2["event_dates"] == [dates[25]]
+    m1 = p1["horizons_summary"]["5"]["mean_return_pct"]
+    m2 = p2["horizons_summary"]["5"]["mean_return_pct"]
+    assert m1 > 0 > m2
+    cmp5 = out["period_comparisons"][0]["by_horizon"]["5"]
+    assert cmp5["direction_of_mean"] == "LOWER"
+    assert cmp5["statistically_significant"] is False  # n < 10 per period
+    assert "event_merge_rule" in out["method"]
+
+
+def test_compare_period_returns_monthly_spread():
+    from bist_harness.analytics.relative import compare_period_returns, period_returns
+
+    sessions = pd.Series(["2024-12-31", "2025-01-15", "2025-01-31", "2025-02-14", "2025-02-28", "2025-03-05"])
+    a = period_returns(sessions, pd.Series([100, 105, 110, 100, 99, 99]), "2025-01-01", "2025-03-05", "monthly")
+    b = period_returns(sessions, pd.Series([50, 50, 50, 55, 60, 60]), "2025-01-01", "2025-03-05", "monthly")
+    out = compare_period_returns({"A.IS": a, "B.IS": b}, "2025-01-01", "2025-03-05", "monthly")
+    rows = {r["period"]: r for r in out["periods"]}
+    assert rows["2025-01"]["A.IS_return_pct"] == 10.0 and rows["2025-01"]["B.IS_return_pct"] == 0.0
+    assert rows["2025-02"]["spread_pp"] == -30.0   # A -10%, B +20%
+    assert rows["2025-03"]["partial_period"] is True
+    assert out["widest_abs_spread"]["period"] == "2025-02"
