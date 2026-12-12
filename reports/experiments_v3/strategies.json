@@ -9,9 +9,9 @@
   "cost_bps_per_leg": 10.0,
   "evidence_summary": {
     "fundamental": {
-      "rows": 12,
-      "passing": 4,
-      "first_available": "2025-09-11T15:30:00+00:00"
+      "rows": 20,
+      "passing": 7,
+      "first_available": "2025-03-05T21:39:11+00:00"
     },
     "macro": {
       "rows": 55,
@@ -19,129 +19,209 @@
       "first_available": "2024-03-04T07:00:00+00:00"
     },
     "context": {
-      "rows": 12,
-      "passing": 12,
-      "first_available": "2025-09-11T15:30:00+00:00"
+      "rows": 20,
+      "passing": 20,
+      "first_available": "2025-03-05T21:39:11+00:00"
     }
   },
   "evidence_rows": [
     {
       "layer": "fundamental",
       "ticker": "BIMAS.IS",
-      "available_at": "2025-11-10T15:30:00+00:00",
-      "expires_on": "2026-03-09",
+      "available_at": "2025-03-11T21:15:21+00:00",
+      "expires_on": "2025-05-08",
       "passes": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2025Q3",
-      "period": "2025-09-30",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1405385",
+      "period": "2024-12-31",
       "rule": "first_or_no_margin:net_profit_positive"
     },
     {
       "layer": "fundamental",
       "ticker": "BIMAS.IS",
-      "available_at": "2026-03-09T15:30:00+00:00",
-      "expires_on": "2026-05-08",
+      "available_at": "2025-05-08T17:01:12+00:00",
+      "expires_on": "2025-08-14",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2025Q4",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435886",
+      "period": "2025-03-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-08-14T17:21:13+00:00",
+      "expires_on": "2025-11-10",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1478794",
+      "period": "2025-06-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-11-10T17:11:03+00:00",
+      "expires_on": "2026-03-10",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1514897",
+      "period": "2025-09-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2026-03-10T22:05:45+00:00",
+      "expires_on": "2026-05-11",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1570150",
       "period": "2025-12-31",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "BIMAS.IS",
-      "available_at": "2026-05-08T15:30:00+00:00",
+      "available_at": "2026-05-11T19:34:33+00:00",
       "expires_on": "2026-08-17",
-      "passes": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2026Q1",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1605794",
       "period": "2026-03-31",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "BIMAS.IS",
-      "available_at": "2026-08-17T15:30:00+00:00",
+      "available_at": "2026-08-17T19:35:30+00:00",
       "expires_on": "2026-09-10",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2026Q2",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1651656",
       "period": "2026-06-30",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "MGROS.IS",
-      "available_at": "2025-11-06T15:30:00+00:00",
+      "available_at": "2025-03-05T21:39:11+00:00",
+      "expires_on": "2025-05-07",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1401143",
+      "period": "2024-12-31",
+      "rule": "first_or_no_margin:net_profit_positive"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-05-07T15:48:28+00:00",
+      "expires_on": "2025-08-12",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435069",
+      "period": "2025-03-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-08-12T17:49:43+00:00",
+      "expires_on": "2025-11-06",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1477134",
+      "period": "2025-06-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-11-06T17:04:21+00:00",
       "expires_on": "2026-03-04",
       "passes": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2025Q3",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1512496",
       "period": "2025-09-30",
-      "rule": "first_or_no_margin:net_profit_positive"
+      "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "MGROS.IS",
-      "available_at": "2026-03-04T15:30:00+00:00",
+      "available_at": "2026-03-04T21:40:41+00:00",
       "expires_on": "2026-05-05",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2025Q4",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1566129",
       "period": "2025-12-31",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "MGROS.IS",
-      "available_at": "2026-05-05T15:30:00+00:00",
+      "available_at": "2026-05-05T18:57:40+00:00",
       "expires_on": "2026-08-11",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2026Q1",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1601478",
       "period": "2026-03-31",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "MGROS.IS",
-      "available_at": "2026-08-11T15:30:00+00:00",
+      "available_at": "2026-08-11T18:43:53+00:00",
       "expires_on": "2026-09-10",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2026Q2",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1648240",
       "period": "2026-06-30",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "MAVI.IS",
-      "available_at": "2025-09-11T15:30:00+00:00",
-      "expires_on": "2025-12-10",
+      "available_at": "2025-03-18T15:26:35+00:00",
+      "expires_on": "2025-06-10",
       "passes": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q2",
-      "period": "2025-07-31",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1408001",
+      "period": "2025-01-31",
       "rule": "first_or_no_margin:net_profit_positive"
     },
     {
       "layer": "fundamental",
       "ticker": "MAVI.IS",
-      "available_at": "2025-12-10T15:30:00+00:00",
-      "expires_on": "2026-03-19",
+      "available_at": "2025-06-10T15:17:21+00:00",
+      "expires_on": "2025-09-17",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1447001",
+      "period": "2025-04-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-09-17T15:12:33+00:00",
+      "expires_on": "2025-12-10",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q3",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1490659",
+      "period": "2025-07-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-12-10T15:11:12+00:00",
+      "expires_on": "2026-03-17",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1525691",
       "period": "2025-10-31",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "MAVI.IS",
-      "available_at": "2026-03-19T15:30:00+00:00",
+      "available_at": "2026-03-17T15:17:43+00:00",
       "expires_on": "2026-06-09",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q4",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1573605",
       "period": "2026-01-31",
       "rule": "margin_not_down_and_leverage_not_up"
     },
     {
       "layer": "fundamental",
       "ticker": "MAVI.IS",
-      "available_at": "2026-06-09T15:30:00+00:00",
+      "available_at": "2026-06-09T15:18:07+00:00",
       "expires_on": "2026-09-10",
       "passes": false,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2026Q1",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1615539",
       "period": "2026-04-30",
       "rule": "margin_not_down_and_leverage_not_up"
     },
@@ -698,121 +778,201 @@
     {
       "layer": "context",
       "ticker": "BIMAS.IS",
-      "available_at": "2025-11-10T15:30:00+00:00",
+      "available_at": "2025-03-11T21:15:21+00:00",
+      "expires_on": "2025-07-09",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1405385",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-05-08T17:01:12+00:00",
+      "expires_on": "2025-09-05",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435886",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-08-14T17:21:13+00:00",
+      "expires_on": "2025-12-12",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1478794",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-11-10T17:11:03+00:00",
       "expires_on": "2026-03-10",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2025Q3",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1514897",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "BIMAS.IS",
-      "available_at": "2026-03-09T15:30:00+00:00",
-      "expires_on": "2026-07-07",
+      "available_at": "2026-03-10T22:05:45+00:00",
+      "expires_on": "2026-07-08",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2025Q4",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1570150",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "BIMAS.IS",
-      "available_at": "2026-05-08T15:30:00+00:00",
-      "expires_on": "2026-09-05",
+      "available_at": "2026-05-11T19:34:33+00:00",
+      "expires_on": "2026-09-08",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2026Q1",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1605794",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "BIMAS.IS",
-      "available_at": "2026-08-17T15:30:00+00:00",
+      "available_at": "2026-08-17T19:35:30+00:00",
       "expires_on": "2026-09-10",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/885-bim-birlesik-magazalar-a-s#2026Q2",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1651656",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MGROS.IS",
-      "available_at": "2025-11-06T15:30:00+00:00",
+      "available_at": "2025-03-05T21:39:11+00:00",
+      "expires_on": "2025-07-03",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1401143",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-05-07T15:48:28+00:00",
+      "expires_on": "2025-09-04",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435069",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-08-12T17:49:43+00:00",
+      "expires_on": "2025-12-10",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1477134",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-11-06T17:04:21+00:00",
       "expires_on": "2026-03-06",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2025Q3",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1512496",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MGROS.IS",
-      "available_at": "2026-03-04T15:30:00+00:00",
+      "available_at": "2026-03-04T21:40:41+00:00",
       "expires_on": "2026-07-02",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2025Q4",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1566129",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MGROS.IS",
-      "available_at": "2026-05-05T15:30:00+00:00",
+      "available_at": "2026-05-05T18:57:40+00:00",
       "expires_on": "2026-09-02",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2026Q1",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1601478",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MGROS.IS",
-      "available_at": "2026-08-11T15:30:00+00:00",
+      "available_at": "2026-08-11T18:43:53+00:00",
       "expires_on": "2026-09-10",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/998-migros-ticaret-a-s#2026Q2",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1648240",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MAVI.IS",
-      "available_at": "2025-09-11T15:30:00+00:00",
-      "expires_on": "2026-01-09",
+      "available_at": "2025-03-18T15:26:35+00:00",
+      "expires_on": "2025-07-16",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q2",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1408001",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MAVI.IS",
-      "available_at": "2025-12-10T15:30:00+00:00",
+      "available_at": "2025-06-10T15:17:21+00:00",
+      "expires_on": "2025-10-08",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1447001",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-09-17T15:12:33+00:00",
+      "expires_on": "2026-01-15",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1490659",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-12-10T15:11:12+00:00",
       "expires_on": "2026-04-09",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q3",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1525691",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MAVI.IS",
-      "available_at": "2026-03-19T15:30:00+00:00",
-      "expires_on": "2026-07-17",
+      "available_at": "2026-03-17T15:17:43+00:00",
+      "expires_on": "2026-07-15",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2025Q4",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1573605",
       "rule": "scheduled_kap_report_within_120_days"
     },
     {
       "layer": "context",
       "ticker": "MAVI.IS",
-      "available_at": "2026-06-09T15:30:00+00:00",
+      "available_at": "2026-06-09T15:18:07+00:00",
       "expires_on": "2026-09-10",
       "passes": true,
       "verified": true,
-      "source_id": "https://www.kap.org.tr/tr/sirket-bilgileri/ozet/3563-mavi-giyim-sanayi-ve-ticaret-a-s#2026Q1",
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1615539",
       "rule": "scheduled_kap_report_within_120_days"
     }
   ],
@@ -838,34 +998,34 @@
       "fees": 37063.6185736335
     },
     "S-C": {
-      "total_return": -0.03149971047714051,
+      "total_return": -0.06742523072101747,
       "market_return": 0.9046102277660233,
       "buy_hold_return": 0.890195514401048,
-      "market_difference": -0.9361099382431638,
-      "max_drawdown": -0.08774627336516949,
-      "trades": 23.0,
-      "signal_count": 23.0,
-      "fees": 4687.180376353595
+      "market_difference": -0.9720354584870408,
+      "max_drawdown": -0.13922451340523545,
+      "trades": 32.0,
+      "signal_count": 32.0,
+      "fees": 5947.813660122894
     },
     "S-D": {
-      "total_return": 0.01809655796340115,
+      "total_return": -0.019974416183243915,
       "market_return": 0.9046102277660233,
       "buy_hold_return": 0.890195514401048,
-      "market_difference": -0.8865136698026221,
-      "max_drawdown": -0.06412971256540856,
-      "trades": 19.0,
-      "signal_count": 19.0,
-      "fees": 3769.720305530238
+      "market_difference": -0.9245846439492672,
+      "max_drawdown": -0.09542695494818121,
+      "trades": 20.0,
+      "signal_count": 20.0,
+      "fees": 3825.01140946039
     },
     "S-E": {
-      "total_return": 0.01809655796340115,
+      "total_return": -0.019974416183243915,
       "market_return": 0.9046102277660233,
       "buy_hold_return": 0.890195514401048,
-      "market_difference": -0.8865136698026221,
-      "max_drawdown": -0.06412971256540856,
-      "trades": 19.0,
-      "signal_count": 19.0,
-      "fees": 3769.720305530238
+      "market_difference": -0.9245846439492672,
+      "max_drawdown": -0.09542695494818121,
+      "trades": 20.0,
+      "signal_count": 20.0,
+      "fees": 3825.01140946039
     }
   },
   "rules": {

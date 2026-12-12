@@ -234,6 +234,16 @@ def write_catalog(rows: list[dict[str, str]], path: Path = CATALOG) -> int:
     return len(rows)
 
 
+def write_approved_sources(path: Path = ROOT / "configs" / "approved_sources.yaml") -> int:
+    """List every KAP notification the catalog cites as an approved context source (verified primary links)."""
+    with CATALOG.open(encoding="utf-8") as fh:
+        urls = sorted({r["source_url"] for r in csv.DictReader(fh) if "/Bildirim/" in r["source_url"]},
+                      key=lambda u: int(u.rsplit("/", 1)[1]))
+    lines = ["kap_disclosures:", *(f"- {u}" for u in urls), "approved_speech: []", ""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return len(urls)
+
+
 def universe() -> list[str]:
     with (ROOT / "configs" / "universe.csv").open(encoding="utf-8") as fh:
         return [r["ticker"] for r in csv.DictReader(fh)]
@@ -250,3 +260,4 @@ if __name__ == "__main__":
         print("  -", n)
     if a.cmd == "write":
         print(f"catalog: {write_catalog(built)} company rows written")
+        print(f"approved_sources: {write_approved_sources()} KAP notifications")

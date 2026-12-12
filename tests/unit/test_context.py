@@ -5,10 +5,11 @@ from bist_harness.context.speech import get_speech_features
 def test_future_news_excluded():
     before = get_news_events("TUPRS.IS", "2025-07-29T18:33:38+03:00")
     after = get_news_events("TUPRS.IS", "2025-07-29T18:33:39+03:00")
-    assert before.payload == []
-    assert len(after.payload) == 1
-    assert after.payload[0]["event_type"] == "financial_report"
-    assert after.source_ids == ["https://www.kap.org.tr/tr/Bildirim/1467923"]
+    report = "https://www.kap.org.tr/tr/Bildirim/1467923"
+    assert report not in before.source_ids
+    assert report in after.source_ids
+    assert len(after.payload) == len(before.payload) + 1
+    assert all(e["event_type"] == "financial_report" for e in after.payload)
 
 
 def speech(tmp_path, text, score=-0.2):

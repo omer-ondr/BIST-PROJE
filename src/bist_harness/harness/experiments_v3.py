@@ -168,7 +168,7 @@ def write_report(out_dir: Path) -> str:
         es = s["evidence_summary"]
         lines += ["", "Kanıt katmanları (gerçek kayıtlar): " + "; ".join(
             f"{k}: {v['rows']} kayıt, {v['passing']} geçen, ilk yayın {v['first_available']}" for k, v in es.items()),
-            "", "Not: Temel veri kataloğu 2025Q3 bildirimleriyle başladığı için S-C ve sonrası bu tarihten önce pozisyon açamaz. "
+            "", f"Not: Temel veri katmanının ilk KAP bildirimi {es['fundamental']['first_available']} tarihlidir; S-C ve sonrası bu andan önce pozisyon açamaz. "
                 "Katalogdaki KAP bağlam olaylarının tamamı planlı finansal rapor olduğundan S-E filtresi S-D'ye göre ek bir eleme yapmaz."]
     text = "\n".join(lines) + "\n"
     (out_dir / "experiments.md").write_text(text, encoding="utf-8")
