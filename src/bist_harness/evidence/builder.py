@@ -34,6 +34,8 @@ SUPPORTED_TOOLS = {
 }
 
 SNAPSHOT_TOOLS = {
+    "compare_stock_returns",
+    "analyze_disclosure_reaction",
     "get_stock_history",
     "get_index_history",
     "calculate_indicators",
