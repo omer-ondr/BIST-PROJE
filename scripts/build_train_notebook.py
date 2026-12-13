@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVE_OUT = "/content/drive/MyDrive/BIST-Proje/qwen-bist-v3"
+DRIVE_ROOT = "/content/drive/MyDrive/BIST-Proje"
 
 
 def md(text: str) -> dict:
@@ -27,10 +27,12 @@ def writefile(target: str, source: Path | str) -> dict:
 def main() -> None:
     cfg = yaml.safe_load((ROOT / "configs/train.yaml").read_text(encoding="utf-8"))
     hashes = cfg["hashes"]
+    name = Path(cfg["output"]).name  # e.g. qwen-bist-v4
+    DRIVE_OUT = f"{DRIVE_ROOT}/{name}"
     colab_cfg = dict(cfg, output=DRIVE_OUT)
     cells = [
         md(f"""
-# BIST projesi — Qwen3-4B QLoRA eğitimi (SFT v3, {cfg['epochs']} epoch)
+# BIST projesi — Qwen3-4B QLoRA eğitimi ({name}: SFT v3 verisi, {cfg['epochs']} epoch, karar ağırlığı {cfg.get('decision_weight', 1.0)})
 1. **Çalışma zamanı → GPU** seçin (T4 yeterli; L4/A100 daha hızlı).
 2. İlk hücre Drive'ı bağlar ve `train.jsonl` + `validation.jsonl` dosyalarını ister (SHA-256 kontrol edilir).
 3. *Pilot* hücresi 3 adımlık kısa bir deneme yapar (bellek ve süre ölçümü). Sorun yoksa *Tam eğitim* hücresini çalıştırın.
@@ -59,9 +61,12 @@ drive_data = out / "data"
 drive_data.mkdir(exist_ok=True)
 def valid(p, name):
     return p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == expected[name]
+# the data files may already be on Drive from an earlier run with the same dataset
+earlier = [drive_data] + sorted(Path("{DRIVE_ROOT}").glob("*/data"))
 for name in expected:
-    if not valid(data_dir / name, name) and valid(drive_data / name, name):
-        (data_dir / name).write_bytes((drive_data / name).read_bytes())
+    for folder in earlier:
+        if not valid(data_dir / name, name) and valid(folder / name, name):
+            (data_dir / name).write_bytes((folder / name).read_bytes())
 if not all(valid(data_dir / n, n) for n in expected):
     print("train.jsonl ve validation.jsonl dosyalarını birlikte seçin.")
     upload = files.upload()
@@ -127,7 +132,7 @@ print("Model:", result["response"][:1500])
 """),
         code("""
 import shutil
-archive = shutil.make_archive("/content/qwen-bist-v3", "zip", out, ".")
+archive = shutil.make_archive("/content/" + out.name, "zip", out, ".")
 print(archive, hashlib.sha256(Path(archive).read_bytes()).hexdigest())
 files.download(archive)
 """),

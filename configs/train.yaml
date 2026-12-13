@@ -1,12 +1,12 @@
 model: Qwen/Qwen3-4B-Instruct-2507
 revision: cdbee75f17c01a7cc42f958dc650907174af0554
 data_dir: data/sft/bist-v3
-output: artifacts/qwen-bist-v3
+output: artifacts/qwen-bist-v4
 hashes:
   train: e96137cfe74212563e829706bb71dd47508eae9171ad812627846f5490988298
   validation: a3b1e3161ce1ade5f4c59d5c0000a60fb9d7c5b1413dd9d80c767f41318c8e90
 max_length: 12288
-epochs: 2
+epochs: 3
 accumulation: 8
 evals_per_epoch: 3
 eval_examples: 32
@@ -14,5 +14,6 @@ warmup_ratio: 0.05
 rank: 16
 alpha: 32
 dropout: 0.05
-learning_rate: 0.0001
+learning_rate: 0.0002
 seed: 42
+decision_weight: 5.0

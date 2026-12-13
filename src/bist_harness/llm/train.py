@@ -53,8 +53,17 @@ def _clean(messages):
     return [{k: v for k, v in m.items() if k != "train"} for m in messages]
 
 
-def encode_chat(messages, tokenizer, limit, tools=None):
-    """Render with the pinned template (and tools); label only trainable assistant turns."""
+DONE_SENTINEL = "KANIT_TOPLAMA_TAMAM"
+STATE_LINE = "Analitik durum:"
+
+
+def encode_chat(messages, tokenizer, limit, tools=None, decision_weight=1.0):
+    """Render with the pinned template (and tools); label only trainable assistant turns.
+
+    `weights` gives every labelled token a loss weight: `decision_weight` for decision tokens (a whole tool-call
+    turn, the evidence-done turn, and the final "Analitik durum" line), 1.0 for the rest of the answer. The answer
+    body is long and mostly copied from tool output, so without weights these few decisions barely move the loss.
+    """
     clean = _clean(messages)
     kwargs = {"tools": tools} if tools else {}
 
@@ -67,6 +76,7 @@ def encode_chat(messages, tokenizer, limit, tools=None):
     if len(ids) > limit:
         raise ValueError(f"chat requires {len(ids)} tokens, limit is {limit}")
     labels = [-100] * len(ids)
+    weights = [0.0] * len(ids)
     for i, message in enumerate(messages):
         if message["role"] != "assistant" or message.get("train") is False:
             continue
@@ -78,11 +88,17 @@ def encode_chat(messages, tokenizer, limit, tools=None):
         target = tokenizer.decode([ids[j] for j in selected], clean_up_tokenization_spaces=False)
         if target != through[len(prefix):]:
             raise ValueError("assistant label boundary lost content")
+        content = message.get("content") or ""
+        decision_turn = bool(message.get("tool_calls")) or content.strip() == DONE_SENTINEL
+        state_at = through.rfind(STATE_LINE)
+        state_from = state_at if state_at >= len(prefix) else len(through)
         for j in selected:
             labels[j] = ids[j]
+            start = tokens["offset_mapping"][j][0]
+            weights[j] = decision_weight if decision_turn or start >= state_from else 1.0
     if all(label == -100 for label in labels):
         raise ValueError("missing assistant target")
-    return dict(input_ids=ids, attention_mask=[1] * len(ids), labels=labels)
+    return dict(input_ids=ids, attention_mask=[1] * len(ids), labels=labels, weights=weights)
 
 
 def prepare(config, tokenizer, splits=("train", "validation")):
@@ -100,7 +116,8 @@ def prepare(config, tokenizer, splits=("train", "validation")):
             samples.add(record["sample_id"])
             if questions.setdefault(record["question"], split) != split:
                 raise ValueError("the same question appears in two splits")
-            rows.append(encode_chat(record["messages"], tokenizer, config["max_length"], record.get("tools")))
+            rows.append(encode_chat(record["messages"], tokenizer, config["max_length"], record.get("tools"),
+                                    float(config.get("decision_weight", 1.0))))
         out[split] = rows
     return out
 
@@ -132,7 +149,7 @@ def latest_checkpoint(directory):
 
 
 def target_loss(model, inputs):
-    """Mean next-token cross-entropy over labelled positions; logits only where a label exists."""
+    """Weighted mean next-token cross-entropy over labelled positions; logits only where a label exists."""
     import torch.nn.functional as F
 
     labels = inputs["labels"]
@@ -142,7 +159,11 @@ def target_loss(model, inputs):
         # batch size 1 without padding: no mask, so attention runs as a causal SDPA kernel
         out = model(input_ids=inputs["input_ids"], logits_to_keep=keep)
     logits = out.logits[0].float()
-    return F.cross_entropy(logits, shifted[0, keep])
+    if "weights" not in inputs:
+        return F.cross_entropy(logits, shifted[0, keep])
+    weights = inputs["weights"][0, 1:][keep].float()
+    per_token = F.cross_entropy(logits, shifted[0, keep], reduction="none")
+    return (per_token * weights).sum() / weights.sum()
 
 
 def train_adapter(config_path: str) -> str:
@@ -231,7 +252,8 @@ def train_adapter(config_path: str) -> str:
         train_runtime_seconds=next((h["train_runtime"] for h in history if "train_runtime" in h), None))
     summary["token_counts"] = {
         split: dict(examples=len(records), max_length=max(len(r["labels"]) for r in records),
-                    assistant_tokens=sum(sum(v != -100 for v in r["labels"]) for r in records))
+                    assistant_tokens=sum(sum(v != -100 for v in r["labels"]) for r in records),
+                    decision_tokens=sum(sum(w > 1.0 for w in r["weights"]) for r in records))
         for split, records in rows.items()
     }
     temporary = out / "training.json.tmp"

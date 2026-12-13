@@ -63,7 +63,7 @@ print('base model:', cfg['model'], cfg['revision'], '(local: %s)' % local_base)
     code("""
 import subprocess, torch
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'transformers>=4.55,<5', 'peft>=0.15.0', 'accelerate',
-                'exchange-calendars>=4.13,<5', 'pydantic>=2.10,<3', 'PyYAML'], check=True)
+                'exchange-calendars>=4.13,<5', 'pydantic>=2.10,<3', 'PyYAML', 'bitsandbytes>=0.45'], check=True)
 # Kaggle ships torchao 0.10; recent peft refuses to load any LoRA adapter while an older torchao is installed.
 # The project does not use torchao, so it is removed (restart the session if peft was already imported).
 subprocess.run([sys.executable, '-m', 'pip', 'uninstall', '-y', '-q', 'torchao'], check=False)
@@ -149,12 +149,52 @@ print('İndirin: /kaggle/working/results_v3.zip')
 ]
 
 
+NF4_CHECK = CELLS[:3] + [
+    md("""
+## Tanı: 4-bit (eğitimdeki gibi) ve 16-bit birleşik çalıştırma, aynı 17 soruda
+Çift hisse, haftanın günü, güvenlik ve gösterge sorularında beklenen etiketler (HOLD / REJECT_SIGNAL / WATCH / HOLD)
+16-bit birleşik çalıştırmada çoğunlukla WATCH çıktı. Bu hücre aynı ince ayarlı adaptörü GPU 0'da NF4 tabanla
+(eğitimdeki niceleme), GPU 1'de 16-bit tabanla aynı anda çalıştırır ve etiket doğruluklarını karşılaştırır (~30 dk).
+"""),
+    code("""
+import copy
+recs = [json.loads(l) for l in Path('data/sft/bist-v3/test.jsonl').read_text().splitlines() if l.strip()]
+subset = [r for r in recs if r['family'] in ('pair', 'weekday', 'safety', 'ind')]
+Path('/kaggle/working/nf4_check').mkdir(exist_ok=True)
+Path('/kaggle/working/nf4_check/subset.jsonl').write_text(''.join(json.dumps(r, ensure_ascii=False) + '\\n' for r in subset))
+procs = []
+for gpu, mode in ((0, 'nf4'), (1, 'full')):
+    c = json.loads(Path('configs/runtime.yaml').read_text())
+    if mode == 'nf4':
+        c['runtime_quantization'] = 'nf4'
+    Path(f'configs/runtime_{mode}.yaml').write_text(json.dumps(c))
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(work / 'src'))
+    procs.append(subprocess.Popen([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'run', '--model', 'finetuned',
+                                   '--config', f'configs/runtime_{mode}.yaml', '--out', f'/kaggle/working/nf4_check/{mode}',
+                                   '--data', '/kaggle/working/nf4_check/subset.jsonl'],
+                                  env=env, stdout=open(f'/kaggle/working/nf4_check/{mode}.log', 'w'), stderr=subprocess.STDOUT))
+print('çıkış kodları:', [p.wait() for p in procs])
+for mode in ('nf4', 'full'):
+    rows = [json.loads(l) for l in Path(f'/kaggle/working/nf4_check/{mode}/finetuned.jsonl').read_text().splitlines() if l.strip()]
+    print(mode, 'etiket doğru:', sum(r['label_correct'] for r in rows), '/', len(rows),
+          '| araç doğru:', sum(r['tool_selection_correct'] for r in rows), '| geçen:', sum(r['final_passed'] for r in rows),
+          '| çökme:', sum(1 for r in rows if r.get('error')))
+    print('   ', [(r['family'], r.get('reference_state'), r.get('model_state'), r.get('error', '')[:40]) for r in rows])
+shutil.make_archive('/kaggle/working/nf4_check_results', 'zip', '/kaggle/working/nf4_check')
+print('İndirin: /kaggle/working/nf4_check_results.zip')
+"""),
+]
+
+
 def main() -> None:
     nb = {"cells": CELLS, "metadata": {"kernelspec": {"display_name": "Python 3", "name": "python3"},
                                        "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True}},
           "nbformat": 4, "nbformat_minor": 5}
     (ROOT / "notebooks/05_kaggle_live_v3.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("notebooks/05_kaggle_live_v3.ipynb written")
+    nb_check = dict(nb, cells=NF4_CHECK)
+    (ROOT / "notebooks/06_kaggle_nf4_check.ipynb").write_text(json.dumps(nb_check, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("notebooks/06_kaggle_nf4_check.ipynb written")
 
 
 if __name__ == "__main__":

@@ -94,7 +94,10 @@ def load_runtime_model(model_config: dict, *, use_adapter: bool = True) -> tuple
             raise ValueError("adapter checksum mismatch")
 
     device_key = "cuda" if torch.cuda.is_available() else "cpu"
-    cache_key = f"{out}::{device_key}::{use_adapter}::{actual_sha}"
+    # runtime_quantization "nf4" runs the base exactly as it was quantized during QLoRA training (adapter unmerged);
+    # the default loads an fp16/bf16 base and merges the adapter into it when the GPU has room.
+    nf4 = model_config.get("runtime_quantization") == "nf4" and device_key == "cuda"
+    cache_key = f"{out}::{device_key}::{use_adapter}::{actual_sha}::{'nf4' if nf4 else 'full'}"
     if cache_key in _RUNTIME_MODEL_CACHE:
         return _RUNTIME_MODEL_CACHE[cache_key]
 
@@ -105,7 +108,7 @@ def load_runtime_model(model_config: dict, *, use_adapter: bool = True) -> tuple
         tokenizer = AutoTokenizer.from_pretrained(model_config.get("model_path", model_config["model"]),
                                                   revision=None if model_config.get("model_path") else model_config["revision"])
 
-    if device_key == "cuda" and torch.cuda.get_device_properties(0).total_memory >= 12 * (2**30):
+    if not nf4 and device_key == "cuda" and torch.cuda.get_device_properties(0).total_memory >= 12 * (2**30):
         from transformers import AutoModelForCausalLM
         gpu_dtype = torch.bfloat16 if native_bf16() else torch.float16
         base = AutoModelForCausalLM.from_pretrained(
