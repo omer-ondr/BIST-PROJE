@@ -4,6 +4,8 @@ import hashlib
 from datetime import date, timedelta
 from pathlib import Path
 
+import pandas as pd
+
 
 def _peer_basket_frame(ticker: str, prices_fn) -> pd.DataFrame | None:
     universe_path = Path("configs/universe.csv")
@@ -40,7 +42,6 @@ def _peer_basket_frame(ticker: str, prices_fn) -> pd.DataFrame | None:
         "close": pd.concat(closes_list, axis=1).mean(axis=1),
     })
 
-import pandas as pd
 import yaml
 
 from bist_harness.schemas import ToolResult

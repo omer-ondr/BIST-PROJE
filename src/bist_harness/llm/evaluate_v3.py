@@ -171,6 +171,7 @@ def summarize(out_dir: Path) -> dict[str, Any]:
             s["by_family"][fam] = {"n": len(fr), "tool": _rate(fr, "tool_selection_correct")["rate"],
                                    "label": _rate(fr, "label_correct")["rate"], "pass": _rate(fr, "final_passed")["rate"]}
         summary[model] = s
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     lines = ["| Metrik | Base | Fine-tuned |", "|---|---|---|"]
     for key, label in (("tool_selection_rate", "Doğru araç seçimi"), ("parameter_accuracy", "Doğru parametre"),

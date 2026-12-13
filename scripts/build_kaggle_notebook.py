@@ -106,6 +106,13 @@ for q in SCENARIO_QUESTIONS:
 """),
     md("## Base vs fine-tuned değerlendirme (53 soruluk ayrılmış test seti) — iki GPU'da paralel"),
     code("""
+# Free the live-question model first: each evaluation process loads its own copy (about 8 GB) on its own GPU.
+import gc
+from bist_harness.llm import inference as _inf
+GEN = None
+_inf._RUNTIME_MODEL_CACHE.clear()
+gc.collect(); torch.cuda.empty_cache()
+print('GPU belleği (GB, kullanılan):', [round(torch.cuda.memory_allocated(i) / 2**30, 1) for i in range(torch.cuda.device_count())])
 procs = []
 for gpu, model in ((0, 'base'), (1, 'finetuned')):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(work / 'src'))
@@ -113,8 +120,12 @@ for gpu, model in ((0, 'base'), (1, 'finetuned')):
     procs.append(subprocess.Popen([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'run', '--model', model,
                                    '--config', 'configs/runtime.yaml', '--out', '/kaggle/working/eval_v3'],
                                   env=env, stdout=log, stderr=subprocess.STDOUT))
-for p in procs:
-    p.wait()
+codes = [p.wait() for p in procs]
+for model, code in zip(('base', 'finetuned'), codes):
+    log = Path(f'/kaggle/working/eval_{model}.log').read_text(errors='replace').splitlines()
+    print(f'--- {model}: çıkış kodu {code}, son satırlar ---')
+    print('\n'.join(log[-15:]))
+assert all(c == 0 for c in codes), 'Değerlendirme süreci hata verdi; yukarıdaki log satırlarını gönderin.'
 subprocess.run([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'summarize', '--out', '/kaggle/working/eval_v3'], check=True)
 print(Path('/kaggle/working/eval_v3/summary.md').read_text())
 """),

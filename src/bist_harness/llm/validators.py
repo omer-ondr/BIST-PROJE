@@ -132,6 +132,10 @@ def extract_claimed_numbers(text: str) -> list[float]:
     cleaned = re.sub(r"\b\d+(?:/\d+)+[\s-]*(?:gün(?:lük|de)?|işlem\s+gün(?:ü|ünde|lük)?|seans(?:lık)?|day|days|d)\b", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:[1-9]|[1-9]\d|1\d\d|2[0-5]\d|260)[\s-]*(?:gün(?:lük|de|e|ü|dür)?|işlem\s+gün(?:ü|ünde|lük)?|seans(?:lık|ta|a|ı)?|day|days|d)\b", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\b(?:Q[1-4]|[1-4]Ç\d{2}|[1-4]\.\s*çeyrek)\b", " ", cleaned, flags=re.IGNORECASE)
+    # Remove the constants of a ratio formula ("kapanış / önceki kapanış - 1", "... / gelir × 100"): they define a
+    # method, they are not data claims. Only a "- 1" or "× 100" that follows a "/" on the same line is removed.
+    cleaned = re.sub(r"(/[^\n/\[\]]{1,80}?)\s[-−]\s?1(?![\d.,%])", r"\1 ", cleaned)
+    cleaned = re.sub(r"(/[^\n/\[\]]{1,80}?)\s?[×x*]\s?100(?![\d.,%])", r"\1 ", cleaned)
     # Remove list numbering at start of lines like "1. " or "2) "
     cleaned = re.sub(r"(?m)^\s*\d+[.)]\s+", " ", cleaned)
     values: list[float] = []
