@@ -61,6 +61,9 @@ print('base model:', cfg['model'], cfg['revision'], '(local: %s)' % local_base)
 import subprocess, torch
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'transformers>=4.55,<5', 'peft>=0.15.0', 'accelerate',
                 'exchange-calendars>=4.13,<5', 'pydantic>=2.10,<3', 'PyYAML'], check=True)
+# Kaggle ships torchao 0.10; recent peft refuses to load any LoRA adapter while an older torchao is installed.
+# The project does not use torchao, so it is removed (restart the session if peft was already imported).
+subprocess.run([sys.executable, '-m', 'pip', 'uninstall', '-y', '-q', 'torchao'], check=False)
 assert torch.cuda.is_available(), 'GPU seçin (T4 x2)'
 print([torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])
 """),
