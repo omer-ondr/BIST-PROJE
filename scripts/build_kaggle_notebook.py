@@ -123,7 +123,12 @@ run_strategies(Path('/kaggle/working/experiments_v3'))
 print(write_report(Path('/kaggle/working/experiments_v3')))
 """),
     code("""
-shutil.make_archive('/kaggle/working/results_v3', 'zip', '/kaggle/working', '.')
+# Results only (the extracted bundle under /kaggle/working/bist is left out)
+with zipfile.ZipFile('/kaggle/working/results_v3.zip', 'w', zipfile.ZIP_DEFLATED) as zf:
+    for p in Path('/kaggle/working').rglob('*'):
+        rel = p.relative_to('/kaggle/working')
+        if p.is_file() and rel.parts[0] != 'bist' and p.name != 'results_v3.zip':
+            zf.write(p, rel.as_posix())
 print('İndirin: /kaggle/working/results_v3.zip')
 """),
 ]

@@ -35,7 +35,9 @@ def main() -> None:
     for d in INCLUDE_DIRS:
         files += [p for p in (ROOT / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     files += [ROOT / f for f in INCLUDE_FILES]
-    files += [p for p in adapter_root.rglob("*") if p.is_file() and "checkpoints" not in p.parts]
+    # Adapter, training report and reload check; checkpoints and the copied training data are not needed at run time.
+    files += [p for p in adapter_root.rglob("*") if p.is_file()
+              and not {"checkpoints", "data"} & set(p.relative_to(adapter_root).parts)]
     manifest = {"git_commit": commit, "adapter_dir": a.adapter, "adapter_sha256": report["adapter_sha256"],
                 "base_model": report["model"], "base_revision": report["revision"], "file_count": len(files)}
     with zipfile.ZipFile(ROOT / a.output, "w", zipfile.ZIP_DEFLATED) as zf:
