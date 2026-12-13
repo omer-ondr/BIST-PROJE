@@ -94,9 +94,10 @@ def load_runtime_model(model_config: dict, *, use_adapter: bool = True) -> tuple
             raise ValueError("adapter checksum mismatch")
 
     device_key = "cuda" if torch.cuda.is_available() else "cpu"
-    # runtime_quantization "nf4" runs the base exactly as it was quantized during QLoRA training (adapter unmerged);
-    # the default loads an fp16/bf16 base and merges the adapter into it when the GPU has room.
-    nf4 = model_config.get("runtime_quantization") == "nf4" and device_key == "cuda"
+    # Default "nf4": run the base exactly as it was quantized during QLoRA training, adapter unmerged. Measured on
+    # Kaggle (17 held-out questions, same adapter): NF4 9/17 correct labels, an fp16 base with the adapter merged 0/17.
+    # "full" (fp16/bf16 base, merged adapter) is kept only for that comparison.
+    nf4 = model_config.get("runtime_quantization", "nf4") == "nf4" and device_key == "cuda"
     cache_key = f"{out}::{device_key}::{use_adapter}::{actual_sha}::{'nf4' if nf4 else 'full'}"
     if cache_key in _RUNTIME_MODEL_CACHE:
         return _RUNTIME_MODEL_CACHE[cache_key]

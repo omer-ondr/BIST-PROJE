@@ -51,7 +51,8 @@ assert actual == report['adapter_sha256'] == bundle['adapter_sha256'], 'adaptör
 # Base model: local Kaggle model dataset if attached, otherwise Hugging Face (pinned revision)
 local_base = next((p.parent for p in inp.rglob('config.json') if 'qwen3-4b' in str(p).lower() and (p.parent / 'tokenizer.json').exists()), None)
 cfg = {'model': report['model'], 'revision': report['revision'], 'output': str(adapter_root),
-       'data_dir': 'data/sft/bist-v3', 'inference_context': 24576, 'seed': 42}
+       'data_dir': 'data/sft/bist-v3', 'inference_context': 24576, 'seed': 42,
+       'runtime_quantization': 'nf4'}  # as trained (QLoRA NF4 base, adapter unmerged); see notebooks/06
 if local_base is not None:
     os.environ['HF_HUB_OFFLINE'] = '1'
     cfg['model_path'] = str(local_base)
@@ -165,8 +166,7 @@ Path('/kaggle/working/nf4_check/subset.jsonl').write_text(''.join(json.dumps(r, 
 procs = []
 for gpu, mode in ((0, 'nf4'), (1, 'full')):
     c = json.loads(Path('configs/runtime.yaml').read_text())
-    if mode == 'nf4':
-        c['runtime_quantization'] = 'nf4'
+    c['runtime_quantization'] = mode
     Path(f'configs/runtime_{mode}.yaml').write_text(json.dumps(c))
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(work / 'src'))
     procs.append(subprocess.Popen([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'run', '--model', 'finetuned',
