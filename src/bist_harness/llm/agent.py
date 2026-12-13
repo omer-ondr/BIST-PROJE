@@ -26,7 +26,7 @@ from ..harness.permissions import TOOL_PERMISSIONS, allowed_tools
 from ..harness.states import WORKFLOW_STATES, HarnessStateTracker
 from ..mcp.client import MCPClient
 from ..schemas import AnalysisRequest, AnalysisResult, EvidenceBundle, GateResult, ToolResult
-from .validators import ALLOWED_ACTIONS, validate_final_answer
+from .validators import ALLOWED_ACTIONS, attach_single_source, validate_final_answer
 
 DONE_SENTINEL = "KANIT_TOPLAMA_TAMAM"
 GenerateFn = Callable[..., dict[str, Any]]
@@ -621,11 +621,18 @@ def run_agent(
         else:
             answer, status, validation = "", "REJECTED_BY_VALIDATOR", {}
             answer_messages = list(messages)
+            # Each extra evidence item adds a findings table; scale the answer budget so it is not cut off.
+            answer_budget = min(3000, answer_max_new_tokens + 500 * max(0, len(session.shown_evidence) - 1))
             for attempt in range(max_answer_attempts):
-                gen = generate(answer_messages, tools=MODEL_TOOLS, max_new_tokens=answer_max_new_tokens,
+                gen = generate(answer_messages, tools=MODEL_TOOLS, max_new_tokens=answer_budget,
                                repetition_penalty=answer_repetition_penalty)
                 draft = gen["response"].strip()
                 generations.append({"phase": f"answer_{attempt + 1}", **{k: v for k, v in gen.items() if k != "response"}, "raw_output": draft})
+                if use_gate:
+                    draft, repaired = attach_single_source(draft, session.shown_evidence)
+                    if repaired:
+                        session.harness_events.append({"state": "VALIDATE_ANSWER", "note":
+                            f"Tek kanıt kaydı var; atıfsız {repaired} sayı bloğuna bu kaydın kimliği eklendi ve sayıları ona karşı doğrulandı."})
                 validation = validate_final_answer(draft, session.shown_evidence, hit_token_limit=bool(gen.get("hit_token_limit")),
                                                    is_refusal_case=refusal)
                 if "<tool_call>" in draft:

@@ -425,6 +425,28 @@ def check_directional_claims(text: str, shown_evidence: dict[str, Any]) -> dict[
     return {"problems": problems, "passed": not problems}
 
 
+def attach_single_source(text: str, shown_evidence: dict[str, Any]) -> tuple[str, int]:
+    """When exactly one evidence item was shown, cite it on number blocks the model left uncited.
+
+    The repair only adds the citation; every number in a repaired block must still match that evidence item,
+    so it cannot let an invented number through. With two or more evidence items the source is ambiguous and
+    nothing is changed. Returns the text and the number of repaired blocks.
+    """
+    if len(shown_evidence) != 1:
+        return text, 0
+    eid = next(iter(shown_evidence))[:16]
+    uncited = check_grounding_blocks(text, shown_evidence)["uncited_number_blocks"]
+    if not uncited:
+        return text, 0
+    out, repaired = [], 0
+    for block in _blocks(text):
+        if any(block[:120] == u for u in uncited):
+            block = block + (f"\n\nKaynak: [{eid}]." if block.lstrip().startswith("|") else f" [{eid}]")
+            repaired += 1
+        out.append(block)
+    return "\n\n".join(out), repaired
+
+
 def validate_final_answer(
     text: str,
     shown_evidence: dict[str, Any],
