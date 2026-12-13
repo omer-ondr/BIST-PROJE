@@ -21,9 +21,12 @@ CELLS = [
 **Hazırlık (bir kez):** Settings → Accelerator **GPU T4 x2**, Internet **On**. *Add Input* ile `kaggle_v3_bundle.zip`
 veri setini (ve varsa Qwen3-4B-Instruct-2507 model veri setini) ekleyin.
 
-**Sunum günü:** 1–3. hücreleri sunumdan önce çalıştırın (model belleğe yüklenir ve ısınır). Canlı soruda yalnızca
-4. hücredeki `QUESTION` değerini değiştirip çalıştırın; cevap, analitik durum, kanıt kimlikleri, kapı sonucu ve iz
-dosyası yolu tek bir çıktı olarak basılır. 5. hücre insan incelemesini (HUMAN_REVIEW) kaydeder.
+**Tam çalıştırma:** Save Version → Save & Run All. Sıra: kurulum → base/fine-tuned değerlendirmesi (iki GPU boşken)
+→ canlı model → örnek soru → senaryolar → H-A..H-E → `results_v3.zip`.
+
+**Sunum günü:** kurulum hücrelerini ve "model hazır" hücresini çalıştırın, değerlendirme hücresini **atlayın**. Canlı
+soruda yalnızca `QUESTION` hücresindeki soruyu değiştirip çalıştırın; cevap, analitik durum, kanıt kimlikleri, kapı
+sonucu ve iz dosyası yolu tek çıktı olarak basılır. Sonraki hücre insan incelemesini (HUMAN_REVIEW) kaydeder.
 """),
     code("""
 import hashlib, json, os, shutil, sys, zipfile
@@ -48,7 +51,7 @@ assert actual == report['adapter_sha256'] == bundle['adapter_sha256'], 'adaptör
 # Base model: local Kaggle model dataset if attached, otherwise Hugging Face (pinned revision)
 local_base = next((p.parent for p in inp.rglob('config.json') if 'qwen3-4b' in str(p).lower() and (p.parent / 'tokenizer.json').exists()), None)
 cfg = {'model': report['model'], 'revision': report['revision'], 'output': str(adapter_root),
-       'data_dir': 'data/sft/bist-v3', 'inference_context': 16384, 'seed': 42}
+       'data_dir': 'data/sft/bist-v3', 'inference_context': 24576, 'seed': 42}
 if local_base is not None:
     os.environ['HF_HUB_OFFLINE'] = '1'
     cfg['model_path'] = str(local_base)
@@ -66,6 +69,29 @@ subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'transformers>=4.5
 subprocess.run([sys.executable, '-m', 'pip', 'uninstall', '-y', '-q', 'torchao'], check=False)
 assert torch.cuda.is_available(), 'GPU seçin (T4 x2)'
 print([torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])
+"""),
+    md("## Base vs fine-tuned değerlendirme (53 soruluk ayrılmış test seti) — iki GPU'da paralel\n"
+       "Canlı model yüklenmeden önce çalışır: iki GPU da boştur. Sunum günü bu hücreyi atlayın (yaklaşık 1–2 saat)."),
+    code("""
+procs = []
+for gpu, model in ((0, 'base'), (1, 'finetuned')):
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(work / 'src'))
+    log = open(f'/kaggle/working/eval_{model}.log', 'w')
+    procs.append(subprocess.Popen([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'run', '--model', model,
+                                   '--config', 'configs/runtime.yaml', '--out', '/kaggle/working/eval_v3'],
+                                  env=env, stdout=log, stderr=subprocess.STDOUT))
+codes = [p.wait() for p in procs]
+for model, code in zip(('base', 'finetuned'), codes):
+    log = Path(f'/kaggle/working/eval_{model}.log').read_text(errors='replace').splitlines()
+    print(f'--- {model}: çıkış kodu {code}, son satırlar ---')
+    print('\n'.join(log[-15:]))
+assert all(c == 0 for c in codes), 'Değerlendirme süreci hata verdi; yukarıdaki log satırlarını gönderin.'
+for model in ('base', 'finetuned'):
+    rows = [json.loads(l) for l in Path(f'/kaggle/working/eval_v3/{model}.jsonl').read_text().splitlines() if l.strip()]
+    print(model, len(rows), 'soru,', sum(1 for r in rows if r.get('error')), 'çökme')
+from bist_harness.llm.evaluate_v3 import summarize
+summarize(Path('/kaggle/working/eval_v3'))
+print(Path('/kaggle/working/eval_v3/summary.md').read_text())
 """),
     code("""
 import yaml, time
@@ -103,31 +129,6 @@ for q in SCENARIO_QUESTIONS:
     r = run_agent(q['question'], GEN, as_of=q['as_of'], trace_dir=Path('/kaggle/working/traces/scenarios'),
                   db_path=Path('/kaggle/working/episodic_memory.sqlite'), analysis_id=f"scenario-{q['id']}")
     print(q['id'], r['output']['status'], r['output']['analytical_state'], r['output']['evidence_ids'], r['output']['trace_path'])
-"""),
-    md("## Base vs fine-tuned değerlendirme (53 soruluk ayrılmış test seti) — iki GPU'da paralel"),
-    code("""
-# Free the live-question model first: each evaluation process loads its own copy (about 8 GB) on its own GPU.
-import gc
-from bist_harness.llm import inference as _inf
-GEN = None
-_inf._RUNTIME_MODEL_CACHE.clear()
-gc.collect(); torch.cuda.empty_cache()
-print('GPU belleği (GB, kullanılan):', [round(torch.cuda.memory_allocated(i) / 2**30, 1) for i in range(torch.cuda.device_count())])
-procs = []
-for gpu, model in ((0, 'base'), (1, 'finetuned')):
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(work / 'src'))
-    log = open(f'/kaggle/working/eval_{model}.log', 'w')
-    procs.append(subprocess.Popen([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'run', '--model', model,
-                                   '--config', 'configs/runtime.yaml', '--out', '/kaggle/working/eval_v3'],
-                                  env=env, stdout=log, stderr=subprocess.STDOUT))
-codes = [p.wait() for p in procs]
-for model, code in zip(('base', 'finetuned'), codes):
-    log = Path(f'/kaggle/working/eval_{model}.log').read_text(errors='replace').splitlines()
-    print(f'--- {model}: çıkış kodu {code}, son satırlar ---')
-    print('\n'.join(log[-15:]))
-assert all(c == 0 for c in codes), 'Değerlendirme süreci hata verdi; yukarıdaki log satırlarını gönderin.'
-subprocess.run([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'summarize', '--out', '/kaggle/working/eval_v3'], check=True)
-print(Path('/kaggle/working/eval_v3/summary.md').read_text())
 """),
     md("## H-A..H-E harness deneyleri (aynı model, katmanlar sırayla eklenir) + S-A..S-E"),
     code("""

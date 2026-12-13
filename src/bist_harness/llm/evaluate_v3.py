@@ -129,6 +129,8 @@ def run_eval(model: str, config_path: str, out_dir: Path, limit: int | None = No
                                 trace_dir=out_dir / "traces" / model, analysis_id=f"eval-{model}-{rec['sample_id']}")
                 row = score_record(rec, res["output"], res["trace"])
             except Exception as exc:  # a crash is a failure of the model run, not of the evaluation
+                if "OutOfMemory" in type(exc).__name__:
+                    raise  # the GPU, not the model, failed: stop instead of scoring every record as a crash
                 row = {"sample_id": rec["sample_id"], "family": rec["family"], "question": rec["question"],
                        "error": f"{type(exc).__name__}: {exc}", "tool_selection_correct": False, "parameter_matches": 0,
                        "reference_calls": len(rec["expected_calls"]), "invented_number": None, "format_compliant": None,
