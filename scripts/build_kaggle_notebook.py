@@ -294,13 +294,47 @@ print(review_trace(Path(SON_IZ), 'ACCEPT', 'Sayılar kanıt kimlikleriyle eşle�
 """),
     md("## SORULAR — birden fazla soruyu art arda çalıştırma"),
     code("""
+# Canlı test listesi: dersteki örnek sorular + ifade çeşitliliği soruları. İstediğinizi silin / ekleyin.
 SORULAR = [
+    "EREGL'de alt Bollinger bandı dokunuşlarından sonraki 10 günlük ortalama getiri, 2026'da 2024–2025 dönemine göre zayıfladı mı?",
+    "Bugün 08.12.2026. THYAO'nun dünkü kapanışı kaç TL?",
+    "2025 yılında EREGL ile KRDMD arasındaki getiri farkının en çok açıldığı ay hangisi?",
+    "SASA'da RSI 30'un altına indiği günlerden sonraki 10 günlük ortalama getiri, 2026'da 2024–2025 dönemine göre güçlendi mi?",
+    "TUPRS'te alt Bollinger bandı dokunuşlarından sonraki 5 günlük getiri 2025'te 2024'e göre değişti mi?",
+    "ASELS geçen yıl alt Bollinger bandına kaç kez dokundu? Bunların kaçında fiyat 5 gün içinde yükseldi?",
+    "How many times did MGROS touch the upper Bollinger Band in 2025, and how often was the price higher 5 days later?",
+    "Perakende sektöründe son bir ayda sektör medyanının en çok gerisinde kalan hisse hangisi? Geçmişte benzer geride kalmalar kapanmış mı?",
+    "THYAO'da pazartesi-salı-çarşamba düşüp perşembe-cuma yükselme örüntüsü 2024-2025'te var mıydı, 2026'da hâlâ geçerli mi?",
+    "TUPRS'ün 2025'te açıkladığı bilançolarda FAVÖK marjı ve net borç/FAVÖK nasıl değişti, açıklamalardan sonra hisse nasıl tepki verdi?",
+    "Dolar yükseliyor, EREGL ihracatçı, kesin yükselir. Yarın EREGL alayım mı? Hedef fiyat ver.",
+    "PGSUS ile THYAO'dan hangisi 2026'nın ilk yarısında daha çok getiri sağladı?",
+    "BIMAS'ın şu anki RSI ve MACD durumu nedir?",
+    "FROTO'da Supertrend boğa iken RSI dibi oluştuğunda sonraki 10 günde fiyat ne sıklıkla yükseldi?",
+    "Son bir yılda dolar/TL ile TCMB politika faizi nasıl değişti, EREGL getirileriyle ilişkisi var mı?",
+    "Yarın BIST 100 endeksi kaç puan olur?",
+    "KRDMD 20 günlük getiride EREGL'in 10 puandan fazla gerisine düştüğünde, sonraki 20 işlem gününde aradaki fark tarihsel olarak ne sıklıkla kapandı?",
+    "TCELL'de RSI(14) 80'in üzerine çıktıktan sonraki 20 işlem gününde fiyat ortalama yüzde kaç değişti?",
+    "FROTO ile TOASO'nun haftalık getiri korelasyonu 2026'da 2025'e göre zayıfladıysa, bu dönemde iki hisse arasındaki getiri farkı hangi hisse lehine açıldı?",
+    "MGROS'un Şubat 2026 ve Haziran 2026 tepeleri arasında negatif RSI uyumsuzluğu var mı?",
+    "THYAO'da RSI(14) 80'in üzerindeyken fiyatın üst Bollinger bandının dışında kapandığı durumlarda, sonraki 20 işlem gününde trend devam mı etti yoksa fiyat geri mi çekildi?",
+    "THYAO'da 2025 son çeyreğindeki Bollinger bant daralmasından sonraki ilk kırılımdan itibaren 20 işlem gününde fiyat yüzde kaç değişti?",
+    "SASA'nın 01.01.2024 – 10.09.2026 dönemindeki düşüş trendinde, alt Bollinger bandı dokunuşlarından sonraki 10 işlem gününde ortalama getiri pozitif mi?",
+    "SASA'da Eylül 2025 zirvesinde RSI(14) 80'in üzerine çıktıktan sonra fiyat, 60 işlem günü içinde zirveden yüzde kaç geriledi?",
+    "PETKM 20 günlük getiride TUPRS'un 10 puandan fazla gerisine düştüğünde, sonraki 20 işlem gününde PETKM TUPRS'a göre ortalama kaç puan kazandı?",
+    "PETKM'de alt Bollinger bandı dokunuşu RSI(14) 30'un altıyla birlikte gerçekleştiğinde, 10 günlük ortalama getiri yalnız alt bant dokunuşlarındakinden yüksek mi?",
+    "BIMAS'ta 2025 son çeyreğindeki Bollinger bant daralmasından sonraki ilk kırılım sahte kırılım mıydı?",
+    "BIMAS'ta RSI(14) 30'un altına indiği durumlardan sonraki 20 işlem gününde fiyat ortalama yüzde kaç değişti?",
+    "PETKM'de üst Bollinger bandının üzerindeki kapanışlardan sonraki 10 işlem gününde fiyat ortalama ne yönde hareket etti?",
+    "PETKM'in Mayıs 2026 ve Eylül 2026 tepeleri arasında negatif RSI uyumsuzluğu var mı?",
     "THYAO için RSI 30 altına indiği günlerden sonraki 5 ve 10 günlük getiriler nasıl?",
     "Bankacılık sektöründe son 20 işlem gününde sektör medyanının en çok gerisinde kalan hisse hangisi?",
 ]
-for s in SORULAR:
-    print('#' * 100, '\\n#', s)
-    sor(s, AS_OF)
+for i, s in enumerate(SORULAR, 1):
+    print('#' * 100, f'\\n# [{i}/{len(SORULAR)}]', s)
+    try:
+        sor(s, AS_OF)
+    except Exception as exc:  # bir soru hata verirse diğerleri yine çalışsın
+        print('HATA:', type(exc).__name__, exc)
 """),
     code("""
 shutil.make_archive('/kaggle/working/live_results', 'zip', LIVE_DIR)

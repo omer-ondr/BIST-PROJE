@@ -99,3 +99,20 @@ def test_coverage_gap_flags_and_lowers_label():
     assert coverage_gaps("Bitcoin ile MAVI arasındaki korelasyonu hesapla.", []) == []
     sector = [{"tool_name": "rank_sector_relative_strength", "status": "SUCCESS", "parameters": {}}]
     assert coverage_gaps("Perakende sektöründe medyanın en çok gerisinde kalan hisse hangisi?", sector) == []
+
+
+def test_numeric_string_threshold():
+    conds, _ = normalize_conditions(["rsi_lte", "30"])
+    assert conds == [{"kind": "rsi_lte", "threshold": 30}]
+
+
+def test_sector_members_follow_the_named_group_and_unknown_sectors_are_rejected():
+    rep = repair_call("rank_sector_relative_strength", {"sector": "bankacılık", "members": ["AKBNK.IS", "KCHOL.IS", "TUPRS.IS"],
+                                                        "horizon": 20, "as_of": AS_OF}, "Bankacılık sektöründe", AS_OF)
+    assert rep.reject and "AKBNK banka" in rep.reject
+    rep = repair_call("rank_sector_relative_strength", {"sector": "Çelik", "members": ["EREGL.IS"], "horizon": 20, "as_of": AS_OF},
+                      "Çelik sektöründe", AS_OF)
+    assert rep.reject is None and rep.args["members"] == ["EREGL.IS", "KRDMD.IS"]
+    rep = repair_call("rank_sector_relative_strength", {"sector": "perakende", "members": ["BIMAS.IS", "MGROS.IS", "MAVI.IS"],
+                                                        "horizon": 20, "as_of": AS_OF}, "Perakende sektöründe", AS_OF)
+    assert rep.notes == []

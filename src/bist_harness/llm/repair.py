@@ -71,6 +71,21 @@ def _kind_of(cond: Any) -> str | None:
     return None
 
 
+def _num(x: Any) -> float | int | None:
+    """A threshold given as a number or as a numeric string ('30', '30.5')."""
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, (int, float)):
+        return x
+    if isinstance(x, str):
+        try:
+            v = float(x.strip().replace(",", "."))
+        except ValueError:
+            return None
+        return int(v) if v.is_integer() else v
+    return None
+
+
 def normalize_conditions(conditions: list[Any]) -> tuple[list[Any], list[str]]:
     """Merge flattened threshold items (['rsi_lte', 'threshold', 30]) and drop unknown kinds that duplicate a valid
     condition of the same indicator family. Unknown kinds with no such partner are kept, so the tool reports them."""
@@ -82,15 +97,15 @@ def normalize_conditions(conditions: list[Any]) -> tuple[list[Any], list[str]]:
         if (isinstance(c, str) and c.strip().lower() in _THRESHOLD_KINDS and i + 1 < len(conditions)):
             nxt = conditions[i + 1]
             if isinstance(nxt, str) and nxt.strip().lower() in ("threshold", "value", "multiplier") and i + 2 < len(conditions) \
-                    and isinstance(conditions[i + 2], (int, float)):
+                    and _num(conditions[i + 2]) is not None:
                 key = "multiplier" if c.strip().lower() == "high_volume" else "threshold"
-                merged.append({"kind": c.strip().lower(), key: conditions[i + 2]})
+                merged.append({"kind": c.strip().lower(), key: _num(conditions[i + 2])})
                 notes.append(f"Koşul biçimi düzeltildi: {conditions[i:i + 3]} → {merged[-1]}")
                 i += 3
                 continue
-            if isinstance(nxt, (int, float)):
+            if _num(nxt) is not None:
                 key = "multiplier" if c.strip().lower() == "high_volume" else "threshold"
-                merged.append({"kind": c.strip().lower(), key: nxt})
+                merged.append({"kind": c.strip().lower(), key: _num(nxt)})
                 notes.append(f"Koşul biçimi düzeltildi: {conditions[i:i + 2]} → {merged[-1]}")
                 i += 2
                 continue
@@ -141,6 +156,12 @@ def repair_call(name: str, args: dict[str, Any], question: str, as_of: str,
         out["ticker"] = f"{tickers[0]}.IS"
         notes.append(f"Kur-hisse ilişkisi için sorudaki hisse eklendi: {tickers[0]}")
 
+    # -- sector groups --------------------------------------------------------
+    if name == "rank_sector_relative_strength":
+        verdict = _check_sector(out, notes)
+        if verdict:
+            return Repair(out, notes, reject=verdict)
+
     # -- conditions ---------------------------------------------------------
     if name == "detect_reversal_events" and isinstance(out.get("conditions"), list):
         conds, cnotes = normalize_conditions(out["conditions"])
@@ -153,6 +174,34 @@ def repair_call(name: str, args: dict[str, Any], question: str, as_of: str,
     if periods:
         notes.extend(_apply_periods(name, out, periods, as_of))
     return Repair(out, notes)
+
+
+_FOLD = str.maketrans("çğıöşüâî", "cgiosuai")
+_SECTOR_ALIASES = {"telekomunikasyon": "telekom", "havacilik": "havayolu", "havayollari": "havayolu", "petrokimya": "kimya",
+                   "enerji": "elektrik", "steel": "celik", "retail": "perakende", "airline": "havayolu", "airlines": "havayolu",
+                   "automotive": "otomotiv", "healthcare": "saglik", "health": "saglik", "chemicals": "kimya", "telecom": "telekom"}
+
+
+def _check_sector(out: dict[str, Any], notes: list[str]) -> str | None:
+    """Sector comparisons use the fixed groups of the system prompt. Members are set to the named group; a name that
+    is not a multi-stock group of the universe is rejected (a single stock has no sector median to lag)."""
+    from .agent import SECTOR_GROUPS, SINGLE_SECTORS  # lazy: agent imports this module
+
+    raw = str(out.get("sector") or "").strip()
+    key = raw.lower().translate(_FOLD).replace(" sektoru", "").replace(" sector", "").strip()
+    key = _SECTOR_ALIASES.get(key, key)
+    members = {_bare(m) for m in out.get("members") or []}
+    by_members = next((g for g, ms in SECTOR_GROUPS.items() if members and members == set(ms)), None)
+    group = key if key in SECTOR_GROUPS else by_members
+    if group is None:
+        known = "; ".join(f"{g}: {', '.join(ms)}" for g, ms in SECTOR_GROUPS.items())
+        return (f"'{raw}' evrende çok hisseli bir sektör grubu değil. Sektör medyanı kıyası yalnızca şu gruplarda yapılabilir: "
+                f"{known}. Tek hisseli sektörlerde ({SINGLE_SECTORS}) sektör medyanı yoktur.")
+    want = [f"{m}.IS" for m in SECTOR_GROUPS[group]]
+    if members != set(SECTOR_GROUPS[group]):
+        notes.append(f"members {sorted(members)} → {want} ('{group}' grubunun üyeleri)")
+        out["members"] = want
+    return None
 
 
 def _set(out: dict[str, Any], key: str, value: Any, notes: list[str], why: str) -> None:

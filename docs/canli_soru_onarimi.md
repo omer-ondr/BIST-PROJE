@@ -35,7 +35,10 @@ argümanlarını, sorunun **açıkça yazdığı** bilgiyle tutarlı hâle getir
      Soruda birden fazla hisse varsa çağrı gerekçesiyle reddedilir ve model seçer.
    - Koşul listesi aracın biçimine getirilir. Tanımsız bir koşul, yalnızca aynı göstergeden geçerli bir
      koşul listede zaten varsa çıkarılır. Aksi hâlde araç onu "desteklenmiyor" diye raporlar.
-   - Boş (`null`) ve araçta tanımsız argümanlar çıkarılır.
+   - Boş (`null`) ve araçta tanımsız argümanlar çıkarılır. Metin olarak yazılmış eşikler (`["rsi_lte","30"]`) sayıya çevrilir.
+   - Sektör kıyasında üyeler, adı verilen sabit grubun üyelerine eşitlenir. Evrende çok hisseli grubu
+     olmayan bir sektör (ör. "bankacılık": yalnızca AKBNK) gerekçesiyle reddedilir. Kaggle'da model
+     AKBNK + KCHOL (holding) + TUPRS (rafineri) ile hayali bir "bankacılık sektörü" kurmuştu.
    - Dönemler şöyle uygulanır:
      - iki veya daha fazla dönem: olay aracına `periods`, hafta günü aracına `start` + `split`;
      - tek dönem: modelin tarihi dönemin içindeyse dokunulmaz, dışına taşıyorsa döneme çekilir.
@@ -57,7 +60,7 @@ argümanlarını, sorunun **açıkça yazdığı** bilgiyle tutarlı hâle getir
 | SFT train/val/test'teki 567 oracle (doğru) araç çağrısı onarım katmanından geçirildi | 0 değişiklik |
 | Oracle ile 53 test sorusu tam agent döngüsünde yeniden üretildi (`scripts/verify_test_references.py`) | 53/53 birebir aynı: çağrılar, etiket, cevap metni, kanıt kimlikleri |
 | Oracle cevaplarında uyumsuzluk uyarısı | 0 (yalnızca analiz yapılan sorularda çalışır) |
-| Birim ve entegrasyon testleri | 109 geçti, 3 atlandı (`test_submission.py` hariç, eski v2 beklentisi) |
+| Birim ve entegrasyon testleri | 111 geçti, 3 atlandı (`test_submission.py` hariç, eski v2 beklentisi) |
 | Kaggle'daki 29 sorunun modelce üretilmiş ham çağrıları yeni katmandan yerelde geçirildi | aşağıda |
 
 Ham çağrıların yeniden oynatılması:
