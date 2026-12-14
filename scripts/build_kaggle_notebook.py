@@ -237,6 +237,77 @@ print('İndirin: /kaggle/working/adapter_check_results.zip')
 ]
 
 
+LIVE = CELLS[:3] + [
+    md("""
+## Canlı sorular (v4, NF4) — değerlendirme yok, yalnızca soru-cevap
+1. Bu hücreye kadar olanlar ve **model yükleme** hücresi bir kez çalıştırılır (~3–5 dk).
+2. Sonra **SORU** hücresinde yalnızca `SORU` metnini değiştirip o hücreyi tekrar çalıştırın. Her soru ~2–6 dk sürer.
+3. Birden fazla soruyu art arda çalıştırmak için **SORULAR** hücresini kullanın.
+4. Her cevap `/kaggle/working/live/` altına iz dosyası ve `cevaplar.md` olarak yazılır; son hücre hepsini zip'ler.
+
+Veri 10.09.2026'ya kadar gidiyor; `AS_OF` bu tarihten sonra olamaz. Sistem yatırım tavsiyesi vermez; araçların
+desteklemediği sorularda "desteklenmiyor" cevabı beklenen davranıştır.
+"""),
+    code("""
+import yaml, time
+from bist_harness.llm.agent import model_generate_fn, run_agent, review_trace
+cfg = yaml.safe_load(Path('configs/runtime.yaml').read_text())
+GEN = model_generate_fn(cfg, temperature=0.0, seed=42, use_adapter=True)
+t = time.time()
+warm = GEN([{'role': 'user', 'content': 'Merhaba'}], tools=None, max_new_tokens=8)
+print('model hazır, ısınma', round(time.time() - t, 1), 's', warm['device'], warm['dtype'], warm['adapter_sha256'])
+
+LIVE_DIR = Path('/kaggle/working/live')
+LIVE_DIR.mkdir(exist_ok=True)
+SON_IZ = None
+
+def sor(soru, as_of='2026-09-10'):
+    \"\"\"Run one live question through the full harness (H-E) and print the single output structure.\"\"\"
+    global SON_IZ
+    t = time.time()
+    res = run_agent(soru, GEN, as_of=as_of, trace_dir=LIVE_DIR / 'traces', db_path=LIVE_DIR / 'episodic_memory.sqlite')
+    out = res['output']
+    sure = round(time.time() - t, 1)
+    araclar = [(c['tool_name'], c.get('date_range')) for c in res['trace']['tool_calls']]
+    print(out['answer'])
+    print('\\n' + '=' * 80)
+    print(json.dumps({k: out[k] for k in ('analytical_state', 'status', 'evidence_ids', 'gate', 'analysis_id', 'trace_path')},
+                     ensure_ascii=False, indent=2))
+    print('araç çağrıları:', araclar)
+    print('süre:', sure, 's')
+    with open(LIVE_DIR / 'cevaplar.md', 'a', encoding='utf-8') as fh:
+        fh.write(f"## {soru}\\n\\n_as_of {as_of} · {out['status']} · {out['analytical_state']} · {sure} s · "
+                 f"iz: {out['trace_path']}_\\n\\nAraçlar: {araclar}\\n\\n{out['answer']}\\n\\n---\\n\\n")
+    SON_IZ = out['trace_path']
+    return out
+"""),
+    md("## SORU — metni değiştirip bu hücreyi çalıştırın"),
+    code("""
+SORU = "2025 yılında EREGL ile KRDMD arasındaki getiri farkının en çok açıldığı ay hangisi?"
+AS_OF = "2026-09-10"
+cevap = sor(SORU, AS_OF)
+"""),
+    md("## İnsan incelemesi (isteğe bağlı) — son cevabı ACCEPT / MODIFY / REJECT olarak kaydeder"),
+    code("""
+print(review_trace(Path(SON_IZ), 'ACCEPT', 'Sayılar kanıt kimlikleriyle eşleşiyor; yöntem ve sınırlamalar belirtilmiş.', reviewer='grup'))
+"""),
+    md("## SORULAR — birden fazla soruyu art arda çalıştırma"),
+    code("""
+SORULAR = [
+    "THYAO için RSI 30 altına indiği günlerden sonraki 5 ve 10 günlük getiriler nasıl?",
+    "Bankacılık sektöründe son 20 işlem gününde sektör medyanının en çok gerisinde kalan hisse hangisi?",
+]
+for s in SORULAR:
+    print('#' * 100, '\\n#', s)
+    sor(s, AS_OF)
+"""),
+    code("""
+shutil.make_archive('/kaggle/working/live_results', 'zip', LIVE_DIR)
+print('İndirin: /kaggle/working/live_results.zip')
+"""),
+]
+
+
 def main() -> None:
     nb = {"cells": CELLS, "metadata": {"kernelspec": {"display_name": "Python 3", "name": "python3"},
                                        "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True}},
@@ -249,6 +320,9 @@ def main() -> None:
     nb_adapters = dict(nb, cells=ADAPTER_CHECK)
     (ROOT / "notebooks/07_kaggle_v3_v4_check.ipynb").write_text(json.dumps(nb_adapters, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("notebooks/07_kaggle_v3_v4_check.ipynb written")
+    nb_live = dict(nb, cells=LIVE)
+    (ROOT / "notebooks/08_kaggle_canli_sorular.ipynb").write_text(json.dumps(nb_live, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("notebooks/08_kaggle_canli_sorular.ipynb written")
 
 
 if __name__ == "__main__":
