@@ -112,7 +112,9 @@ def _tool_detect_reversal_events(
     success_return_threshold: float = 0.0,
     divergence_config: dict | None = None,
     periods: list[Any] | None = None,
+    end: str | None = None,
 ) -> ToolResult:
+    event_end = str(end)[:10] if end else None  # last allowed event date (set by the harness); `end` is reused below
     cfg = dict(event_config or {})
     tolerance = float(cfg.get("tolerance", 0.01))
     effective_type = (event_type or cfg.get("event_type") or ("conditional_event" if (conditions or cfg.get("conditions")) else "bollinger_lower_touch")).strip().lower()
@@ -137,6 +139,8 @@ def _tool_detect_reversal_events(
         "periods": periods,
         "event_config": cfg,
     }
+    if event_end:
+        args_record["end"] = event_end
 
     if effective_type not in SUPPORTED_EVENT_TYPES:
         return ToolResult(
@@ -206,12 +210,14 @@ def _tool_detect_reversal_events(
                 cluster_consecutive=effective_cluster,
                 success_return_threshold=effective_threshold,
                 periods=periods,
+                end=event_end,
             )
             payload = {
                 "supported": True,
                 "ticker": _normalize_symbol(ticker),
                 "start": start,
                 "as_of": as_of,
+                **({"end": event_end} if event_end else {}),
                 **cond_payload,
             }
             return ToolResult(
@@ -549,6 +555,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
              "divergence_config": {"type": "object"},
              "periods": {"type": "array", "items": {"type": "object", "properties": {"start": {"type": "string"}, "end": {"type": "string"}}}},
              "event_config": {"type": "object"},
+             "end": {"type": "string"},
          },
          "required": ["ticker", "start", "as_of"],
          "additionalProperties": False,

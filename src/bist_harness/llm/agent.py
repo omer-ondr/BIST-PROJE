@@ -26,6 +26,8 @@ from ..harness.permissions import TOOL_PERMISSIONS, allowed_tools
 from ..harness.states import WORKFLOW_STATES, HarnessStateTracker
 from ..mcp.client import MCPClient
 from ..schemas import AnalysisRequest, AnalysisResult, EvidenceBundle, GateResult, ToolResult
+from .question_parse import dates_after_cutoff
+from .repair import coverage_gaps, repair_call
 from .validators import ALLOWED_ACTIONS, attach_single_source, validate_final_answer
 
 DONE_SENTINEL = "KANIT_TOPLAMA_TAMAM"
@@ -88,6 +90,9 @@ MODEL_TOOLS: list[dict[str, Any]] = [
         ["strategy_spec", "universe", "start", "end"]),
 ]
 MODEL_TOOL_NAMES = {t["function"]["name"] for t in MODEL_TOOLS}
+# Arguments a tool accepts from a model call; `end` of the event tool is set only by the harness (repair.py).
+MODEL_TOOL_KEYS = {t["function"]["name"]: set(t["function"]["parameters"]["properties"]) for t in MODEL_TOOLS}
+MODEL_TOOL_KEYS["detect_reversal_events"] |= {"end", "cluster_consecutive", "success_return_threshold"}
 
 TOOL_STATE: dict[str, str] = {}
 for _state, _tools in TOOL_PERMISSIONS.items():
@@ -254,6 +259,9 @@ def compact_payload(tool: str, payload: Any) -> Any:
             "horizons_summary": p.get("horizons_summary"),
             "statistically_significant": p.get("statistically_significant"),
         }
+        if payload.get("end"):
+            out["event_window"] = {"start": payload.get("start"), "end": payload["end"],
+                                   "note": "Olay tarihleri bu aralıkta; ileri getiriler kesim tarihine kadarki fiyatlarla hesaplandı."}
         if len(events) > 40:
             out["events_note"] = f"Toplam {len(events)} olaydan son 40'ı listelendi."
         if p.get("periods") is not None:
@@ -387,14 +395,21 @@ class HarnessSession:
         self.harness_events.append({"state": "CHECK_DATA_QUALITY", "gate": (res.payload or {}).get("status")})
 
     # -- tool execution ---------------------------------------------------
-    def execute(self, name: str, raw_args: dict[str, Any]) -> dict[str, Any]:
-        """Run one model tool call; returns the JSON object shown to the model as the tool response."""
+    def reject_call(self, name: str, raw_args: dict[str, Any], reason: str) -> dict[str, Any]:
+        entry = {"state": self.tracker.current, "tool_name": name, "arguments": raw_args, "reason": reason,
+                 "called_at": datetime.now(timezone.utc).isoformat()}
+        self.rejected.append(entry)
+        return {"status": "REJECTED", "reason": reason}
+
+    def execute(self, name: str, call_args: dict[str, Any], *, model_args: dict[str, Any] | None = None,
+                repairs: list[str] | None = None) -> dict[str, Any]:
+        """Run one tool call; returns the JSON object shown to the model as the tool response.
+        `call_args` are the arguments executed; `model_args` what the model wrote, if the harness repaired them."""
         called_at = datetime.now(timezone.utc).isoformat()
+        raw_args = call_args
 
         def reject(reason: str) -> dict[str, Any]:
-            entry = {"state": self.tracker.current, "tool_name": name, "arguments": raw_args, "reason": reason, "called_at": called_at}
-            self.rejected.append(entry)
-            return {"status": "REJECTED", "reason": reason}
+            return self.reject_call(name, model_args if model_args is not None else raw_args, reason)
 
         if name not in MODEL_TOOL_NAMES:
             return reject(f"Bilinmeyen veya ajana kapalı araç: {name}")
@@ -443,7 +458,9 @@ class HarnessSession:
             flags = sorted({f for i in items.observed for f in i.quality_flags})
             evidence_view = {"evidence_id": None, "not_citable_reason": flags[:5], "value": value}
         self.tool_log.append({
-            "state": self.tracker.current, "tool_name": name, "arguments_raw": raw_args, "parameters": res.arguments,
+            "state": self.tracker.current, "tool_name": name,
+            "arguments_raw": model_args if model_args is not None else raw_args, "parameters": res.arguments,
+            "harness_repairs": list(repairs or []),
             "date_range": {k: args.get(k) for k in ("start", "end", "as_of", "split") if k in args} | (
                 {"periods": args["periods"]} if args.get("periods") else {}),
             "status": res.status, "warnings": res.warnings, "source_ids": res.source_ids,
@@ -549,6 +566,45 @@ def error_answer(reasons: list[str]) -> str:
     return "\n".join(lines)
 
 
+def no_evidence_answer(session: "HarnessSession", question: str, as_of: str) -> str:
+    lines = ["Bu soru için atıf yapılabilir kanıt üretilemedi; bu nedenle sayı içeren bir sonuç verilmedi."]
+    late = dates_after_cutoff(question, as_of)
+    if late:
+        shown = ", ".join(f"{d[8:10]}.{d[5:7]}.{d[:4]}" for d in late)
+        lines.append(f"Soruda geçen {shown} tarihi analiz kesim tarihinden ({as_of[8:10]}.{as_of[5:7]}.{as_of[:4]}) sonradır; "
+                     "sistem bu tarihten sonraki fiyat, finansal tablo, makro veya haber verisini kullanamaz.")
+    problems = []
+    for t in session.tool_log:
+        out = t.get("output")
+        if t.get("status") == "ERROR":
+            err = out.get("error") if isinstance(out, dict) else "araç hatası"
+            problems.append(f"- {t['tool_name']}: {err}")
+        elif not t.get("evidence_id"):
+            problems.append(f"- {t['tool_name']}: çıktı kanıt kalite kontrolünden geçmedi")
+    problems += [f"- {r['tool_name']}: çağrı reddedildi ({r['reason']})" for r in session.rejected]
+    if problems:
+        lines += ["", "Araç sonuçları:", *problems[:6]]
+    elif not late:
+        lines.append("Model hiçbir araç çağırmadı.")
+    lines += ["", "Analitik durum: ANALYSIS_UNSAFE"]
+    return "\n".join(lines)
+
+
+def flag_coverage_gaps(answer: str, gaps: list[dict[str, str]]) -> tuple[str, str]:
+    """Append a harness warning before the state line and lower the label to INVESTIGATE (ANALYSIS_UNSAFE is kept)."""
+    lines = answer.rstrip().splitlines()
+    state = "INVESTIGATE"
+    if lines and lines[-1].startswith("Analitik durum:"):
+        old = lines[-1].split(":", 1)[1].strip()
+        state = old if old == "ANALYSIS_UNSAFE" else "INVESTIGATE"
+        lines = lines[:-1]
+    note = ["", "**Harness uyarısı:** Soru aşağıdaki kavram(lar)ı içeriyor, ancak çalıştırılan analiz bunları doğrudan ölçmüyor:"]
+    note += [f"- {g['concept']} (soruda: '{g['phrase']}')" for g in gaps]
+    note += ["Yukarıdaki bulgular bu nedenle soruyu tam karşılamaz; bu kavram için mevcut araçlarda tanımlı bir analiz yoktur.",
+             "", f"Analitik durum: {state}"]
+    return "\n".join([*lines, *note]), state
+
+
 def blocked_answer(gate: GateResult) -> str:
     return ("Risk ve veri kalitesi kapısı analizi durdurdu (HARD_BLOCK): " + ", ".join(gate.hard_blocks)
             + ". Bu kanıtla güvenli bir sonuç üretilemez.\n\nAnalitik durum: ANALYSIS_UNSAFE")
@@ -600,10 +656,30 @@ def run_agent(
             if not calls:
                 finished = True
                 break
-            messages.append({"role": "assistant", "content": "",
-                             "tool_calls": [{"type": "function", "function": c} for c in calls]})
+            # H-C and above: arguments are checked against what the question states (tickers, dates, condition format).
+            # The executed arguments are shown in the conversation; the model's own are kept in the trace.
+            prepared = []
             for c in calls:
-                messages.append(_tool_message(c["name"], session.execute(c["name"], c["arguments"])))
+                if session.enforce_states and c["name"] in MODEL_TOOL_NAMES:
+                    rep = repair_call(c["name"], c["arguments"], question, as_of, MODEL_TOOL_KEYS[c["name"]])
+                    if rep.notes or rep.reject:
+                        session.harness_events.append({"state": "ARGUMENT_REPAIR", "tool_name": c["name"],
+                                                       "model_arguments": c["arguments"], "notes": rep.notes,
+                                                       **({"rejected": rep.reject} if rep.reject else {})})
+                    prepared.append((c, rep))
+                else:
+                    prepared.append((c, None))
+            messages.append({"role": "assistant", "content": "",
+                             "tool_calls": [{"type": "function", "function": {"name": c["name"], "arguments": (r.args if r else c["arguments"])}}
+                                            for c, r in prepared]})
+            for c, r in prepared:
+                if r is not None and r.reject:
+                    view = session.reject_call(c["name"], c["arguments"], r.reject)
+                elif r is not None and r.notes:
+                    view = session.execute(c["name"], r.args, model_args=c["arguments"], repairs=r.notes)
+                else:
+                    view = session.execute(c["name"], c["arguments"])
+                messages.append(_tool_message(c["name"], view))
         if not finished:
             session.harness_events.append({"note": f"Araç turu sınırı ({max_tool_turns}) doldu; kanıt toplama harness tarafından kapatıldı."})
 
@@ -618,6 +694,12 @@ def run_agent(
         if use_gate and session.gate and session.gate.status == "HARD_BLOCK":
             answer, status = blocked_answer(session.gate), "BLOCKED_BY_RISK_GATE"
             validation = validate_final_answer(answer, session.shown_evidence)
+        elif use_gate and not session.shown_evidence and not refusal and (
+                session.tool_log or session.rejected or dates_after_cutoff(question, as_of)):
+            # No citable evidence: the harness states why, so the model cannot invent a reason or a number.
+            answer, status = no_evidence_answer(session, question, as_of), "NO_EVIDENCE"
+            validation = validate_final_answer(answer, session.shown_evidence)
+            session.harness_events.append({"state": "GENERATE_EXPLANATION", "note": "Atıf yapılabilir kanıt yok; açıklamayı harness yazdı."})
         else:
             answer, status, validation = "", "REJECTED_BY_VALIDATOR", {}
             answer_messages = list(messages)
@@ -653,6 +735,13 @@ def run_agent(
                 ]
             if status != "ANSWERED":
                 answer = error_answer(attempts[-1]["errors"] if attempts else ["Yanıt üretilmedi."])
+        gaps = coverage_gaps(question, session.tool_log) if use_gate and status == "ANSWERED" else []
+        if gaps:
+            answer, new_state = flag_coverage_gaps(answer, gaps)
+            session.harness_events.append({"state": "GENERATE_EXPLANATION", "note": "Soru-analiz uyumsuzluğu: "
+                                           + "; ".join(g["concept"] for g in gaps), "label_before": validation.get("analytical_state"),
+                                           "label_after": new_state})
+            validation = {**validation, "analytical_state": new_state}
         state = validation.get("analytical_state") if status.startswith("ANSWERED") else "ANALYSIS_UNSAFE"
         session.log_and_close(answer, state or "ANALYSIS_UNSAFE", status)
         cited = sorted(set(re.findall(r"\[([0-9a-f]{16})\]", answer)) & set(session.shown_evidence))
@@ -669,6 +758,7 @@ def run_agent(
                      "warnings": session.gate.warnings if session.gate else []},
             "analysis_id": session.analysis_id,
             "trace_path": None,
+            "coverage_gaps": gaps,
         }
         g0 = next((g for g in generations if g.get("model")), {})
         trace = {

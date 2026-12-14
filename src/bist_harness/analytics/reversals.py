@@ -225,8 +225,11 @@ def analyze_conditional_events(
     cluster_gap_days: int = 1,
     success_return_threshold: float = 0.0,
     periods: list[Any] | None = None,
+    end: str | None = None,
 ) -> dict[str, Any]:
-    """Detect clustered compound technical events and compare fixed-horizon returns against unconditional base rates."""
+    """Detect clustered compound technical events and compare fixed-horizon returns against unconditional base rates.
+
+    `end` (optional) is the last allowed event date; forward returns still use prices up to the cutoff."""
     if not conditions:
         raise UnsupportedAnalysisError("En az bir teknik koşul belirtilmelidir.")
     norm_horizons = sorted({int(h) for h in horizons if int(h) > 0})
@@ -234,6 +237,8 @@ def analyze_conditional_events(
         raise UnsupportedAnalysisError("En az bir pozitif işlem günü ufku belirtilmelidir.")
 
     in_window = f.session_date >= start
+    if end:
+        in_window &= f.session_date <= str(end)[:10]
     combined = in_window.copy()
     normalized_conditions: list[dict[str, Any]] = []
     for cond in conditions:
