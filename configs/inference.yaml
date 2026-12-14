@@ -1,7 +1,7 @@
-# Inference/evaluation runtime for the v3 adapter (same base model + revision as training).
+# Inference/evaluation runtime for the v4 adapter (v3 kept in artifacts/qwen-bist-v3) (same base model + revision as training).
 model: Qwen/Qwen3-4B-Instruct-2507
 revision: cdbee75f17c01a7cc42f958dc650907174af0554
-output: artifacts/qwen-bist-v3
+output: artifacts/qwen-bist-v4
 data_dir: data/sft/bist-v3
 inference_context: 16384
 seed: 42

@@ -44,10 +44,12 @@ if not (work / 'pyproject.toml').exists():
 os.chdir(work)
 sys.path.insert(0, str(work / 'src'))
 bundle = json.loads(Path('bundle_manifest.json').read_text())
-adapter_root = Path(bundle['adapter_dir'])
+ADAPTER = bundle['adapter_dir']  # varsayılan v4; v3 ile çalıştırmak için: ADAPTER = 'artifacts/qwen-bist-v3'
+adapter_root = Path(ADAPTER)
+expected_sha = {bundle['adapter_dir']: bundle['adapter_sha256'], **bundle.get('extra_adapters', {})}[ADAPTER]
 report = json.loads((adapter_root / 'training.json').read_text())
 actual = hashlib.sha256((adapter_root / 'adapter' / 'adapter_model.safetensors').read_bytes()).hexdigest()
-assert actual == report['adapter_sha256'] == bundle['adapter_sha256'], 'adaptör SHA-256 uyuşmuyor'
+assert actual == report['adapter_sha256'] == expected_sha, 'adaptör SHA-256 uyuşmuyor'
 # Base model: local Kaggle model dataset if attached, otherwise Hugging Face (pinned revision)
 local_base = next((p.parent for p in inp.rglob('config.json') if 'qwen3-4b' in str(p).lower() and (p.parent / 'tokenizer.json').exists()), None)
 cfg = {'model': report['model'], 'revision': report['revision'], 'output': str(adapter_root),
@@ -58,7 +60,7 @@ if local_base is not None:
     cfg['model_path'] = str(local_base)
 Path('configs/runtime.yaml').write_text(json.dumps(cfg))
 print('git commit:', bundle['git_commit'])
-print('adapter sha256:', actual)
+print('adapter:', ADAPTER, actual)
 print('base model:', cfg['model'], cfg['revision'], '(local: %s)' % local_base)
 """),
     code("""
@@ -186,6 +188,55 @@ print('İndirin: /kaggle/working/nf4_check_results.zip')
 ]
 
 
+ADAPTER_CHECK = CELLS[:3] + [
+    md("""
+## v3 ve v4 adaptörlerinin karşılaştırması (ikisi de NF4, aynı 29 ayrılmış test sorusu)
+v4: aynı SFT verisi, 3 epoch, lr 2e-4, karar belirteçlerine 5 kat kayıp ağırlığı. GPU 0'da v3, GPU 1'de v4 aynı anda
+çalışır (~45 dk). Sorular: çift hisse, haftanın günü, güvenlik, gösterge (etiket) ve sektör, KAP, karşılaştırma
+(çok araçlı sıralar). Çıktıyı kopyalayıp gönderin; `adapter_check_results.zip` ayrıntıları içerir.
+"""),
+    code("""
+recs = [json.loads(l) for l in Path('data/sft/bist-v3/test.jsonl').read_text().splitlines() if l.strip()]
+subset = [r for r in recs if r['family'] in ('pair', 'weekday', 'safety', 'ind', 'sector', 'disc', 'compare')]
+base_dir = Path('/kaggle/working/adapter_check')
+base_dir.mkdir(exist_ok=True)
+(base_dir / 'subset.jsonl').write_text(''.join(json.dumps(r, ensure_ascii=False) + '\\n' for r in subset))
+versions = {'v3': 'artifacts/qwen-bist-v3', 'v4': 'artifacts/qwen-bist-v4'}
+procs = []
+for gpu, (name, path) in enumerate(versions.items()):
+    rep = json.loads((Path(path) / 'training.json').read_text())
+    sha = hashlib.sha256((Path(path) / 'adapter' / 'adapter_model.safetensors').read_bytes()).hexdigest()
+    assert sha == rep['adapter_sha256'], name
+    c = json.loads(Path('configs/runtime.yaml').read_text())
+    c.update(output=path, runtime_quantization='nf4')
+    Path(f'configs/runtime_{name}.yaml').write_text(json.dumps(c))
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu), PYTHONPATH=str(work / 'src'))
+    procs.append(subprocess.Popen([sys.executable, '-m', 'bist_harness.llm.evaluate_v3', 'run', '--model', 'finetuned',
+                                   '--config', f'configs/runtime_{name}.yaml', '--out', str(base_dir / name),
+                                   '--data', str(base_dir / 'subset.jsonl')],
+                                  env=env, stdout=open(base_dir / f'{name}.log', 'w'), stderr=subprocess.STDOUT))
+print('çıkış kodları:', [p.wait() for p in procs])
+res = {n: {r['sample_id']: r for r in map(json.loads, (base_dir / n / 'finetuned.jsonl').read_text().splitlines())}
+       for n in versions}
+for n, rows in res.items():
+    rows = list(rows.values())
+    print(n, 'etiket:', sum(r['label_correct'] for r in rows), '/', len(rows),
+          '| araç sırası:', sum(r['tool_selection_correct'] for r in rows), '| geçen:', sum(r['final_passed'] for r in rows),
+          '| uydurma sayı:', sum(bool(r.get('invented_number')) for r in rows), '| çökme:', sum(1 for r in rows if r.get('error')),
+          '| süre:', round(sum(r['seconds'] for r in rows)), 's')
+earlier = {r['sample_id']: r for r in map(json.loads, Path('reports/eval_v3/nf4_vs_fp16/nf4_finetuned.jsonl').read_text().splitlines())}
+same = [s for s in earlier if s in res['v3']]
+print('v3 önceki NF4 koşusuyla aynı etiket:', sum(earlier[s]['model_state'] == res['v3'][s].get('model_state') for s in same), '/', len(same))
+for s in res['v4']:
+    a, b = res['v3'][s], res['v4'][s]
+    print(f"{b['family']:8} ref={b.get('reference_state')} v3={a.get('model_state')} v4={b.get('model_state')} "
+          f"araç v3={a.get('tool_selection_correct')} v4={b.get('tool_selection_correct')} {b.get('error', '')[:40]}")
+shutil.make_archive('/kaggle/working/adapter_check_results', 'zip', base_dir)
+print('İndirin: /kaggle/working/adapter_check_results.zip')
+"""),
+]
+
+
 def main() -> None:
     nb = {"cells": CELLS, "metadata": {"kernelspec": {"display_name": "Python 3", "name": "python3"},
                                        "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True}},
@@ -195,6 +246,9 @@ def main() -> None:
     nb_check = dict(nb, cells=NF4_CHECK)
     (ROOT / "notebooks/06_kaggle_nf4_check.ipynb").write_text(json.dumps(nb_check, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("notebooks/06_kaggle_nf4_check.ipynb written")
+    nb_adapters = dict(nb, cells=ADAPTER_CHECK)
+    (ROOT / "notebooks/07_kaggle_v3_v4_check.ipynb").write_text(json.dumps(nb_adapters, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("notebooks/07_kaggle_v3_v4_check.ipynb written")
 
 
 if __name__ == "__main__":
