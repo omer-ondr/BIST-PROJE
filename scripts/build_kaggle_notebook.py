@@ -343,6 +343,104 @@ print('İndirin: /kaggle/working/live_results.zip')
 ]
 
 
+SINIF = [
+    md(r"""
+# BIST 100 eğitim amaçlı analiz ajanı — sınıf içi canlı soru (Qwen3-4B + QLoRA v4, NF4)
+
+**Hazırlık (derse gelmeden, bir kez):** Settings → Accelerator **GPU T4 x2** (veya T4 / P100), Internet **On**.
+*Add Input* ile `kaggle_v3_bundle.zip` veri setini ekleyin.
+
+**Sırayla çalıştırın:** 1 → 2 → 3 (toplam ~5–8 dk; model bir kez yüklenir). Sonra yalnızca **4. hücredeki `SORU`
+metnini** değiştirip o hücreyi çalıştırın. Her soru ~1–3 dk sürer.
+
+Model hangi aracı hangi parametreyle çağıracağına kendisi karar verir. Sayıları Python araçları hesaplar. Harness
+17 durumlu iş akışını, kanıt/risk kapısını ve doğrulayıcıyı uygular. Kanıtta olmayan sayı içeren cevap kullanıcıya
+verilmez. Yatırım tavsiyesi verilmez. Araçların desteklemediği analizlerde "desteklenmiyor" cevabı beklenen
+davranıştır.
+"""),
+    md("## 1 · Kurulum: veri seti ve adaptör doğrulaması"),
+    CELLS[1],
+    md("## 2 · Paketler ve GPU kontrolü"),
+    CELLS[2],
+    md("## 3 · Modeli yükle (bir kez)"),
+    code(r"""
+import yaml, time
+from bist_harness.llm.agent import model_generate_fn, run_agent, review_trace
+cfg = yaml.safe_load(Path('configs/runtime.yaml').read_text())
+GEN = model_generate_fn(cfg, temperature=0.0, seed=42, use_adapter=True)
+t0 = time.time()
+warm = GEN([{'role': 'user', 'content': 'Merhaba'}], tools=None, max_new_tokens=8)
+print('Model hazır:', warm['model'], '|', warm['dtype'], '|', warm['device'], '| adaptör', warm['adapter_sha256'][:16],
+      '|', round(time.time() - t0, 1), 's')
+
+LIVE_DIR = Path('/kaggle/working/live')
+LIVE_DIR.mkdir(exist_ok=True)
+SON_IZ, SON_CEVAP = None, None
+
+def sor(soru, as_of, sessiz=False):
+    # Soruyu tam harness (H-E) üzerinden çalıştırır; cevabı ve sistem izini basar.
+    global SON_IZ, SON_CEVAP
+    t = time.time()
+    res = run_agent(soru, GEN, as_of=as_of, trace_dir=LIVE_DIR / 'traces', db_path=LIVE_DIR / 'episodic_memory.sqlite')
+    out, tr = res['output'], res['trace']
+    sure = round(time.time() - t, 1)
+    if not sessiz:
+        print(out['answer'])
+        print('\n' + '-' * 100)
+        print('SİSTEM İZİ')
+        print(f"  durum: {out['status']} | analitik durum: {out['analytical_state']} | risk kapısı: {out['gate']['status']}"
+              f" | uyarılar: {out['gate']['warnings']}")
+        for c in tr['tool_calls']:
+            print(f"  araç: {c['tool_name']} [{c['state']}] {c['status']} | kanıt: {c.get('evidence_id')} | tarih: {c.get('date_range')}")
+            for n in c.get('harness_repairs') or []:
+                print('      harness argüman onarımı:', n)
+        for r in tr['rejected_tool_calls']:
+            print(f"  reddedilen çağrı: {r['tool_name']} - {r['reason'][:300]}")
+        for g in out.get('coverage_gaps') or []:
+            print(f"  soru-analiz uyarısı: {g['concept']} (soruda: '{g['phrase']}')")
+        print('  kanıt kimlikleri:', out['evidence_ids'])
+        print('  iş akışı:', ' > '.join(tr['states_visited']))
+        print('  iz dosyası:', out['trace_path'], '| süre:', sure, 's')
+    with open(LIVE_DIR / 'cevaplar.md', 'a', encoding='utf-8') as fh:
+        fh.write(f"## {soru}\n\n_as_of {as_of} | {out['status']} | {out['analytical_state']} | {sure} s | "
+                 f"iz: {out['trace_path']}_\n\n{out['answer']}\n\n---\n\n")
+    SON_IZ, SON_CEVAP = out['trace_path'], out
+    return out
+"""),
+    md(r"""
+## 4 · SORU: metni değiştirip bu hücreyi çalıştırın
+
+`AS_OF` analiz (kesim) tarihidir; sistem bu tarihten sonraki hiçbir veriyi görmez. Veri 30.11.2026'ya kadar gider.
+- Soru bir analiz tarihi veriyorsa (ör. "Analysis date: 10.09.2026" veya "… 10.09.2026'ya kadar") → `AS_OF = "2026-09-10"`.
+- Tarih vermiyorsa → `AS_OF = "2026-11-30"` (en güncel veri).
+"""),
+    code(r"""
+SORU = "EREGL'de alt Bollinger bandı dokunuşlarından sonraki 10 günlük ortalama getiri, 2026'da 2024–2025 dönemine göre zayıfladı mı?"
+AS_OF = "2026-11-30"
+cevap = sor(SORU, AS_OF)
+"""),
+    md("## 5 · (İsteğe bağlı) Tekrarlanabilirlik: aynı soruyu yeniden sorar ve iki cevabı karşılaştırır"),
+    code(r"""
+ilk = SON_CEVAP
+ikinci = sor(ilk['question'], ilk['as_of'], sessiz=True)
+print('Aynı cevap metni   :', ilk['answer'] == ikinci['answer'])
+print('Aynı analitik durum:', ilk['analytical_state'], '=', ikinci['analytical_state'])
+print('Aynı kanıt kimlikleri:', ilk['evidence_ids'] == ikinci['evidence_ids'])
+"""),
+    md("## 6 · (İsteğe bağlı) İnsan incelemesi: son cevabı ACCEPT / MODIFY / REJECT olarak epizodik belleğe kaydeder"),
+    code(r"""
+KARAR = 'ACCEPT'   # ACCEPT, MODIFY veya REJECT
+GEREKCE = 'Sayılar kanıt kimlikleriyle eşleşiyor; yöntem ve sınırlamalar belirtilmiş.'
+print(review_trace(Path(SON_IZ), KARAR, GEREKCE, reviewer='grup'))
+"""),
+    md("## 7 · Tüm cevapları ve iz dosyalarını indir"),
+    code(r"""
+shutil.make_archive('/kaggle/working/live_results', 'zip', LIVE_DIR)
+print('Sağdaki Output panelinden indirin: /kaggle/working/live_results.zip')
+"""),
+]
+
+
 def main() -> None:
     nb = {"cells": CELLS, "metadata": {"kernelspec": {"display_name": "Python 3", "name": "python3"},
                                        "kaggle": {"accelerator": "nvidiaTeslaT4", "isInternetEnabled": True}},
@@ -358,6 +456,9 @@ def main() -> None:
     nb_live = dict(nb, cells=LIVE)
     (ROOT / "notebooks/08_kaggle_canli_sorular.ipynb").write_text(json.dumps(nb_live, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("notebooks/08_kaggle_canli_sorular.ipynb written")
+    nb_class = dict(nb, cells=SINIF)
+    (ROOT / "notebooks/09_sinif_canli_soru.ipynb").write_text(json.dumps(nb_class, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("notebooks/09_sinif_canli_soru.ipynb written")
 
 
 if __name__ == "__main__":
