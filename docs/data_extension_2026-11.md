@@ -24,3 +24,6 @@ to write the answer; every number comes from the tools at run time.
   data: **53/53 unchanged** (tool calls, answer text and analytical state).
 * The five assignment scenario questions and the H-A..H-E experiments keep their own cutoff (10.09.2026, written
   into the question text). Live questions default to `AS_OF = 2026-11-30`.
+* The same check without the request cache (as on Kaggle, where package versions change the cache keys and every
+  request is cut from the newest snapshot): 53/53 identical tool calls, analytical states and answer text; in 23
+  answers only the evidence ids differ, because an evidence id hashes the source snapshot it was cut from.
