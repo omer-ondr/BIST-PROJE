@@ -245,7 +245,8 @@ LIVE = CELLS[:3] + [
 3. Birden fazla soruyu art arda çalıştırmak için **SORULAR** hücresini kullanın.
 4. Her cevap `/kaggle/working/live/` altına iz dosyası ve `cevaplar.md` olarak yazılır; son hücre hepsini zip'ler.
 
-Veri 10.09.2026'ya kadar gidiyor; `AS_OF` bu tarihten sonra olamaz. Sistem yatırım tavsiyesi vermez; araçların
+Veri 30.11.2026'ya kadar gidiyor (fiyatlar, TCMB kurları, TÜFE, PPK/Fed kararları, KAP bilançoları); `AS_OF` bu
+tarihten sonra olamaz. Sistem yatırım tavsiyesi vermez; araçların
 desteklemediği sorularda "desteklenmiyor" cevabı beklenen davranıştır.
 """),
     code("""
@@ -261,7 +262,7 @@ LIVE_DIR = Path('/kaggle/working/live')
 LIVE_DIR.mkdir(exist_ok=True)
 SON_IZ = None
 
-def sor(soru, as_of='2026-09-10'):
+def sor(soru, as_of='2026-11-30'):
     \"\"\"Run one live question through the full harness (H-E) and print the single output structure.\"\"\"
     global SON_IZ
     t = time.time()
@@ -284,7 +285,7 @@ def sor(soru, as_of='2026-09-10'):
     md("## SORU — metni değiştirip bu hücreyi çalıştırın"),
     code("""
 SORU = "2025 yılında EREGL ile KRDMD arasındaki getiri farkının en çok açıldığı ay hangisi?"
-AS_OF = "2026-09-10"
+AS_OF = "2026-11-30"   # analiz (kesim) tarihi: sistem bu günden sonrasını görmez
 cevap = sor(SORU, AS_OF)
 """),
     md("## İnsan incelemesi (isteğe bağlı) — son cevabı ACCEPT / MODIFY / REJECT olarak kaydeder"),

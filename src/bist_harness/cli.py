@@ -67,7 +67,7 @@ def main() -> None:
     exp_cmd.add_argument("--config", type=Path, default=Path("configs/experiments.yaml"))
     live_cmd = commands.add_parser("live-question", help="Answer a question with the fine-tuned model through the stateful agent")
     live_cmd.add_argument("--question", required=True, help="Natural language question (TR or EN), used verbatim")
-    live_cmd.add_argument("--as-of", default="2026-09-10", help="Analysis cutoff (YYYY-MM-DD)")
+    live_cmd.add_argument("--as-of", default="2026-11-30", help="Analysis cutoff (YYYY-MM-DD); data run through 30.11.2026")
     live_cmd.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
     live_cmd.add_argument("--base", action="store_true", help="Run the base model without the adapter (comparison)")
     live_cmd.add_argument("--temperature", type=float, default=0.0)
