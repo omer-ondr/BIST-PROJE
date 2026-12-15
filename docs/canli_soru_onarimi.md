@@ -53,6 +53,16 @@ argümanlarını, sorunun **açıkça yazdığı** bilgiyle tutarlı hâle getir
      zirveden düşüş, bant dışında kapanış.
    - Böylece "düzgün görünen ama başka bir şeyi ölçen" cevaplar işaretlenir.
 
+### 15.12.2026 eklemeleri
+
+- **Uyumsuz analiz gösterilmez:** Uyumsuzluk uyarısı tetiklendiğinde modelin cevabı kullanıcıya verilmez
+  (`NOT_COVERED_BY_TOOLS`, etiket ANALYSIS_UNSAFE). Harness, sorunun istediği kavramı ve modelin hangi analizi
+  çalıştırdığını yazar. Modelin cevabı izde `withheld_answer` alanında saklanır. Neden: Kaggle'da FROTO–TOASO
+  göreli geride kalma sorusunda, uyarıya rağmen ilgisiz "RSI ≤ 30 + alt bant" tablosu ekranda kalıyordu.
+- **İkinci denemede tekrar cezası:** İlk cevap tekrar döngüsü veya token sınırı yüzünden reddedilirse,
+  ikinci deneme `repetition_penalty=1.15` ile üretilir (ilki 1,05). Neden: THYAO "Eylül 2025 ve Şubat 2026
+  tepeleri" sorusunda sıcaklık 0 olduğu için iki deneme aynı döngüyü tekrarladı.
+
 ## Doğrulama (GPU gerektirmeden)
 
 | Kontrol | Sonuç |
@@ -60,7 +70,7 @@ argümanlarını, sorunun **açıkça yazdığı** bilgiyle tutarlı hâle getir
 | SFT train/val/test'teki 567 oracle (doğru) araç çağrısı onarım katmanından geçirildi | 0 değişiklik |
 | Oracle ile 53 test sorusu tam agent döngüsünde yeniden üretildi (`scripts/verify_test_references.py`) | 53/53 birebir aynı: çağrılar, etiket, cevap metni, kanıt kimlikleri |
 | Oracle cevaplarında uyumsuzluk uyarısı | 0 (yalnızca analiz yapılan sorularda çalışır) |
-| Birim ve entegrasyon testleri | 111 geçti, 3 atlandı (`test_submission.py` hariç, eski v2 beklentisi) |
+| Birim ve entegrasyon testleri | 113 geçti, 3 atlandı (`test_submission.py` hariç, eski v2 beklentisi) |
 | Kaggle'daki 29 sorunun modelce üretilmiş ham çağrıları yeni katmandan yerelde geçirildi | aşağıda |
 
 Ham çağrıların yeniden oynatılması:
@@ -90,5 +100,6 @@ yakalandı.
 
 ## Geri dönüş
 
-Değişiklik öncesi çalışan hâl `sunum-yedek-v4` git etiketinde. Kaggle bundle'ı
+Değişiklik öncesi çalışan hâl `sunum-yedek-v4` git etiketinde. 15.12 eklemelerinden önceki sınıf hâli
+`sunum-yedek-sinif` etiketinde; bundle'ı `yedek/kaggle_bundle_sinif_yedek.zip` (sha256 `18078a12…`). Kaggle bundle'ı
 `yedek/kaggle_bundle_v4_yedek.zip` olarak saklanıyor (sha256 `21d9b976…`).

@@ -590,6 +590,24 @@ def no_evidence_answer(session: "HarnessSession", question: str, as_of: str) -> 
     return "\n".join(lines)
 
 
+def coverage_gap_answer(gaps: list[dict[str, str]], tool_log: list[dict[str, Any]]) -> str:
+    """Answer used when the analysis that ran does not measure what the question asks: nothing off-topic is shown."""
+    lines = ["Bu soru mevcut araçlarla cevaplanamıyor; sorunun istediği analiz sistemde tanımlı değil.", "",
+             "Sorunun istediği, ancak araçların ölçmediği kavram(lar):"]
+    lines += [f"- {g['concept']} (soruda: '{g['phrase']}')" for g in gaps]
+    ran = []
+    for t in tool_log:
+        if t.get("status") != "SUCCESS":
+            continue
+        conds = [c.get("kind", c) if isinstance(c, dict) else c for c in (t.get("parameters") or {}).get("conditions") or []]
+        ran.append(t["tool_name"] + (f" (koşullar: {', '.join(map(str, conds))})" if conds else ""))
+    if ran:
+        lines += ["", "Modelin çalıştırdığı analiz: " + "; ".join(ran) + ". Bu analiz soruyu karşılamadığı için sonuçları "
+                  "kullanıcıya verilmedi; iz dosyasında kayıtlıdır."]
+    lines += ["", "Analitik durum: ANALYSIS_UNSAFE"]
+    return "\n".join(lines)
+
+
 def flag_coverage_gaps(answer: str, gaps: list[dict[str, str]]) -> tuple[str, str]:
     """Append a harness warning before the state line and lower the label to INVESTIGATE (ANALYSIS_UNSAFE is kept)."""
     lines = answer.rstrip().splitlines()
@@ -620,6 +638,7 @@ def run_agent(
     tool_max_new_tokens: int = 600,
     answer_max_new_tokens: int = 1400,
     answer_repetition_penalty: float = 1.05,
+    retry_repetition_penalty: float = 1.15,
     max_answer_attempts: int = 2,
     analysis_id: str | None = None,
     trace_dir: Path | None = Path("reports/traces"),
@@ -705,9 +724,10 @@ def run_agent(
             answer_messages = list(messages)
             # Each extra evidence item adds a findings table; scale the answer budget so it is not cut off.
             answer_budget = min(3000, answer_max_new_tokens + 500 * max(0, len(session.shown_evidence) - 1))
+            penalty = answer_repetition_penalty
             for attempt in range(max_answer_attempts):
                 gen = generate(answer_messages, tools=MODEL_TOOLS, max_new_tokens=answer_budget,
-                               repetition_penalty=answer_repetition_penalty)
+                               repetition_penalty=penalty)
                 draft = gen["response"].strip()
                 generations.append({"phase": f"answer_{attempt + 1}", **{k: v for k, v in gen.items() if k != "response"}, "raw_output": draft})
                 if use_gate:
@@ -728,6 +748,11 @@ def run_agent(
                 if not use_gate:  # lower layers deliver the draft as is; validation is only measured
                     answer, status = draft, "ANSWERED_UNCHECKED"
                     break
+                if not (validation.get("repetition") or {}).get("passed", True) or gen.get("hit_token_limit"):
+                    # a looping draft is regenerated with a stronger penalty; otherwise temperature 0 repeats the loop
+                    penalty = max(answer_repetition_penalty, retry_repetition_penalty)
+                    session.harness_events.append({"state": "VALIDATE_ANSWER", "note":
+                        f"Tekrar döngüsü veya token sınırı: ikinci deneme repetition_penalty={penalty} ile üretilecek."})
                 answer_messages = answer_messages + [
                     {"role": "assistant", "content": draft},
                     {"role": "user", "content": "Önceki yanıt doğrulamadan geçmedi:\n- " + "\n- ".join(validation["errors"])
@@ -736,12 +761,15 @@ def run_agent(
             if status != "ANSWERED":
                 answer = error_answer(attempts[-1]["errors"] if attempts else ["Yanıt üretilmedi."])
         gaps = coverage_gaps(question, session.tool_log) if use_gate and status == "ANSWERED" else []
+        withheld = None
         if gaps:
-            answer, new_state = flag_coverage_gaps(answer, gaps)
+            withheld = {"answer": answer, "analytical_state": validation.get("analytical_state")}
+            answer = coverage_gap_answer(gaps, session.tool_log)
+            status = "NOT_COVERED_BY_TOOLS"
             session.harness_events.append({"state": "GENERATE_EXPLANATION", "note": "Soru-analiz uyumsuzluğu: "
-                                           + "; ".join(g["concept"] for g in gaps), "label_before": validation.get("analytical_state"),
-                                           "label_after": new_state})
-            validation = {**validation, "analytical_state": new_state}
+                                           + "; ".join(g["concept"] for g in gaps)
+                                           + ". Modelin cevabı kullanıcıya verilmedi (izde withheld_answer)."})
+            validation = validate_final_answer(answer, {})
         state = validation.get("analytical_state") if status.startswith("ANSWERED") else "ANALYSIS_UNSAFE"
         session.log_and_close(answer, state or "ANALYSIS_UNSAFE", status)
         cited = sorted(set(re.findall(r"\[([0-9a-f]{16})\]", answer)) & set(session.shown_evidence))
@@ -786,6 +814,7 @@ def run_agent(
             "harness_layer": layer,
             "state_violations": session.state_violations,
             "unchecked_lookahead": session.unchecked_lookahead,
+            "withheld_answer": withheld,
             "messages": messages,
         }
         if trace_dir is not None:

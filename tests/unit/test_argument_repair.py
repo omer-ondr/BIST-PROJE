@@ -116,3 +116,30 @@ def test_sector_members_follow_the_named_group_and_unknown_sectors_are_rejected(
     rep = repair_call("rank_sector_relative_strength", {"sector": "perakende", "members": ["BIMAS.IS", "MGROS.IS", "MAVI.IS"],
                                                         "horizon": 20, "as_of": AS_OF}, "Perakende sektöründe", AS_OF)
     assert rep.notes == []
+
+
+def test_off_topic_findings_are_withheld():
+    from bist_harness.llm.agent import coverage_gap_answer
+    from bist_harness.llm.validators import validate_final_answer
+    gaps = [{"concept": "iki hisse arasındaki göreli getiri farkı", "phrase": "gerisine düş"}]
+    log = [{"tool_name": "detect_reversal_events", "status": "SUCCESS",
+            "parameters": {"conditions": ["bollinger_lower_touch", {"kind": "rsi_lte", "threshold": 30}]}}]
+    text = coverage_gap_answer(gaps, log)
+    assert "%" not in text and "bollinger_lower_touch, rsi_lte" in text
+    assert text.endswith("Analitik durum: ANALYSIS_UNSAFE")
+    assert validate_final_answer(text, {})["analytical_state"] == "ANALYSIS_UNSAFE"
+
+
+def test_looping_draft_is_retried_with_stronger_penalty(tmp_path):
+    from bist_harness.llm.agent import run_agent
+    seen = []
+    loop = "**Bulgular:** " + "aday uyumsuzluklar parametre seçimine duyarlıdır; " * 40
+
+    def gen(messages, tools=None, max_new_tokens=600, repetition_penalty=1.0):
+        if messages[-1]["role"] == "user" and len(messages) == 2:
+            return {"response": "KANIT_TOPLAMA_TAMAM"}
+        seen.append(repetition_penalty)
+        return {"response": loop, "hit_token_limit": True}
+
+    run_agent("Merhaba, sistem nasıl çalışıyor?", gen, as_of=AS_OF, trace_dir=None, db_path=tmp_path / "m.sqlite")
+    assert seen == [1.05, 1.15]
