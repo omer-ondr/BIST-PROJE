@@ -29,12 +29,18 @@ def choose_analytical_action(
                 return "POTENTIAL_CATCH_UP_CANDIDATE"
         return "INVESTIGATE"
 
-    if "technical" in scenario or "reversal" in scenario:
+    if "technical" in scenario or "reversal" in scenario or "divergence" in scenario:
         rev_res = results_by_tool.get("detect_reversal_events")
         if rev_res and isinstance(rev_res.payload, dict):
-            all_sum = rev_res.payload.get("bollinger_lower_summary", {}).get("all", {})
-            if all_sum.get("touches", 0) >= 10 and all_sum.get("successes", 0) > all_sum.get("failures", 0):
+            if rev_res.payload.get("supported") is False:
+                return "INVESTIGATE"
+            if rev_res.payload.get("statistically_significant") is True:
                 return "TECHNICAL_REVERSAL_CANDIDATE"
+            clustered = rev_res.payload.get("clustered_bollinger_summary")
+            if isinstance(clustered, dict) and clustered.get("statistically_significant") is True:
+                return "TECHNICAL_REVERSAL_CANDIDATE"
+            if rev_res.payload.get("recommended_action") in {"INVESTIGATE", "WATCH", "REJECT_SIGNAL"}:
+                return rev_res.payload["recommended_action"]
         return "WATCH"
 
     if "fundamental" in scenario:

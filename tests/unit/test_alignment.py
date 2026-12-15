@@ -27,7 +27,7 @@ def test_after_close_next_session():
 
 
 def test_incompatible_accounting_flagged():
-    rows = snapshot("2025-07-30").payload
+    rows = [r for r in snapshot("2025-07-30").payload if r["metric"] == "total_assets"]
     periods = sorted(r["period"] for r in rows)
     assert calculate_fundamental_change(rows, periods).payload["change"] == 15781528000
     rows[0]["basis"] = "unknown"

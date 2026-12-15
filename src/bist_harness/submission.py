@@ -175,14 +175,36 @@ def build_submission_manifest(
                 })
         return out
 
-    train_yaml = yaml.safe_load(Path("configs/train.yaml").read_text(encoding="utf-8"))
+    # Describe the adapter with the configuration it was trained with: configs/train.yaml
+    # follows the latest run and would mislabel an older adapter.
+    run_config_path = adapter_dir / "run_config.json"
+    if run_config_path.is_file():
+        train_config = json.loads(run_config_path.read_text(encoding="utf-8"))
+    else:
+        run_config_path = Path("configs/train.yaml")
+        train_config = yaml.safe_load(run_config_path.read_text(encoding="utf-8"))
+    dataset_dir = Path(train_config["data_dir"])
     training_report_path = adapter_dir / "training.json"
     training_report = (
         json.loads(training_report_path.read_text(encoding="utf-8"))
         if training_report_path.is_file()
         else json.loads(Path("reports/training_summary.json").read_text(encoding="utf-8"))["training"]
     )
-    sft_manifest = json.loads(Path("data/sft/bist-v2/manifest.json").read_text(encoding="utf-8"))
+    sft_manifest = json.loads((dataset_dir / "manifest.json").read_text(encoding="utf-8"))
+    dataset_files: dict[str, Any] = {
+        split: {
+            "path": (dataset_dir / f"{split}.jsonl").as_posix(),
+            "examples": sft_manifest["counts"][split],
+            "sha256": sft_manifest["hashes"][split],
+        }
+        for split in ("train", "validation", "test")
+    }
+    provenance_path = dataset_dir / "provenance.jsonl"
+    if provenance_path.is_file():
+        dataset_files["provenance"] = {
+            "path": provenance_path.as_posix(),
+            "sha256": _sha256_file(provenance_path),
+        }
 
     adapter_file = adapter_dir / "adapter" / "adapter_model.safetensors"
     adapter_sha = _sha256_file(adapter_file) if adapter_file.is_file() else training_report["adapter_sha256"]
@@ -205,44 +227,27 @@ def build_submission_manifest(
             },
         },
         "fine_tuning": {
-            "config_file": "configs/train.yaml",
+            "config_file": run_config_path.as_posix(),
             "run_config_file": str((adapter_dir / "run_config.json").as_posix()),
             "training_log_file": str(training_report_path.as_posix()),
-            "dataset_directory": "data/sft/bist-v2",
-            "dataset_files": {
-                "train": {
-                    "path": "data/sft/bist-v2/train.jsonl",
-                    "examples": sft_manifest["counts"]["train"],
-                    "sha256": sft_manifest["hashes"]["train"],
-                },
-                "validation": {
-                    "path": "data/sft/bist-v2/validation.jsonl",
-                    "examples": sft_manifest["counts"]["validation"],
-                    "sha256": sft_manifest["hashes"]["validation"],
-                },
-                "test": {
-                    "path": "data/sft/bist-v2/test.jsonl",
-                    "examples": sft_manifest["counts"]["test"],
-                    "sha256": sft_manifest["hashes"]["test"],
-                },
-                "provenance": {
-                    "path": "data/sft/bist-v2/provenance.jsonl",
-                    "sha256": _sha256_file(Path("data/sft/bist-v2/provenance.jsonl")),
-                },
-            },
+            "dataset_directory": dataset_dir.as_posix(),
+            "dataset_files": dataset_files,
             "hyperparameters": {
                 "method": "QLoRA (4-bit NF4 double quantization + all-linear LoRA)",
-                "lora_rank_r": train_yaml["rank"],
-                "lora_alpha": train_yaml["alpha"],
-                "lora_dropout": train_yaml["dropout"],
+                "lora_rank_r": train_config["rank"],
+                "lora_alpha": train_config["alpha"],
+                "lora_dropout": train_config["dropout"],
                 "target_modules": "all-linear",
-                "learning_rate": train_yaml["learning_rate"],
+                "learning_rate": train_config["learning_rate"],
                 "per_device_train_batch_size": 1,
-                "gradient_accumulation_steps": train_yaml["accumulation"],
-                "effective_batch_size": train_yaml["accumulation"],
-                "max_steps": train_yaml["steps"],
-                "max_sequence_length": train_yaml["max_length"],
-                "seed": train_yaml["seed"],
+                "gradient_accumulation_steps": train_config["accumulation"],
+                "effective_batch_size": train_config["accumulation"],
+                "epochs": train_config.get("epochs"),
+                "max_steps": training_report["steps"],
+                "warmup_ratio": train_config.get("warmup_ratio"),
+                "decision_token_weight": train_config.get("decision_weight"),
+                "max_sequence_length": train_config["max_length"],
+                "seed": train_config["seed"],
                 "best_validation_loss": training_report["best_validation_loss"],
                 "best_checkpoint": training_report["best_checkpoint"],
                 "gpu": training_report["gpu"],

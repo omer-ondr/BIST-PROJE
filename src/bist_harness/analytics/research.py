@@ -4,6 +4,8 @@ import hashlib
 from datetime import date, timedelta
 from pathlib import Path
 
+import pandas as pd
+
 
 def _peer_basket_frame(ticker: str, prices_fn) -> pd.DataFrame | None:
     universe_path = Path("configs/universe.csv")
@@ -40,7 +42,6 @@ def _peer_basket_frame(ticker: str, prices_fn) -> pd.DataFrame | None:
         "close": pd.concat(closes_list, axis=1).mean(axis=1),
     })
 
-import pandas as pd
 import yaml
 
 from bist_harness.schemas import ToolResult
@@ -113,6 +114,8 @@ def run_research(scenario, request):
                 frames = {ticker:prices(ticker)}
                 for benchmark in benchmarks:
                     try:
+                        if benchmark == "PEER_BASKET":
+                            raise ValueError("PEER_BASKET: sector index not mapped; using equal-weight peer basket")
                         frames[benchmark] = prices(benchmark, True)
                     except ValueError as exc:
                         warnings.append(str(exc))

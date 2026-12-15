@@ -19,3 +19,6 @@ sunum.txt
 important.txt
 Engineering Economics Project_2026_CSE-481
 docs/proje_anlatim_rehberi.md
+*.zip
+/qwen-bist-v*/
+/yedek/

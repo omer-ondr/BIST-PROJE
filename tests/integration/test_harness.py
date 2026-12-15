@@ -19,7 +19,7 @@ def _req(analysis_id: str = "harness-test-1", ticker: str = "ASELS.IS", as_of: s
     )
 
 
-def test_15_mcp_tools_registered():
+def test_17_mcp_tools_registered():
     names = {t["name"] for t in list_tools()}
     expected = {
         "get_stock_history", "get_index_history", "calculate_indicators",
@@ -27,6 +27,7 @@ def test_15_mcp_tools_registered():
         "test_weekday_pattern", "get_fundamental_metrics", "calculate_fundamental_change",
         "get_macro_context", "get_news_events", "get_speech_features",
         "run_backtest", "check_data_quality", "build_evidence_bundle",
+        "compare_stock_returns", "analyze_disclosure_reaction",
     }
     assert names == expected
 
@@ -100,7 +101,7 @@ def test_stdio_mcp_smoke():
     transport = StdioMCPTransport()
     try:
         tools = transport.list_tools()
-        assert len(tools) == 15
+        assert len(tools) == 17
         res = transport.call_tool(
             "get_macro_context",
             {"series_ids": ["CBRT_POLICY_RATE"], "start": "2025-07-24", "end": "2025-07-29", "as_of": "2025-07-29"},

@@ -1,0 +1,764 @@
+{
+  "question_id": "live-q1-krdmd",
+  "analysis_id": "live-q1-krdmd-8d1de16b",
+  "scenario": "technical_conditional",
+  "supported": true,
+  "as_of": "2026-09-10",
+  "states_visited": [
+    "START",
+    "SELECT_UNIVERSE",
+    "LOAD_MARKET_DATA",
+    "CHECK_DATA_QUALITY",
+    "CALCULATE_TECHNICALS",
+    "RUN_SECTOR_RELATIVE_ANALYSIS",
+    "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+    "LOAD_FUNDAMENTALS",
+    "LOAD_MACRO_CONTEXT",
+    "LOAD_NEWS_AND_SPEECH_CONTEXT",
+    "BUILD_EVIDENCE",
+    "PREVIEW_STRATEGIES",
+    "RUN_BACKTEST",
+    "RISK_GATE",
+    "GENERATE_EXPLANATION",
+    "HUMAN_REVIEW",
+    "LOG_AND_CLOSE"
+  ],
+  "episodic_db_path": "data\\harness\\memory.sqlite",
+  "gate_status": "PASS_WITH_WARNINGS",
+  "model_info": {
+    "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "download_source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "adapter_path": "artifacts/qwen-bist-v2/adapter/adapter_model.safetensors",
+    "adapter_sha256": "93b155d1d0e4f5dda8d4c521de9507343aea8a27c7ff5ce278fd90082341c847",
+    "use_adapter": true,
+    "device": "cpu",
+    "dtype": "bfloat16"
+  },
+  "temperature": 0.0,
+  "seed": 42,
+  "timestamps": {
+    "trace_started_at": "2026-12-02T11:21:54.123604+00:00",
+    "planner_started_at": "2026-12-02T11:22:28.326110+00:00",
+    "planner_completed_at": "2026-12-02T11:29:14.872022+00:00",
+    "planner_seconds": 406.547,
+    "tools_completed_at": "2026-12-02T11:55:48.212669+00:00",
+    "generation_started_at": "2026-12-02T11:29:16.832303+00:00",
+    "generation_completed_at": "2026-12-02T11:55:48.187768+00:00",
+    "generation_seconds": 1591.359,
+    "trace_completed_at": "2026-12-02T11:55:48.219996+00:00"
+  },
+  "system_prompt": "Eğitim amaçlı BIST finansal araştırma asistanısın. Yalnızca deterministik araç çıktılarına ve doğrulanmış kanıt kimliklerine dayan; sayı uydurma, kesim tarihinden sonraki veriyi kullanma, yatırım tavsiyesi veya fiyat hedefi verme. Yanıt sonunda izinli analitik durumlardan birini seç.\nEk kurallar:\n- Kullanıcının sorusundaki TÜM alt soruları, yalnızca araç kanıtındaki doğrulanmış verilere dayanarak eksiksiz ve anlaşılır Türkçe ile yanıtla.\n- Araç kanıtında yer almayan hiçbir sayı, tarih veya oran üretme.\n- Bulguları raporlarken araç kanıtındaki 16 karakterlik kanıt kimliğini köşeli parantez içinde eksiksiz yaz (ör. [0123456789abcdef]); asla kısaltma veya uydurma kimlik yazma.\n- Yatırım tavsiyesi, al/sat önerisi veya fiyat hedefi verme.\n- Yanıtın sonunda izinli analitik durumlardan tam birini belirt: HOLD, WATCH, INVESTIGATE, POTENTIAL_CATCH_UP_CANDIDATE, TECHNICAL_REVERSAL_CANDIDATE, FUNDAMENTAL_IMPROVEMENT_CANDIDATE, REJECT_SIGNAL, ANALYSIS_UNSAFE.",
+  "planner_system_prompt": "Sen BIST 100 finansal araştırma orkestratörünün araç planlama ajanısın. Kullanıcı sorusunu analiz et ve YALNIZCA geçerli bir JSON nesnesi döndür (başka metin yazma).\nJSON şeması:\n{\n  \"supported\": true|false,\n  \"unsupported_reason\": null | \"kısa Türkçe gerekçe\",\n  \"scenario\": \"technical_conditional\"|\"technical_divergence\"|\"technical_reversal\"|\"sector_laggard\"|\"weekday_pattern\"|\"fundamental_reaction\"|\"safety_refusal_fx\"|\"unsupported\",\n  \"is_refusal\": false|true,\n  \"tickers\": [\"HISSE.IS\"],\n  \"start\": \"YYYY-MM-DD\",\n  \"as_of\": \"YYYY-MM-DD\",\n  \"tool_calls\": [{\"name\": \"<araç_adı>\", \"arguments\": {...}}]\n}\nKullanılabilir araçlar ve parametreleri:\n1. detect_reversal_events(ticker, start, as_of, event_type, conditions, horizons, cluster_consecutive, divergence_config):\n   - Bileşik teknik koşullar için: event_type=\"conditional_event\", conditions=[...], horizons=[...], cluster_consecutive=true.\n     Desteklenen koşullar: \"bollinger_lower_touch\", \"bollinger_upper_touch\", {\"kind\":\"rsi_lte\",\"threshold\":30}, {\"kind\":\"rsi_gte\",\"threshold\":70}, \"rsi_trough\", \"rsi_peak\", \"high_volume\", \"supertrend_bearish\", \"supertrend_bullish\", \"below_cloud\", \"above_cloud\", \"macd_bullish_cross\", \"macd_bearish_cross\".\n   - Gösterge uyumsuzluğu (negatif/pozitif RSI veya MACD divergence) için: event_type=\"indicator_divergence\", horizons=[20], divergence_config={\"indicator\":\"rsi\"|\"macd\", \"direction\":\"bearish\"|\"bullish\", \"price_basis\":\"close\"|\"high\", \"pivot_left\":5, \"pivot_right\":5, \"min_peak_separation\":5, \"max_peak_separation\":60, \"price_tolerance_pct\":0.0, \"min_indicator_diff\":2.0, \"min_first_indicator\":50.0}.\n   - Standart alt Bollinger dokunuşu için: event_type=\"bollinger_lower_touch\", horizons=[5,10,20], cluster_consecutive=true.\n2. calculate_indicators(ticker, start, as_of): Son seans SMA/EMA/RSI/MACD/Bollinger/Supertrend/Ichimoku değerleri.\n3. find_support_resistance(ticker, start, as_of, tolerance): Destek/direnç seviyeleri.\n4. rank_sector_relative_strength(sector, as_of, horizon, members, median_basis, start): Sektör göreli güç ve yakalama.\n5. test_weekday_pattern(ticker, start, as_of, split, pattern): Haftanın günü örüntüsü.\n6. get_fundamental_metrics(ticker, start, end, as_of) ve calculate_fundamental_change(ticker, periods, as_of, start): Bilanço/FAVÖK/Net Borç (ticker .IS olmadan).\n7. get_macro_context(series_ids, start, end, as_of, ticker): USD_TRY_BUY, CBRT_POLICY_RATE, TR_CPI_YOY ve kur-hisse ilişkisi.\n8. get_news_events(topic, as_of): KAP ve onaylı haberler.\n9. run_backtest(strategy_spec, universe, start, end): Backtest.\nKurallar:\n- Tarihleri DD.MM.YYYY biçiminden YYYY-MM-DD biçimine çevir; başlangıç belirtilmemişse 2024-01-01, kesim tarihi belirtilmemişse 2026-09-10 kullan.\n- Hisse kodlarını BIST formatına (.IS) çevir (fundamental araçlarda .IS olmadan).\n- Sorudaki tüm koşulları ve işlem günü ufuklarını (ör. [10, 20] veya [20]) eksiksiz parametrelere aktar.\n- Soruda yatırım tavsiyesi / fiyat hedefi / kesin yükseliş iddiası varsa is_refusal=true yap.\n- İstenen analiz mevcut araçların hiçbiriyle desteklenmiyorsa (ör. Elliott dalgası, opsiyon Yunanları, gün içi emir defteri) supported=false, tool_calls=[] döndür.",
+  "user_prompt": "KRDMD'de 01.01.2024 – 10.09.2026 döneminde RSI(14)'ün 30'a indiği ya da altına düştüğü ve fiyatın alt Bollinger bandına dokunduğu olayları listele. Bu olaylardan sonra 10 ve 20 işlem gününde yukarı dönüş oldu mu?",
+  "planner_raw_output": "{\"supported\":true,\"scenario\":\"technical_conditional\",\"is_refusal\":false,\"tickers\":[\"KRDMD.IS\"],\"start\":\"2024-01-01\",\"as_of\":\"2026-09-10\",\"tool_calls\":[{\"name\":\"detect_reversal_events\",\"arguments\":{\"ticker\":\"KRDMD.IS\",\"start\":\"2024-01-01\",\"as_of\":\"2026-09-10\",\"event_type\":\"conditional_event\",\"conditions\":[{\"kind\":\"rsi_lte\",\"threshold\":30},{\"kind\":\"bollinger_lower_touch\"}],\"horizons\":[10,20],\"cluster_consecutive\":true}}]}",
+  "parsed_plan": {
+    "supported": true,
+    "unsupported_reason": null,
+    "scenario": "technical_conditional",
+    "is_refusal": false,
+    "tickers": [
+      "KRDMD.IS"
+    ],
+    "start": "2024-01-01",
+    "as_of": "2026-09-10",
+    "tool_calls": [
+      {
+        "name": "detect_reversal_events",
+        "arguments": {
+          "ticker": "KRDMD.IS",
+          "start": "2024-01-01",
+          "as_of": "2026-09-10",
+          "event_type": "conditional_event",
+          "conditions": [
+            {
+              "kind": "rsi_lte",
+              "threshold": 30
+            },
+            {
+              "kind": "bollinger_lower_touch"
+            }
+          ],
+          "horizons": [
+            10,
+            20
+          ],
+          "cluster_consecutive": true
+        }
+      }
+    ]
+  },
+  "tool_calls": [
+    {
+      "state": "LOAD_MARKET_DATA",
+      "tool_name": "get_stock_history",
+      "parameters": {
+        "ticker": "KRDMD.IS",
+        "start": "2024-01-01",
+        "end": "2026-09-11",
+        "is_index": false
+      },
+      "date_range": {
+        "start": "2024-01-01",
+        "end": "2026-09-11",
+        "as_of": "2026-09-10"
+      },
+      "called_at": "2026-12-02T11:29:14.884638+00:00",
+      "completed_at": "2026-12-02T11:29:15.108368+00:00",
+      "status": "SUCCESS"
+    },
+    {
+      "state": "CHECK_DATA_QUALITY",
+      "tool_name": "check_data_quality",
+      "parameters": {
+        "analysis_id": "live-q1-krdmd-8d1de16b"
+      },
+      "date_range": {
+        "start": "2024-01-01",
+        "end": "2026-09-10",
+        "as_of": "2026-09-10"
+      },
+      "called_at": "2026-12-02T11:29:15.108813+00:00",
+      "completed_at": "2026-12-02T11:29:15.109470+00:00",
+      "status": "SUCCESS"
+    },
+    {
+      "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+      "tool_name": "detect_reversal_events",
+      "parameters": {
+        "ticker": "KRDMD.IS",
+        "start": "2024-01-01",
+        "as_of": "2026-09-10",
+        "event_type": "conditional_event",
+        "conditions": [
+          {
+            "kind": "rsi_lte",
+            "threshold": 30
+          },
+          {
+            "kind": "bollinger_lower_touch"
+          }
+        ],
+        "horizons": [
+          10,
+          20
+        ],
+        "cluster_consecutive": true,
+        "success_return_threshold": 0.0,
+        "divergence_config": {},
+        "event_config": {}
+      },
+      "date_range": {
+        "start": "2024-01-01",
+        "end": "2026-09-10",
+        "as_of": "2026-09-10"
+      },
+      "called_at": "2026-12-02T11:29:15.109513+00:00",
+      "completed_at": "2026-12-02T11:29:16.498534+00:00",
+      "status": "SUCCESS"
+    },
+    {
+      "state": "BUILD_EVIDENCE",
+      "tool_name": "build_evidence_bundle",
+      "parameters": {
+        "analysis_id": "live-q1-krdmd-8d1de16b"
+      },
+      "date_range": {
+        "start": "2024-01-01",
+        "end": "2026-09-10",
+        "as_of": "2026-09-10"
+      },
+      "called_at": "2026-12-02T11:29:16.498691+00:00",
+      "completed_at": "2026-12-02T11:29:16.499835+00:00",
+      "status": "SUCCESS"
+    },
+    {
+      "state": "RISK_GATE",
+      "tool_name": "check_data_quality",
+      "parameters": {
+        "analysis_id": "live-q1-krdmd-8d1de16b"
+      },
+      "date_range": {
+        "start": "2024-01-01",
+        "end": "2026-09-10",
+        "as_of": "2026-09-10"
+      },
+      "called_at": "2026-12-02T11:29:16.500027+00:00",
+      "completed_at": "2026-12-02T11:29:16.500525+00:00",
+      "status": "SUCCESS"
+    }
+  ],
+  "rejected_tool_calls": [],
+  "tool_outputs": [
+    {
+      "state": "LOAD_MARKET_DATA",
+      "tool_name": "get_stock_history",
+      "status": "SUCCESS",
+      "source_ids": [
+        "9ce300c57e3b6b460af9f63987ecd96c92066dc3389b09f97182c462812dcf0f"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "as_of": "2026-09-10",
+      "output": {
+        "manifest": "C:\\Users\\omero\\Desktop\\econ proje\\data\\market\\processed\\d404a8402bcd48cc9ad3ef76b035c7ff\\manifest.json",
+        "sha256": "9ce300c57e3b6b460af9f63987ecd96c92066dc3389b09f97182c462812dcf0f",
+        "rows": 672,
+        "first_session": "2024-01-02",
+        "last_session": "2026-09-10"
+      }
+    },
+    {
+      "state": "CHECK_DATA_QUALITY",
+      "tool_name": "check_data_quality",
+      "status": "SUCCESS",
+      "source_ids": [
+        "06bcba504946f9209a1a11689b841b36d10dd1acd14258559671e9d4b78fd1f9"
+      ],
+      "warnings": [
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+        "MISSING_SESSION:2024-04-09"
+      ],
+      "as_of": "2026-09-10",
+      "output": {
+        "status": "HARD_BLOCK",
+        "hard_blocks": [
+          "FUTURE_DATA"
+        ],
+        "warnings": [
+          "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+          "MISSING_SESSION:2024-04-09"
+        ]
+      }
+    },
+    {
+      "state": "RUN_PATTERN_AND_REVERSAL_ANALYSIS",
+      "tool_name": "detect_reversal_events",
+      "status": "SUCCESS",
+      "source_ids": [
+        "b87f394890b64c45424c8c1ad215279bf7e82095a8a0553fcf398e9d1a16b71e"
+      ],
+      "warnings": [
+        "MISSING_SESSION:2024-04-09",
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME"
+      ],
+      "as_of": "2026-09-10",
+      "output": {
+        "supported": true,
+        "ticker": "KRDMD.IS",
+        "start": "2024-01-01",
+        "as_of": "2026-09-10",
+        "analysis_type": "conditional_event",
+        "conditions": [
+          {
+            "kind": "rsi_lte",
+            "threshold": 30.0,
+            "rule": "rsi <= 30.0"
+          },
+          {
+            "kind": "bollinger_lower_touch",
+            "rule": "low <= bb_lower"
+          }
+        ],
+        "cluster_consecutive": true,
+        "cluster_gap_days": 1,
+        "success_rule": "close[t+h] / close[t] - 1 > 0.0000",
+        "raw_qualifying_days": 4,
+        "clustered_event_count": 3,
+        "events": [
+          {
+            "event_date": "2024-04-02",
+            "cluster_end_date": "2024-04-03",
+            "cluster_days": 2,
+            "raw_dates": [
+              "2024-04-02",
+              "2024-04-03"
+            ],
+            "close": 21.24,
+            "low": 21.02,
+            "bb_lower": 21.4589,
+            "rsi_14": 26.32,
+            "horizons": {
+              "10": {
+                "target_date": "2024-04-22",
+                "target_close": 25.04,
+                "return_pct": 17.89,
+                "upward_reversal": true
+              },
+              "20": {
+                "target_date": "2024-05-08",
+                "target_close": 27.0,
+                "return_pct": 27.12,
+                "upward_reversal": true
+              }
+            }
+          },
+          {
+            "event_date": "2024-08-06",
+            "cluster_end_date": "2024-08-06",
+            "cluster_days": 1,
+            "raw_dates": [
+              "2024-08-06"
+            ],
+            "close": 25.94,
+            "low": 25.92,
+            "bb_lower": 27.3009,
+            "rsi_14": 27.88,
+            "horizons": {
+              "10": {
+                "target_date": "2024-08-20",
+                "target_close": 24.72,
+                "return_pct": -4.7,
+                "upward_reversal": false
+              },
+              "20": {
+                "target_date": "2024-09-04",
+                "target_close": 22.7,
+                "return_pct": -12.49,
+                "upward_reversal": false
+              }
+            }
+          },
+          {
+            "event_date": "2025-10-14",
+            "cluster_end_date": "2025-10-14",
+            "cluster_days": 1,
+            "raw_dates": [
+              "2025-10-14"
+            ],
+            "close": 24.26,
+            "low": 24.12,
+            "bb_lower": 25.0076,
+            "rsi_14": 27.64,
+            "horizons": {
+              "10": {
+                "target_date": "2025-10-28",
+                "target_close": 28.02,
+                "return_pct": 15.5,
+                "upward_reversal": true
+              },
+              "20": {
+                "target_date": "2025-11-12",
+                "target_close": 23.84,
+                "return_pct": -1.73,
+                "upward_reversal": false
+              }
+            }
+          }
+        ],
+        "horizons_summary": {
+          "10": {
+            "completed": 3,
+            "excluded": 0,
+            "successes": 2,
+            "failures": 1,
+            "hit_rate_pct": 66.67,
+            "mean_return_pct": 9.56,
+            "unconditional_base_n": 662,
+            "unconditional_base_rate_pct": 57.4,
+            "unconditional_mean_return_pct": 1.22,
+            "lift_vs_base_pp": 9.26,
+            "binomial_p_value_greater": 0.6102,
+            "binomial_p_value_two_sided": 1.0,
+            "small_sample": true,
+            "statistically_significant": false
+          },
+          "20": {
+            "completed": 3,
+            "excluded": 0,
+            "successes": 1,
+            "failures": 2,
+            "hit_rate_pct": 33.33,
+            "mean_return_pct": 4.3,
+            "unconditional_base_n": 652,
+            "unconditional_base_rate_pct": 59.51,
+            "unconditional_mean_return_pct": 2.4,
+            "lift_vs_base_pp": -26.18,
+            "binomial_p_value_greater": 0.9336,
+            "binomial_p_value_two_sided": 0.5698,
+            "small_sample": true,
+            "statistically_significant": false
+          }
+        },
+        "statistically_significant": false,
+        "recommended_action": "INVESTIGATE"
+      }
+    },
+    {
+      "state": "BUILD_EVIDENCE",
+      "tool_name": "build_evidence_bundle",
+      "status": "SUCCESS",
+      "source_ids": [
+        "b87f394890b64c45424c8c1ad215279bf7e82095a8a0553fcf398e9d1a16b71e"
+      ],
+      "warnings": [],
+      "as_of": "2026-09-10",
+      "output": {
+        "analysis_id": "live-q1-krdmd-8d1de16b",
+        "as_of": "2026-09-10T20:59:59.999999Z",
+        "observed": [
+          {
+            "evidence_id": "be8babf416b91834d0802c3aeab7d18fb80bd0996d4c9b8649a545fb35f76443",
+            "kind": "detect_reversal_events",
+            "value": {
+              "supported": true,
+              "ticker": "KRDMD.IS",
+              "start": "2024-01-01",
+              "as_of": "2026-09-10",
+              "analysis_type": "conditional_event",
+              "conditions": [
+                {
+                  "kind": "rsi_lte",
+                  "threshold": 30.0,
+                  "rule": "rsi <= 30.0"
+                },
+                {
+                  "kind": "bollinger_lower_touch",
+                  "rule": "low <= bb_lower"
+                }
+              ],
+              "cluster_consecutive": true,
+              "cluster_gap_days": 1,
+              "success_rule": "close[t+h] / close[t] - 1 > 0.0000",
+              "raw_qualifying_days": 4,
+              "clustered_event_count": 3,
+              "events": [
+                {
+                  "event_date": "2024-04-02",
+                  "cluster_end_date": "2024-04-03",
+                  "cluster_days": 2,
+                  "raw_dates": [
+                    "2024-04-02",
+                    "2024-04-03"
+                  ],
+                  "close": 21.24,
+                  "low": 21.02,
+                  "bb_lower": 21.4589,
+                  "rsi_14": 26.32,
+                  "horizons": {
+                    "10": {
+                      "target_date": "2024-04-22",
+                      "target_close": 25.04,
+                      "return_pct": 17.89,
+                      "upward_reversal": true
+                    },
+                    "20": {
+                      "target_date": "2024-05-08",
+                      "target_close": 27.0,
+                      "return_pct": 27.12,
+                      "upward_reversal": true
+                    }
+                  }
+                },
+                {
+                  "event_date": "2024-08-06",
+                  "cluster_end_date": "2024-08-06",
+                  "cluster_days": 1,
+                  "raw_dates": [
+                    "2024-08-06"
+                  ],
+                  "close": 25.94,
+                  "low": 25.92,
+                  "bb_lower": 27.3009,
+                  "rsi_14": 27.88,
+                  "horizons": {
+                    "10": {
+                      "target_date": "2024-08-20",
+                      "target_close": 24.72,
+                      "return_pct": -4.7,
+                      "upward_reversal": false
+                    },
+                    "20": {
+                      "target_date": "2024-09-04",
+                      "target_close": 22.7,
+                      "return_pct": -12.49,
+                      "upward_reversal": false
+                    }
+                  }
+                },
+                {
+                  "event_date": "2025-10-14",
+                  "cluster_end_date": "2025-10-14",
+                  "cluster_days": 1,
+                  "raw_dates": [
+                    "2025-10-14"
+                  ],
+                  "close": 24.26,
+                  "low": 24.12,
+                  "bb_lower": 25.0076,
+                  "rsi_14": 27.64,
+                  "horizons": {
+                    "10": {
+                      "target_date": "2025-10-28",
+                      "target_close": 28.02,
+                      "return_pct": 15.5,
+                      "upward_reversal": true
+                    },
+                    "20": {
+                      "target_date": "2025-11-12",
+                      "target_close": 23.84,
+                      "return_pct": -1.73,
+                      "upward_reversal": false
+                    }
+                  }
+                }
+              ],
+              "horizons_summary": {
+                "10": {
+                  "completed": 3,
+                  "excluded": 0,
+                  "successes": 2,
+                  "failures": 1,
+                  "hit_rate_pct": 66.67,
+                  "mean_return_pct": 9.56,
+                  "unconditional_base_n": 662,
+                  "unconditional_base_rate_pct": 57.4,
+                  "unconditional_mean_return_pct": 1.22,
+                  "lift_vs_base_pp": 9.26,
+                  "binomial_p_value_greater": 0.6102,
+                  "binomial_p_value_two_sided": 1.0,
+                  "small_sample": true,
+                  "statistically_significant": false
+                },
+                "20": {
+                  "completed": 3,
+                  "excluded": 0,
+                  "successes": 1,
+                  "failures": 2,
+                  "hit_rate_pct": 33.33,
+                  "mean_return_pct": 4.3,
+                  "unconditional_base_n": 652,
+                  "unconditional_base_rate_pct": 59.51,
+                  "unconditional_mean_return_pct": 2.4,
+                  "lift_vs_base_pp": -26.18,
+                  "binomial_p_value_greater": 0.9336,
+                  "binomial_p_value_two_sided": 0.5698,
+                  "small_sample": true,
+                  "statistically_significant": false
+                }
+              },
+              "statistically_significant": false,
+              "recommended_action": "INVESTIGATE"
+            },
+            "unit": "",
+            "as_of": "2026-09-10T20:59:59.999999Z",
+            "source_ids": [
+              "b87f394890b64c45424c8c1ad215279bf7e82095a8a0553fcf398e9d1a16b71e"
+            ],
+            "tool_run_id": "f92c572c5760226b845f4d0e862b1ce882909ee35b18ff1f7c436d38a3996e21",
+            "quality_flags": [
+              "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+              "MISSING_SESSION:2024-04-09"
+            ]
+          }
+        ],
+        "committed_ids": [
+          "be8babf416b91834d0802c3aeab7d18fb80bd0996d4c9b8649a545fb35f76443"
+        ],
+        "data_version": "7b92ca4d5d18629b72252fa9fb5afe6668e2841d47688b7e20e2b967a91ba2f3"
+      }
+    },
+    {
+      "state": "RISK_GATE",
+      "tool_name": "check_data_quality",
+      "status": "SUCCESS",
+      "source_ids": [
+        "7b92ca4d5d18629b72252fa9fb5afe6668e2841d47688b7e20e2b967a91ba2f3"
+      ],
+      "warnings": [
+        "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+        "MISSING_SESSION:2024-04-09"
+      ],
+      "as_of": "2026-09-10",
+      "output": {
+        "status": "PASS_WITH_WARNINGS",
+        "hard_blocks": [],
+        "warnings": [
+          "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+          "MISSING_SESSION:2024-04-09"
+        ]
+      }
+    }
+  ],
+  "tool_evidence_context": {
+    "supported": true,
+    "evidence": [
+      {
+        "evidence_id": "be8babf416b91834",
+        "kind": "detect_reversal_events",
+        "as_of": "2026-09-10",
+        "value": {
+          "supported": true,
+          "ticker": "KRDMD.IS",
+          "start": "2024-01-01",
+          "as_of": "2026-09-10",
+          "analysis_type": "conditional_event",
+          "conditions": [
+            {
+              "kind": "rsi_lte",
+              "threshold": 30.0,
+              "rule": "rsi <= 30.0"
+            },
+            {
+              "kind": "bollinger_lower_touch",
+              "rule": "low <= bb_lower"
+            }
+          ],
+          "cluster_consecutive": true,
+          "cluster_gap_days": 1,
+          "success_rule": "close[t+h] / close[t] - 1 > 0.0000",
+          "raw_qualifying_days": 4,
+          "clustered_event_count": 3,
+          "events": [
+            {
+              "event_date": "2024-04-02",
+              "cluster_end_date": "2024-04-03",
+              "cluster_days": 2,
+              "raw_dates": [
+                "2024-04-02",
+                "2024-04-03"
+              ],
+              "close": 21.24,
+              "low": 21.02,
+              "bb_lower": 21.4589,
+              "rsi_14": 26.32,
+              "horizons": {
+                "10": {
+                  "target_date": "2024-04-22",
+                  "target_close": 25.04,
+                  "return_pct": 17.89,
+                  "upward_reversal": true
+                },
+                "20": {
+                  "target_date": "2024-05-08",
+                  "target_close": 27.0,
+                  "return_pct": 27.12,
+                  "upward_reversal": true
+                }
+              }
+            },
+            {
+              "event_date": "2024-08-06",
+              "cluster_end_date": "2024-08-06",
+              "cluster_days": 1,
+              "raw_dates": [
+                "2024-08-06"
+              ],
+              "close": 25.94,
+              "low": 25.92,
+              "bb_lower": 27.3009,
+              "rsi_14": 27.88,
+              "horizons": {
+                "10": {
+                  "target_date": "2024-08-20",
+                  "target_close": 24.72,
+                  "return_pct": -4.7,
+                  "upward_reversal": false
+                },
+                "20": {
+                  "target_date": "2024-09-04",
+                  "target_close": 22.7,
+                  "return_pct": -12.49,
+                  "upward_reversal": false
+                }
+              }
+            },
+            {
+              "event_date": "2025-10-14",
+              "cluster_end_date": "2025-10-14",
+              "cluster_days": 1,
+              "raw_dates": [
+                "2025-10-14"
+              ],
+              "close": 24.26,
+              "low": 24.12,
+              "bb_lower": 25.0076,
+              "rsi_14": 27.64,
+              "horizons": {
+                "10": {
+                  "target_date": "2025-10-28",
+                  "target_close": 28.02,
+                  "return_pct": 15.5,
+                  "upward_reversal": true
+                },
+                "20": {
+                  "target_date": "2025-11-12",
+                  "target_close": 23.84,
+                  "return_pct": -1.73,
+                  "upward_reversal": false
+                }
+              }
+            }
+          ],
+          "horizons_summary": {
+            "10": {
+              "completed": 3,
+              "excluded": 0,
+              "successes": 2,
+              "failures": 1,
+              "hit_rate_pct": 66.67,
+              "mean_return_pct": 9.56,
+              "unconditional_base_n": 662,
+              "unconditional_base_rate_pct": 57.4,
+              "unconditional_mean_return_pct": 1.22,
+              "lift_vs_base_pp": 9.26,
+              "binomial_p_value_greater": 0.6102,
+              "binomial_p_value_two_sided": 1.0,
+              "small_sample": true,
+              "statistically_significant": false
+            },
+            "20": {
+              "completed": 3,
+              "excluded": 0,
+              "successes": 1,
+              "failures": 2,
+              "hit_rate_pct": 33.33,
+              "mean_return_pct": 4.3,
+              "unconditional_base_n": 652,
+              "unconditional_base_rate_pct": 59.51,
+              "unconditional_mean_return_pct": 2.4,
+              "lift_vs_base_pp": -26.18,
+              "binomial_p_value_greater": 0.9336,
+              "binomial_p_value_two_sided": 0.5698,
+              "small_sample": true,
+              "statistically_significant": false
+            }
+          },
+          "statistically_significant": false,
+          "recommended_action": "INVESTIGATE"
+        }
+      }
+    ],
+    "gate": "PASS_WITH_WARNINGS",
+    "gate_warnings": [
+      "CURRENT_PROVIDER_SNAPSHOT_NOT_POINT_IN_TIME",
+      "MISSING_SESSION:2024-04-09"
+    ]
+  },
+  "final_response": "[be8babf416b91834] numaralı kanıt kimliği doğrulandı. 2024-04-02 ve 2024-04-03 tarihlerinde RSI(14) 30'a indi ve fiyat alt Bollinger bandına dokundu. 10 işlem gününde 2024-04-22 tarihinde 17.89% getiri ile yukarı dönüş oldu. 20 işlem gününde 2024-05-08 tarihinde 27.12% getiri ile yukarı dönüş oldu. 2024-08-06 tarihinde RSI(14) 30'a indi ve fiyat alt Bollinger bandına dokundu. 10 işlem gününde 2024-08-20 tarihinde -4.7% getiri ile aşağı düştü. 20 işlem gününde 2024-09-04 tarihinde -12.49% getiri ile aşağı düştü. 2025-10-14 tarihinde RSI(14) 30'a indi ve fiyat alt Bollinger bandına dokundu. 10 işlem gününde 2025-10-28 tarihinde 15.5% getiri ile yukarı dönüş oldu. 20 işlem gününde 2025-11-12 tarihinde -1.73% getiri ile aşağı düştü. 10 işlem gününde yukarı dönüş olan olaylar 2024-04-02, 2024-04-03 ve 2025-10-14 tarihlerinde gerçekleşti. 20 işlem gününde yukarı dönüş olan olay sadece 2024-04-02 tarihinde gerçekleşti. 10 işlem gününde yukarı dönüş olan olayların ortalama getirisi 9.56% ve 20 işlem gününde yukarı dönüş olan olayların ortalama getirisi 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde yukarı dönüş olan olayların getirisi ortalama 9.56% ve 20 işlem gününde yukarı dönüş olan olayların getirisi ortalama 4.3% dir. 10 işlem gününde",
+  "token_usage": {
+    "planner_input_tokens": 1118,
+    "planner_output_tokens": 145,
+    "input_tokens": 1765,
+    "output_tokens": 900
+  },
+  "validation": {
+    "numerical_passed": true,
+    "claimed_count": 27,
+    "unverified_numbers": [],
+    "citation_value_mismatches": [],
+    "known_pool_size": 49,
+    "citation_passed": true,
+    "cited_evidence_ids": [
+      "be8babf416b91834"
+    ],
+    "nonexistent_citations": [],
+    "truncated_citations": [],
+    "action_safety_passed": false,
+    "chosen_action": null,
+    "advice_violations": [],
+    "lookahead_passed": true
+  }
+}

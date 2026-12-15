@@ -65,13 +65,20 @@ def main() -> None:
     replay_cmd.add_argument("--mode", choices=["recorded", "recompute"], default="recorded")
     exp_cmd = commands.add_parser("experiments", help="Run H-A..H-E and S-A..S-E experiment suite")
     exp_cmd.add_argument("--config", type=Path, default=Path("configs/experiments.yaml"))
-    live_cmd = commands.add_parser("live-question", help="Run an unseen live question with MCP tools and the trained LoRA adapter")
-    live_cmd.add_argument("--question", required=True, help="Natural language question (TR or EN)")
-    live_cmd.add_argument("--as-of", default=None, help="Optional cutoff date override (YYYY-MM-DD)")
-    live_cmd.add_argument("--adapter-dir", type=Path, default=Path("artifacts/qwen-bist-v2"))
+    live_cmd = commands.add_parser("live-question", help="Answer a question with the fine-tuned model through the stateful agent")
+    live_cmd.add_argument("--question", required=True, help="Natural language question (TR or EN), used verbatim")
+    live_cmd.add_argument("--as-of", default="2026-11-30", help="Analysis cutoff (YYYY-MM-DD); data run through 30.11.2026")
+    live_cmd.add_argument("--config", type=Path, default=Path("configs/inference.yaml"))
+    live_cmd.add_argument("--base", action="store_true", help="Run the base model without the adapter (comparison)")
     live_cmd.add_argument("--temperature", type=float, default=0.0)
     live_cmd.add_argument("--seed", type=int, default=42)
-    live_cmd.add_argument("--output", type=Path, default=Path("reports/live_question_trace.json"))
+    live_cmd.add_argument("--trace-dir", type=Path, default=Path("reports/traces"))
+    live_cmd.add_argument("--analysis-id", default=None)
+    rt_cmd = commands.add_parser("review-trace", help="HUMAN_REVIEW: record a decision for an agent trace")
+    rt_cmd.add_argument("trace", type=Path)
+    rt_cmd.add_argument("decision", choices=["ACCEPT", "MODIFY", "REJECT"])
+    rt_cmd.add_argument("--reason", required=True)
+    rt_cmd.add_argument("--reviewer", default="group")
     traces_cmd = commands.add_parser("generate-traces", help="Generate full LoRA execution traces for the 5 exam scenarios")
     traces_cmd.add_argument("--output", type=Path, default=Path("reports/scenario_traces.json"))
     traces_cmd.add_argument("--markdown", type=Path, default=Path("reports/scenario_traces.md"))
@@ -89,25 +96,17 @@ def main() -> None:
         return
     if args.command == "live-question":
         import json
-        from .llm.live_runner import answer_question_with_trace
-        trace = answer_question_with_trace(
-            args.question,
-            adapter_dir=args.adapter_dir,
-            as_of=args.as_of,
-            temperature=args.temperature,
-            seed=args.seed,
-            question_id="live-question",
-        )
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(trace, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(json.dumps({
-            "question_id": trace["question_id"],
-            "scenario": trace["scenario"],
-            "as_of": trace["as_of"],
-            "tool_calls": [tc["tool_name"] for tc in trace["tool_calls"]],
-            "final_response": trace["final_response"],
-            "trace_file": str(args.output),
-        }, indent=2, ensure_ascii=False))
+        import yaml
+        from .llm.agent import model_generate_fn, run_agent
+        cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+        gen = model_generate_fn(cfg, temperature=args.temperature, seed=args.seed, use_adapter=not args.base)
+        res = run_agent(args.question, gen, as_of=args.as_of, trace_dir=args.trace_dir, analysis_id=args.analysis_id)
+        print(json.dumps(res["output"], indent=2, ensure_ascii=False))
+        return
+    if args.command == "review-trace":
+        import json
+        from .llm.agent import review_trace
+        print(json.dumps(review_trace(args.trace, args.decision, args.reason, args.reviewer), ensure_ascii=False, indent=2))
         return
     if args.command == "generate-traces":
         from .llm.live_runner import run_five_scenarios_with_model

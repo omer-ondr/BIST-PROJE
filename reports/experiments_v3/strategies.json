@@ -1,0 +1,1038 @@
+{
+  "universe": [
+    "BIMAS.IS",
+    "MGROS.IS",
+    "MAVI.IS"
+  ],
+  "start": "2024-01-01",
+  "as_of": "2026-09-10",
+  "cost_bps_per_leg": 10.0,
+  "evidence_summary": {
+    "fundamental": {
+      "rows": 20,
+      "passing": 7,
+      "first_available": "2025-03-05T21:39:11+00:00"
+    },
+    "macro": {
+      "rows": 55,
+      "passing": 37,
+      "first_available": "2024-03-04T07:00:00+00:00"
+    },
+    "context": {
+      "rows": 20,
+      "passing": 20,
+      "first_available": "2025-03-05T21:39:11+00:00"
+    }
+  },
+  "evidence_rows": [
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-03-11T21:15:21+00:00",
+      "expires_on": "2025-05-08",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1405385",
+      "period": "2024-12-31",
+      "rule": "first_or_no_margin:net_profit_positive"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-05-08T17:01:12+00:00",
+      "expires_on": "2025-08-14",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435886",
+      "period": "2025-03-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-08-14T17:21:13+00:00",
+      "expires_on": "2025-11-10",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1478794",
+      "period": "2025-06-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-11-10T17:11:03+00:00",
+      "expires_on": "2026-03-10",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1514897",
+      "period": "2025-09-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2026-03-10T22:05:45+00:00",
+      "expires_on": "2026-05-11",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1570150",
+      "period": "2025-12-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2026-05-11T19:34:33+00:00",
+      "expires_on": "2026-08-17",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1605794",
+      "period": "2026-03-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "BIMAS.IS",
+      "available_at": "2026-08-17T19:35:30+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1651656",
+      "period": "2026-06-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-03-05T21:39:11+00:00",
+      "expires_on": "2025-05-07",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1401143",
+      "period": "2024-12-31",
+      "rule": "first_or_no_margin:net_profit_positive"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-05-07T15:48:28+00:00",
+      "expires_on": "2025-08-12",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435069",
+      "period": "2025-03-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-08-12T17:49:43+00:00",
+      "expires_on": "2025-11-06",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1477134",
+      "period": "2025-06-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-11-06T17:04:21+00:00",
+      "expires_on": "2026-03-04",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1512496",
+      "period": "2025-09-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2026-03-04T21:40:41+00:00",
+      "expires_on": "2026-05-05",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1566129",
+      "period": "2025-12-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2026-05-05T18:57:40+00:00",
+      "expires_on": "2026-08-11",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1601478",
+      "period": "2026-03-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MGROS.IS",
+      "available_at": "2026-08-11T18:43:53+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1648240",
+      "period": "2026-06-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-03-18T15:26:35+00:00",
+      "expires_on": "2025-06-10",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1408001",
+      "period": "2025-01-31",
+      "rule": "first_or_no_margin:net_profit_positive"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-06-10T15:17:21+00:00",
+      "expires_on": "2025-09-17",
+      "passes": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1447001",
+      "period": "2025-04-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-09-17T15:12:33+00:00",
+      "expires_on": "2025-12-10",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1490659",
+      "period": "2025-07-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-12-10T15:11:12+00:00",
+      "expires_on": "2026-03-17",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1525691",
+      "period": "2025-10-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2026-03-17T15:17:43+00:00",
+      "expires_on": "2026-06-09",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1573605",
+      "period": "2026-01-31",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "fundamental",
+      "ticker": "MAVI.IS",
+      "available_at": "2026-06-09T15:18:07+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1615539",
+      "period": "2026-04-30",
+      "rule": "margin_not_down_and_leverage_not_up"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-03-04T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-03-21T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-15",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-04-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-04-25T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-20",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-05-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-05-23T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-25",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-06-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-06-27T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-30",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-07-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-07-23T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-35",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-08-05T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-08-20T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-40",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-09-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-09-19T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-45",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-10-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-10-17T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-50",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-11-04T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-11-21T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-55",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-12-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2024-12-26T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2024-60",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-01-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-01-23T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-05",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-02-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-03-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-03-06T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-15",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-04-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-04-17T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-22",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-05-05T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-06-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-06-19T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-33",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-07-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index?p=54181",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-07-24T20:59:59.999999+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-41",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-08-04T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-09-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-09-12T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-49",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-10-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-10-24T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-56",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-11-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-12-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2025-12-11T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2025-64",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-01-05T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-01-22T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2026-05",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-02-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-03-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-03-12T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2026-14",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-04-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-04-22T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2026-22",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-05-04T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-06-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-06-11T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": false,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2026-31",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-07-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-07-23T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2026-39",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-08-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-09-03T07:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://veriportali.tuik.gov.tr/Bulten/Index",
+      "trigger": "TR_CPI_YOY",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "macro",
+      "ticker": "*",
+      "available_at": "2026-09-10T11:00:00+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "source_id": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/PPK/PPK+Toplanti+Kararlari/DUY2026-48",
+      "trigger": "CBRT_POLICY_RATE",
+      "rule": "no_policy_hike_and_cpi_yoy_not_rising"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-03-11T21:15:21+00:00",
+      "expires_on": "2025-07-09",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1405385",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-05-08T17:01:12+00:00",
+      "expires_on": "2025-09-05",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435886",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-08-14T17:21:13+00:00",
+      "expires_on": "2025-12-12",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1478794",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2025-11-10T17:11:03+00:00",
+      "expires_on": "2026-03-10",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1514897",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2026-03-10T22:05:45+00:00",
+      "expires_on": "2026-07-08",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1570150",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2026-05-11T19:34:33+00:00",
+      "expires_on": "2026-09-08",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1605794",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "BIMAS.IS",
+      "available_at": "2026-08-17T19:35:30+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1651656",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-03-05T21:39:11+00:00",
+      "expires_on": "2025-07-03",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1401143",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-05-07T15:48:28+00:00",
+      "expires_on": "2025-09-04",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1435069",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-08-12T17:49:43+00:00",
+      "expires_on": "2025-12-10",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1477134",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2025-11-06T17:04:21+00:00",
+      "expires_on": "2026-03-06",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1512496",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2026-03-04T21:40:41+00:00",
+      "expires_on": "2026-07-02",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1566129",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2026-05-05T18:57:40+00:00",
+      "expires_on": "2026-09-02",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1601478",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MGROS.IS",
+      "available_at": "2026-08-11T18:43:53+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1648240",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-03-18T15:26:35+00:00",
+      "expires_on": "2025-07-16",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1408001",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-06-10T15:17:21+00:00",
+      "expires_on": "2025-10-08",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1447001",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-09-17T15:12:33+00:00",
+      "expires_on": "2026-01-15",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1490659",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2025-12-10T15:11:12+00:00",
+      "expires_on": "2026-04-09",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1525691",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2026-03-17T15:17:43+00:00",
+      "expires_on": "2026-07-15",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1573605",
+      "rule": "scheduled_kap_report_within_120_days"
+    },
+    {
+      "layer": "context",
+      "ticker": "MAVI.IS",
+      "available_at": "2026-06-09T15:18:07+00:00",
+      "expires_on": "2026-09-10",
+      "passes": true,
+      "verified": true,
+      "source_id": "https://www.kap.org.tr/tr/Bildirim/1615539",
+      "rule": "scheduled_kap_report_within_120_days"
+    }
+  ],
+  "results": {
+    "S-A": {
+      "total_return": -0.7950567916202526,
+      "market_return": 0.9046102277660233,
+      "buy_hold_return": 0.890195514401048,
+      "market_difference": -1.699667019386276,
+      "max_drawdown": -0.8179291849003516,
+      "trades": 1066.0,
+      "signal_count": 1067.0,
+      "fees": 57565.25889819372
+    },
+    "S-B": {
+      "total_return": -0.260694572733152,
+      "market_return": 0.9046102277660233,
+      "buy_hold_return": 0.890195514401048,
+      "market_difference": -1.1653048004991753,
+      "max_drawdown": -0.35428850112298205,
+      "trades": 205.0,
+      "signal_count": 205.0,
+      "fees": 37063.6185736335
+    },
+    "S-C": {
+      "total_return": -0.06742523072101747,
+      "market_return": 0.9046102277660233,
+      "buy_hold_return": 0.890195514401048,
+      "market_difference": -0.9720354584870408,
+      "max_drawdown": -0.13922451340523545,
+      "trades": 32.0,
+      "signal_count": 32.0,
+      "fees": 5947.813660122894
+    },
+    "S-D": {
+      "total_return": -0.019974416183243915,
+      "market_return": 0.9046102277660233,
+      "buy_hold_return": 0.890195514401048,
+      "market_difference": -0.9245846439492672,
+      "max_drawdown": -0.09542695494818121,
+      "trades": 20.0,
+      "signal_count": 20.0,
+      "fees": 3825.01140946039
+    },
+    "S-E": {
+      "total_return": -0.019974416183243915,
+      "market_return": 0.9046102277660233,
+      "buy_hold_return": 0.890195514401048,
+      "market_difference": -0.9245846439492672,
+      "max_drawdown": -0.09542695494818121,
+      "trades": 20.0,
+      "signal_count": 20.0,
+      "fees": 3825.01140946039
+    }
+  },
+  "rules": {
+    "S-A": "close > SMA20",
+    "S-B": "S-A + 20-day sector laggard while sector median > 0",
+    "S-C": "S-B + KAP fundamental filter",
+    "S-D": "S-C + TCMB/TÜİK macro filter",
+    "S-E": "S-D + verified KAP context filter"
+  }
+}
